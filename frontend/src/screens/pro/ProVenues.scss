@@ -1,0 +1,22 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-pro {
+  padding-top: 100px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 120px;
+  }
+
+  &__subtitle {
+    @include display(1.05rem);
+    margin-top: 34px;
+  }
+
+  &__hint,
+  &__empty {
+    color: $muted;
+    font-size: 0.95rem;
+  }
+}

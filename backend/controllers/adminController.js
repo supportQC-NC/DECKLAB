@@ -1,0 +1,230 @@
+import asyncHandler from "../middleware/asyncHandler.js";
+import User, { ALL_ROLES } from "../models/UserModel.js";
+import Setting from "../models/SettingModel.js";
+import AdminLog from "../models/AdminLogModel.js";
+import logAdminAction from "../services/adminLogService.js";
+
+const PAGE_SIZE = 20;
+
+// Règles de rôles (DEC-016) :
+// - un admin ne peut pas modifier un superadmin ;
+// - seul un superadmin peut attribuer/retirer admin ou superadmin ;
+// - personne ne se rétrograde soi-même (anti-verrouillage).
+const canManageTarget = (actor, target) =>
+  !(target.role === "superadmin" && actor.role !== "superadmin");
+
+// @desc    Statistiques réelles du dashboard
+// @route   GET /api/admin/stats
+// @access  Admin
+const getDashboardStats = asyncHandler(async (req, res) => {
+  const [total, verified, active, byRole, last7days] = await Promise.all([
+    User.countDocuments(),
+    User.countDocuments({ isEmailVerified: true }),
+    User.countDocuments({ isActive: { $ne: false } }),
+    User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
+    User.countDocuments({
+      createdAt: { $gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+    }),
+  ]);
+
+  res.json({
+    users: {
+      total,
+      verified,
+      active,
+      last7days,
+      byRole: Object.fromEntries(byRole.map((r) => [r._id, r.count])),
+    },
+  });
+});
+
+// @desc    Liste paginée des utilisateurs (recherche + filtres)
+// @route   GET /api/admin/users?page=&search=&role=&verified=
+// @access  Admin
+const getUsers = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const filter = {};
+
+  if (req.query.search) {
+    const rx = new RegExp(
+      String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+    filter.$or = [{ name: rx }, { email: rx }];
+  }
+  if (req.query.role && ALL_ROLES.includes(req.query.role)) {
+    filter.role = req.query.role;
+  }
+  if (req.query.verified === "true") filter.isEmailVerified = true;
+  if (req.query.verified === "false") filter.isEmailVerified = false;
+
+  const total = await User.countDocuments(filter);
+  const users = await User.find(filter)
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE);
+
+  res.json({ users, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+});
+
+// @desc    Changer le rôle d'un utilisateur
+// @route   PUT /api/admin/users/:id/role
+// @access  Admin (admin/superadmin selon les règles DEC-016)
+const updateUserRole = asyncHandler(async (req, res) => {
+  const { role } = req.body;
+  if (!ALL_ROLES.includes(role)) {
+    res.status(400);
+    throw new Error("Rôle invalide");
+  }
+
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    res.status(404);
+    throw new Error("Utilisateur introuvable");
+  }
+  if (String(target._id) === String(req.user._id)) {
+    res.status(400);
+    throw new Error("Vous ne pouvez pas modifier votre propre rôle");
+  }
+  if (!canManageTarget(req.user, target)) {
+    res.status(403);
+    throw new Error("Seul un superadmin peut modifier un superadmin");
+  }
+  if (
+    ["admin", "superadmin"].includes(role) &&
+    req.user.role !== "superadmin"
+  ) {
+    res.status(403);
+    throw new Error("Seul un superadmin peut attribuer un rôle administratif");
+  }
+
+  const before = target.role;
+  target.role = role;
+  await target.save({ validateBeforeSave: false });
+  await logAdminAction(req.user, "user.role.update", {
+    targetType: "User",
+    targetId: target._id,
+    details: { email: target.email, before, after: role },
+  });
+
+  res.json({ message: "Rôle mis à jour", user: target });
+});
+
+// @desc    Activer / désactiver un compte
+// @route   PUT /api/admin/users/:id/active
+// @access  Admin
+const toggleUserActive = asyncHandler(async (req, res) => {
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    res.status(404);
+    throw new Error("Utilisateur introuvable");
+  }
+  if (String(target._id) === String(req.user._id)) {
+    res.status(400);
+    throw new Error("Vous ne pouvez pas désactiver votre propre compte");
+  }
+  if (!canManageTarget(req.user, target)) {
+    res.status(403);
+    throw new Error("Seul un superadmin peut modifier un superadmin");
+  }
+
+  target.isActive = target.isActive === false;
+  await target.save({ validateBeforeSave: false });
+  await logAdminAction(req.user, "user.active.toggle", {
+    targetType: "User",
+    targetId: target._id,
+    details: { email: target.email, isActive: target.isActive },
+  });
+
+  res.json({ message: "Statut mis à jour", user: target });
+});
+
+// @desc    Supprimer un compte (protection contre les suppressions accidentelles)
+// @route   DELETE /api/admin/users/:id
+// @access  Superadmin uniquement
+const deleteUser = asyncHandler(async (req, res) => {
+  if (req.user.role !== "superadmin") {
+    res.status(403);
+    throw new Error("Seul un superadmin peut supprimer un compte");
+  }
+  const target = await User.findById(req.params.id);
+  if (!target) {
+    res.status(404);
+    throw new Error("Utilisateur introuvable");
+  }
+  if (String(target._id) === String(req.user._id)) {
+    res.status(400);
+    throw new Error("Vous ne pouvez pas supprimer votre propre compte");
+  }
+  if (target.role === "superadmin") {
+    res.status(403);
+    throw new Error("Un compte superadmin ne peut pas être supprimé depuis l'interface");
+  }
+
+  await target.deleteOne();
+  await logAdminAction(req.user, "user.delete", {
+    targetType: "User",
+    targetId: target._id,
+    details: { email: target.email, role: target.role },
+  });
+
+  res.json({ message: "Compte supprimé" });
+});
+
+// @desc    Paramètres généraux
+// @route   GET /api/admin/settings
+// @access  Admin
+const getSettings = asyncHandler(async (req, res) => {
+  const settings = await Setting.find().sort({ key: 1 });
+  res.json(settings);
+});
+
+// @desc    Créer ou mettre à jour un paramètre
+// @route   PUT /api/admin/settings/:key
+// @access  Admin
+const upsertSetting = asyncHandler(async (req, res) => {
+  const key = String(req.params.key).toLowerCase();
+  const { value, description } = req.body;
+  if (value === undefined) {
+    res.status(400);
+    throw new Error("La valeur est requise");
+  }
+
+  const setting = await Setting.findOneAndUpdate(
+    { key },
+    { key, value, description, updatedBy: req.user._id },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  );
+  await logAdminAction(req.user, "setting.upsert", {
+    targetType: "Setting",
+    targetId: key,
+    details: { value },
+  });
+
+  res.json(setting);
+});
+
+// @desc    Journal d'administration (paginé)
+// @route   GET /api/admin/logs?page=
+// @access  Admin
+const getAdminLogs = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const total = await AdminLog.countDocuments();
+  const logs = await AdminLog.find()
+    .sort({ createdAt: -1 })
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE);
+
+  res.json({ logs, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+});
+
+export {
+  getDashboardStats,
+  getUsers,
+  updateUserRole,
+  toggleUserActive,
+  deleteUser,
+  getSettings,
+  upsertSetting,
+  getAdminLogs,
+};

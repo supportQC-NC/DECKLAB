@@ -1,0 +1,84 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-module {
+  padding-block: 56px;
+
+  @include lg {
+    padding-block: 72px;
+  }
+
+  &:nth-of-type(even) {
+    background: $surface;
+  }
+
+  &__inner {
+    display: grid;
+    gap: 36px;
+    align-items: center;
+
+    @include lg {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 72px;
+    }
+  }
+
+  // Alternance gauche/droite en desktop uniquement (mobile : contenu d'abord).
+  &--rev &__inner {
+    @include lg {
+      grid-template-columns: 1fr 1.25fr;
+    }
+  }
+
+  &--rev &__visual {
+    @include lg {
+      order: -1;
+    }
+  }
+
+  &__features {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+
+    @include sm {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: $muted;
+      font-size: 0.96rem;
+
+      svg {
+        flex-shrink: 0;
+        margin-top: 4px;
+        color: $magenta;
+      }
+    }
+  }
+
+  &__visual {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    background: radial-gradient(
+        320px 220px at 50% 40%,
+        rgba(139, 47, 245, 0.28),
+        transparent 70%
+      ),
+      $surface-2;
+    box-shadow: $glow-violet-soft;
+
+    svg {
+      font-size: clamp(3.4rem, 7vw, 5.5rem);
+      color: $violet-electric;
+      filter: drop-shadow(0 0 22px rgba(162, 75, 255, 0.65));
+    }
+  }
+}

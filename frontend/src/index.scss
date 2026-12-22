@@ -1,0 +1,89 @@
+// src/index.scss — styles globaux DeckLab (charte « Néon Club », DEC-013)
+@use "./styles/variables" as *;
+@use "./styles/mixins" as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px; // hauteur du header fixe
+}
+
+body {
+  font-family: $font-body;
+  font-weight: 400;
+  line-height: 1.65;
+  background-color: $bg;
+  color: $text;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+a {
+  color: $magenta;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid $magenta;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+button {
+  font-family: $font-body;
+
+  &:focus-visible {
+    outline: 2px solid $magenta;
+    outline-offset: 3px;
+  }
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: rgba(162, 75, 255, 0.45);
+  color: $text;
+}
+
+.container {
+  @include container;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+// Transition d'apparition des pages (DEC-029)
+.dl-page {
+  animation: dl-page-in 0.28s ease;
+}
+
+@keyframes dl-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-page { animation: none; }
+}

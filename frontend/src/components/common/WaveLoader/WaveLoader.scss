@@ -1,0 +1,27 @@
+@use "../../../styles/variables" as *;
+
+.dl-waveloader {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 34px;
+  padding: 18px 0;
+
+  span {
+    width: 5px;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #e879f9, #8b2ff5);
+    animation: dl-wave 0.9s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes dl-wave {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.6; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-waveloader span { animation: none; transform: scaleY(0.6); }
+}

@@ -1,0 +1,56 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-report {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid $line-soft;
+
+  &__trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    color: $muted;
+    font-family: $font-body;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: color $transition;
+
+    &:hover {
+      color: #ff8aa8;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+
+    select,
+    input {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
+
+    input {
+      flex-grow: 1;
+      min-width: 160px;
+    }
+  }
+
+  &__feedback {
+    @include label-mono;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    font-size: 0.78rem;
+    color: $muted;
+  }
+}

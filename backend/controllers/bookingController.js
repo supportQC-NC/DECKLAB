@@ -1,0 +1,310 @@
+import asyncHandler from "../middleware/asyncHandler.js";
+import Gig, { GIG_LEVELS } from "../models/GigModel.js";
+import Application from "../models/ApplicationModel.js";
+import Venue from "../models/VenueModel.js";
+import logAdminAction from "../services/adminLogService.js";
+
+const PAGE_SIZE = 12;
+const isAdmin = (user) => ["admin", "superadmin"].includes(user.role);
+
+const canManageVenue = (user, venue) =>
+  isAdmin(user) ||
+  String(venue.createdBy) === String(user._id) ||
+  (venue.claimedBy && String(venue.claimedBy) === String(user._id));
+
+// ============================== PUBLIC (recherche d'offres) ==============================
+
+// @desc    Offres ouvertes à venir (filtres : texte, style, niveau)
+// @route   GET /api/gigs?page=&search=&style=&level=
+// @access  Public
+const getGigs = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const filter = { status: "open", date: { $gte: new Date() } };
+
+  if (GIG_LEVELS.includes(req.query.level)) filter.level = req.query.level;
+  if (req.query.style) {
+    const rx = new RegExp(
+      String(req.query.style).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+    filter.musicStyles = rx;
+  }
+  if (req.query.search) {
+    const rx = new RegExp(
+      String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+    filter.title = rx;
+  }
+
+  const total = await Gig.countDocuments(filter);
+  const gigs = await Gig.find(filter)
+    .populate("venue", "name type city country verificationStatus")
+    .sort({ date: 1 })
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE);
+
+  res.json({ gigs, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+});
+
+// @desc    Détail d'une offre
+// @route   GET /api/gigs/:id
+// @access  Public
+const getGig = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id).populate(
+    "venue",
+    "name type city country address coverPhoto verificationStatus soundSystem djGear"
+  );
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  res.json(gig);
+});
+
+// ============================== DJ ==============================
+
+// @desc    Candidater à une offre
+// @route   POST /api/gigs/:id/apply
+// @access  Privé (DJ)
+const applyToGig = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id);
+  if (!gig || gig.status !== "open") {
+    res.status(400);
+    throw new Error("Offre introuvable ou fermée");
+  }
+  if (String(gig.createdBy) === String(req.user._id)) {
+    res.status(400);
+    throw new Error("Vous ne pouvez pas candidater à votre propre offre");
+  }
+
+  const existing = await Application.findOne({
+    gig: gig._id,
+    dj: req.user._id,
+    status: "pending",
+  });
+  if (existing) {
+    res.status(400);
+    throw new Error("Vous avez déjà une candidature en attente sur cette offre");
+  }
+
+  const application = await Application.create({
+    gig: gig._id,
+    dj: req.user._id,
+    message: req.body.message,
+    proposedRate: req.body.proposedRate ? Number(req.body.proposedRate) : undefined,
+  });
+
+  res.status(201).json({
+    message: "Candidature envoyée — l'établissement consultera votre profil.",
+    application,
+  });
+});
+
+// @desc    Mes candidatures (DJ)
+// @route   GET /api/gigs/applications/mine
+// @access  Privé
+const getMyApplications = asyncHandler(async (req, res) => {
+  const applications = await Application.find({ dj: req.user._id })
+    .populate({
+      path: "gig",
+      select: "title date status venue",
+      populate: { path: "venue", select: "name city country" },
+    })
+    .sort({ createdAt: -1 });
+  res.json(applications);
+});
+
+// @desc    Retirer ma candidature
+// @route   PUT /api/gigs/applications/:id/withdraw
+// @access  Privé
+const withdrawApplication = asyncHandler(async (req, res) => {
+  const application = await Application.findOne({
+    _id: req.params.id,
+    dj: req.user._id,
+    status: "pending",
+  });
+  if (!application) {
+    res.status(404);
+    throw new Error("Candidature introuvable ou déjà traitée");
+  }
+  application.status = "withdrawn";
+  await application.save();
+  res.json({ message: "Candidature retirée", application });
+});
+
+// ============================== PRO (établissements) ==============================
+
+const applyGigBody = (gig, body) => {
+  ["title", "startTime", "gearProvided", "transport", "accommodation", "description"].forEach(
+    (f) => {
+      if (body[f] !== undefined) gig[f] = body[f];
+    }
+  );
+  if (body.date !== undefined) gig.date = new Date(body.date);
+  if (body.durationHours !== undefined) gig.durationHours = Number(body.durationHours) || undefined;
+  if (body.budget !== undefined) gig.budget = Number(body.budget) || undefined;
+  if (GIG_LEVELS.includes(body.level)) gig.level = body.level;
+  if (body.musicStyles !== undefined) {
+    gig.musicStyles = Array.isArray(body.musicStyles)
+      ? body.musicStyles
+      : String(body.musicStyles).split(",").map((v) => v.trim()).filter(Boolean);
+  }
+  if (["open", "closed"].includes(body.status)) gig.status = body.status;
+};
+
+// @desc    Publier une offre depuis un de mes établissements
+// @route   POST /api/gigs
+// @access  Pro / Admin
+const createGig = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.body.venue);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  if (!canManageVenue(req.user, venue)) {
+    res.status(403);
+    throw new Error("Vous ne contrôlez pas cet établissement");
+  }
+
+  const gig = new Gig({ venue: venue._id, createdBy: req.user._id });
+  applyGigBody(gig, req.body);
+  await gig.save();
+  res.status(201).json(gig);
+});
+
+// @desc    Mes offres (avec compte de candidatures en attente)
+// @route   GET /api/gigs/venue/mine
+// @access  Pro / Admin
+const getMyGigs = asyncHandler(async (req, res) => {
+  const gigs = await Gig.find({ createdBy: req.user._id })
+    .populate("venue", "name city")
+    .sort({ date: -1 })
+    .lean();
+
+  const counts = await Application.aggregate([
+    { $match: { gig: { $in: gigs.map((g) => g._id) }, status: "pending" } },
+    { $group: { _id: "$gig", count: { $sum: 1 } } },
+  ]);
+  const countMap = Object.fromEntries(counts.map((c) => [String(c._id), c.count]));
+  gigs.forEach((g) => (g.pendingApplications = countMap[String(g._id)] || 0));
+
+  res.json(gigs);
+});
+
+// @desc    Modifier / fermer une offre
+// @route   PUT /api/gigs/:id
+// @access  Pro (créateur) / Admin
+const updateGig = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id);
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  if (String(gig.createdBy) !== String(req.user._id) && !isAdmin(req.user)) {
+    res.status(403);
+    throw new Error("Cette offre n'est pas la vôtre");
+  }
+  applyGigBody(gig, req.body);
+  await gig.save();
+  res.json(gig);
+});
+
+// @desc    Candidatures d'une de mes offres (profils candidats inclus)
+// @route   GET /api/gigs/:id/applications
+// @access  Pro (créateur) / Admin
+const getGigApplications = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id);
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  if (String(gig.createdBy) !== String(req.user._id) && !isAdmin(req.user)) {
+    res.status(403);
+    throw new Error("Cette offre n'est pas la vôtre");
+  }
+  const applications = await Application.find({ gig: gig._id })
+    .populate("dj", "name avatar isProfilePublic profile")
+    .sort({ createdAt: -1 });
+  res.json(applications);
+});
+
+// @desc    Accepter / refuser une candidature
+// @route   PUT /api/gigs/applications/:id
+// @access  Pro (créateur de l'offre) / Admin
+const handleApplication = asyncHandler(async (req, res) => {
+  const { decision } = req.body; // "accepted" | "rejected"
+  if (!["accepted", "rejected"].includes(decision)) {
+    res.status(400);
+    throw new Error("Décision invalide");
+  }
+  const application = await Application.findById(req.params.id).populate("gig");
+  if (!application) {
+    res.status(404);
+    throw new Error("Candidature introuvable");
+  }
+  if (
+    String(application.gig.createdBy) !== String(req.user._id) &&
+    !isAdmin(req.user)
+  ) {
+    res.status(403);
+    throw new Error("Cette offre n'est pas la vôtre");
+  }
+  if (application.status !== "pending") {
+    res.status(400);
+    throw new Error("Candidature déjà traitée");
+  }
+
+  application.status = decision;
+  application.handledAt = new Date();
+  await application.save();
+  res.json({ message: "Candidature traitée", application });
+});
+
+// ============================== ADMIN ==============================
+
+// @desc    Toutes les offres (admin)
+// @route   GET /api/admin/gigs
+// @access  Admin
+const getAdminGigs = asyncHandler(async (req, res) => {
+  const gigs = await Gig.find()
+    .populate("venue", "name city")
+    .populate("createdBy", "name email")
+    .sort({ createdAt: -1 })
+    .limit(200);
+  res.json(gigs);
+});
+
+// @desc    Supprimer une offre (et ses candidatures)
+// @route   DELETE /api/admin/gigs/:id
+// @access  Admin
+const deleteGig = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id);
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  await Application.deleteMany({ gig: gig._id });
+  await gig.deleteOne();
+  await logAdminAction(req.user, "gig.delete", {
+    targetType: "Gig",
+    targetId: gig._id,
+    details: { title: gig.title },
+  });
+  res.json({ message: "Offre supprimée" });
+});
+
+export {
+  getGigs,
+  getGig,
+  applyToGig,
+  getMyApplications,
+  withdrawApplication,
+  createGig,
+  getMyGigs,
+  updateGig,
+  getGigApplications,
+  handleApplication,
+  getAdminGigs,
+  deleteGig,
+};

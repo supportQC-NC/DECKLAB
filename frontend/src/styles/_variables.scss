@@ -1,0 +1,39 @@
+// styles/_variables.scss
+// Tokens de la charte « Néon Club » (DECISIONS.md DEC-013).
+// Contraintes impératives : mobile-first, pleine largeur desktop, contraste fort.
+
+// ===== Couleurs =====
+$bg: #06040b; // fond général — noir violacé profond
+$surface: #0d0917; // surfaces de section, cartes
+$surface-2: #171129; // éléments élevés, survols
+$violet: #8b2ff5; // violet d'action (boutons, liens)
+$violet-electric: #a24bff; // violet électrique (titres, halos)
+$magenta: #e879f9; // accent secondaire (badges, soulignements)
+$text: #f4effb; // texte principal
+$muted: #cac2e0; // texte secondaire — contraste renforcé (DEC-013)
+$line: rgba(162, 75, 255, 0.22); // bordures
+$line-soft: rgba(185, 160, 255, 0.12); // séparateurs discrets
+
+$glow-violet: 0 0 26px rgba(162, 75, 255, 0.55);
+$glow-violet-soft: 0 0 30px rgba(162, 75, 255, 0.16);
+$glow-magenta: 0 0 16px rgba(232, 121, 249, 0.35);
+
+// ===== Typographies =====
+$font-display: "Audiowide", "Arial Black", sans-serif; // titres, uppercase
+$font-body: "Manrope", "Segoe UI", sans-serif; // texte courant
+$font-mono: "IBM Plex Mono", "Consolas", monospace; // données, badges
+
+// ===== Breakpoints (mobile-first : min-width uniquement) =====
+$bp-sm: 576px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1400px;
+
+// ===== Gabarit =====
+$container-max: 1560px; // pleine largeur desktop exigée
+$container-pad: clamp(16px, 4vw, 48px);
+
+// ===== Divers =====
+$radius: 10px; // boutons
+$radius-card: 14px; // cartes
+$transition: 0.18s ease;

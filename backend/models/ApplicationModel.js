@@ -1,0 +1,33 @@
+import mongoose from "mongoose";
+
+// Candidature d'un DJ à une offre de prestation (DEC-026).
+const applicationSchema = new mongoose.Schema(
+  {
+    gig: { type: mongoose.Schema.Types.ObjectId, ref: "Gig", required: true },
+    dj: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    message: {
+      type: String,
+      required: [true, "Présentez-vous en quelques lignes"],
+      trim: true,
+      maxlength: 1500,
+    },
+    proposedRate: { type: Number, min: 0 }, // EUR, optionnel
+    status: {
+      type: String,
+      enum: ["pending", "accepted", "rejected", "withdrawn"],
+      default: "pending",
+    },
+    handledAt: Date,
+  },
+  { timestamps: true }
+);
+
+// Une seule candidature active par DJ et par offre.
+applicationSchema.index(
+  { gig: 1, dj: 1 },
+  { unique: true, partialFilterExpression: { status: "pending" } }
+);
+applicationSchema.index({ dj: 1, createdAt: -1 });
+
+const Application = mongoose.model("Application", applicationSchema);
+export default Application;

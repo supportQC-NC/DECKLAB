@@ -1,0 +1,772 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// DJ Academy (DEC-024, refonte DEC-035) — catalogue immersif, fiche cours
+// avec hero + timeline, lecteur de leçon avec sommaire. Mobile-first.
+.dl-academy {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  // ===== Statistiques réelles =====
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 26px 0;
+
+    @include md {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__stat {
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 16px 18px;
+    display: grid;
+    gap: 4px;
+
+    strong {
+      font-family: $font-mono;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5rem;
+      color: $violet-electric;
+    }
+
+    span {
+      @include label-mono;
+      font-size: 0.6rem;
+      color: $muted;
+    }
+  }
+
+  // ===== Ton parcours en 4 étapes =====
+  &__path {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 30px;
+
+    @include md {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include xl {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__path-step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: linear-gradient(160deg, $surface-2, $surface 60%);
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 16px;
+
+    strong {
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    p {
+      color: $muted;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+  }
+
+  &__path-num {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(139, 47, 245, 0.18);
+    border: 1px solid rgba(162, 75, 255, 0.5);
+    color: $violet-electric;
+    font-family: $font-mono;
+    font-weight: 700;
+  }
+
+  // ===== Filtres de niveau en cartes-radio =====
+  &__goals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+
+    @include md {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__goal {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    color: $muted;
+    font-family: $font-body;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color $transition, color $transition;
+
+    svg {
+      font-size: 1.2rem;
+      color: $violet-electric;
+    }
+
+    &:hover {
+      border-color: rgba(162, 75, 255, 0.5);
+      color: $text;
+    }
+
+    &.is-active {
+      border-color: $violet-electric;
+      color: $text;
+      background: rgba(139, 47, 245, 0.08);
+    }
+  }
+
+  &__goal-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    color: $violet-electric;
+    font-size: 1rem;
+  }
+
+  // ===== Cartes de cours immersives =====
+  &__cards {
+    display: grid;
+    gap: 18px;
+
+    @include lg {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  &__card {
+    position: relative;
+    display: block;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    overflow: hidden;
+    color: $text;
+    transition: transform $transition, border-color $transition,
+      box-shadow $transition;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: rgba(162, 75, 255, 0.6);
+      box-shadow: $glow-violet-soft;
+    }
+  }
+
+  &__card-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  &__card-body {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    background: linear-gradient(
+      180deg,
+      rgba(13, 9, 23, 0.2),
+      rgba(13, 9, 23, 0.92) 55%
+    );
+
+    @include lg {
+      padding: 26px 30px;
+    }
+
+    h2 {
+      font-family: $font-display;
+      font-weight: 400;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+      line-height: 1.35;
+
+      @include lg {
+        font-size: 1.25rem;
+      }
+    }
+  }
+
+  &__card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__card-desc {
+    color: $muted;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  // Aperçu du programme (3 premières leçons)
+  &__preview {
+    list-style: none;
+    display: grid;
+    gap: 7px;
+    border-left: 2px solid rgba(162, 75, 255, 0.35);
+    padding-left: 14px;
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 0.85rem;
+      color: $muted;
+
+      i {
+        @include label-mono;
+        font-size: 0.62rem;
+        color: $magenta;
+        font-style: normal;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  &__preview-more {
+    font-style: italic;
+    opacity: 0.8;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: $font-mono;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $muted;
+    border: 1px solid $line-soft;
+    border-radius: 99px;
+    padding: 4px 10px;
+
+    svg {
+      color: $violet-electric;
+    }
+  }
+
+  &__card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-top: 1px solid $line-soft;
+    padding-top: 14px;
+  }
+
+  &__card-progress {
+    flex: 1;
+    min-width: 160px;
+    display: grid;
+    gap: 6px;
+  }
+
+  &__cta {
+    font-weight: 700;
+    color: $magenta;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    display: inline-flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 0.8rem;
+    color: $muted;
+
+    svg {
+      color: $violet-electric;
+    }
+  }
+}
+
+// Barre de progression
+.dl-progress {
+  height: 7px;
+  border-radius: 999px;
+  background: $surface-2;
+  overflow: hidden;
+
+  &__bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $violet, $magenta);
+    transition: width 0.3s ease;
+  }
+}
+
+// ===== Fiche cours (refonte DEC-035) =====
+.dl-course {
+  padding-bottom: 70px;
+
+  // Hero immersif pleine largeur
+  &__hero {
+    position: relative;
+    padding: 120px 0 40px;
+    background-color: $surface;
+    background-size: cover;
+    background-position: center;
+    border-bottom: 1px solid $line;
+
+    @include lg {
+      padding: 150px 0 54px;
+    }
+
+    // Voile dégradé : lisibilité du texte sur la cover.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(6, 4, 11, 0.82),
+        rgba(6, 4, 11, 0.6) 45%,
+        $bg 100%
+      );
+    }
+  }
+
+  &__hero-inner {
+    position: relative;
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+
+    h1 {
+      @include display(clamp(1.5rem, 4.2vw, 2.6rem));
+      max-width: 22ch;
+    }
+  }
+
+  &__hero-desc {
+    color: $muted;
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+
+  &__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .dl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__hero-progress {
+    display: grid;
+    gap: 6px;
+    width: min(100%, 420px);
+  }
+
+  &__content {
+    padding-top: 36px;
+  }
+
+  &__columns {
+    display: grid;
+    gap: 30px;
+    align-items: start;
+
+    @include lg {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 44px;
+    }
+  }
+
+  &__section-title {
+    @include display(1.05rem);
+    margin-bottom: 20px;
+  }
+
+  // ----- Timeline du programme -----
+  &__timeline {
+    list-style: none;
+    display: grid;
+    position: relative;
+
+    // Le filet vertical qui relie les pastilles.
+    &::before {
+      content: "";
+      position: absolute;
+      left: 17px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(162, 75, 255, 0.45), $line-soft);
+    }
+  }
+
+  &__tl-item {
+    position: relative;
+  }
+
+  &__tl-link {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 12px 12px 12px 0;
+    border-radius: $radius;
+    color: $text;
+    transition: background $transition;
+
+    &:hover:not(.is-locked) {
+      background: rgba(139, 47, 245, 0.07);
+    }
+
+    &.is-locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  &__tl-dot {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $surface-2;
+    border: 2px solid $line;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 0.82rem;
+
+    &.is-open {
+      border-color: $violet-electric;
+      color: $violet-electric;
+    }
+
+    &.is-done {
+      border-color: rgba(70, 220, 150, 0.6);
+      background: rgba(70, 220, 150, 0.12);
+      color: #9af0c8;
+    }
+  }
+
+  &__tl-body {
+    display: grid;
+    gap: 4px;
+    padding-top: 5px;
+
+    strong {
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+  }
+
+  &__tl-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-family: $font-mono;
+    font-size: 0.74rem;
+    color: $muted;
+
+    svg {
+      color: $violet-electric;
+    }
+  }
+
+  &__check {
+    color: #9af0c8 !important;
+  }
+
+  // ----- Encarts latéraux -----
+  &__aside {
+    display: grid;
+    gap: 18px;
+
+    @include lg {
+      position: sticky;
+      top: 110px;
+    }
+  }
+
+  &__box {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 22px;
+    display: grid;
+    gap: 14px;
+
+    h2 {
+      @include display(0.85rem);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__outcomes {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+
+    li {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 0.88rem;
+      line-height: 1.5;
+
+      svg {
+        color: #9af0c8;
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+    }
+  }
+
+  &__how {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+
+    li {
+      position: relative;
+      padding-left: 16px;
+      color: $muted;
+      font-size: 0.84rem;
+      line-height: 1.5;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 8px;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: $violet-electric;
+      }
+    }
+  }
+
+  &__guest {
+    font-size: 0.84rem;
+    color: $muted;
+
+    a {
+      color: $magenta;
+      font-weight: 700;
+    }
+  }
+}
+
+// ===== Lecteur de leçon =====
+.dl-lesson {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__breadcrumb {
+    display: inline-block;
+    color: $muted;
+    font-weight: 600;
+    margin-bottom: 14px;
+
+    &:hover {
+      color: $magenta;
+    }
+  }
+
+  &__progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+
+    .dl-progress {
+      flex: 1;
+    }
+  }
+
+  // Deux colonnes à partir de lg : contenu + sommaire sticky.
+  &__layout {
+    display: grid;
+    gap: 34px;
+    align-items: start;
+
+    @include lg {
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+    max-width: 860px;
+  }
+
+  &__aside {
+    display: none;
+
+    @include lg {
+      display: block;
+      position: sticky;
+      top: 110px;
+      background: $surface;
+      border: 1px solid $line-soft;
+      border-radius: $radius-card;
+      padding: 18px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+
+      h2 {
+        @include label-mono;
+        font-size: 0.64rem;
+        color: $magenta;
+        margin-bottom: 14px;
+      }
+    }
+  }
+
+  &__toc {
+    list-style: none;
+    display: grid;
+    gap: 4px;
+  }
+
+  &__toc-item {
+    a,
+    .dl-lesson__toc-static {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 7px 8px;
+      border-radius: $radius;
+      color: $muted;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    a:hover {
+      background: rgba(139, 47, 245, 0.08);
+      color: $text;
+    }
+
+    i {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid $line;
+      font-family: $font-mono;
+      font-size: 0.62rem;
+      font-style: normal;
+      margin-top: 1px;
+    }
+
+    &.is-done i {
+      border-color: rgba(70, 220, 150, 0.5);
+      color: #9af0c8;
+    }
+
+    &.is-current {
+      a,
+      .dl-lesson__toc-static {
+        background: rgba(139, 47, 245, 0.12);
+        color: $text;
+      }
+
+      i {
+        border-color: $violet-electric;
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__header {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 26px;
+
+    h1 {
+      @include display(clamp(1.3rem, 3.4vw, 1.9rem));
+    }
+  }
+
+  // Images des leçons (schémas pédagogiques)
+  img {
+    max-width: 100%;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    margin: 18px 0;
+    background: #0b0714;
+  }
+
+  &__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 36px;
+    padding-top: 22px;
+    border-top: 1px solid $line-soft;
+  }
+}

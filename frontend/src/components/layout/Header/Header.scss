@@ -1,0 +1,127 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  background: rgba(6, 4, 11, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid $line-soft;
+
+  &__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    height: 68px;
+
+    @include lg {
+      height: 76px;
+    }
+  }
+
+  &__logo {
+    font-family: $font-display;
+    font-size: 1.15rem;
+    color: $text;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+
+    span {
+      color: $violet-electric;
+      text-shadow: 0 0 18px rgba(162, 75, 255, 0.75);
+    }
+  }
+
+  // ===== Navigation : panneau plein écran en mobile, barre en desktop =====
+  &__nav {
+    position: fixed;
+    inset: 68px 0 0;
+    background: rgba(6, 4, 11, 0.97);
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px $container-pad;
+
+    &.is-open {
+      display: flex;
+    }
+
+    @include lg {
+      position: static;
+      inset: auto;
+      background: transparent;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 26px;
+      padding: 0;
+    }
+  }
+
+  &__link {
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: $muted;
+    padding: 12px 0;
+    border-bottom: 1px solid $line-soft;
+    transition: color $transition;
+
+    &:hover {
+      color: $magenta;
+    }
+
+    &.is-active {
+      color: $text;
+      text-shadow: 0 0 14px rgba(162, 75, 255, 0.8);
+    }
+
+    @include lg {
+      font-size: 0.92rem;
+      padding: 0;
+      border-bottom: none;
+    }
+  }
+
+  // Actions dupliquées : visibles dans le panneau mobile…
+  &__nav-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    margin-top: 22px;
+
+    @include lg {
+      display: none;
+    }
+  }
+
+  // …et dans la barre en desktop.
+  &__actions {
+    display: none;
+
+    @include lg {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+
+  &__burger {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $text;
+    font-size: 1.35rem;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+
+    @include lg {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+// styles/_mixins.scss
+@use "./variables" as *;
+
+// Mobile-first : toujours min-width (exigence DEC-013).
+@mixin sm {
+  @media (min-width: $bp-sm) {
+    @content;
+  }
+}
+@mixin md {
+  @media (min-width: $bp-md) {
+    @content;
+  }
+}
+@mixin lg {
+  @media (min-width: $bp-lg) {
+    @content;
+  }
+}
+@mixin xl {
+  @media (min-width: $bp-xl) {
+    @content;
+  }
+}
+
+// Conteneur pleine largeur desktop.
+@mixin container {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+  padding-inline: $container-pad;
+}
+
+// Libellé technique (eyebrow, badges) en mono espacé.
+@mixin label-mono {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+// Titre display Audiowide.
+@mixin display($size) {
+  font-family: $font-display;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  font-size: $size;
+  text-wrap: balance;
+}

@@ -1,0 +1,115 @@
+// backend/server.js
+import "./loadEnv.js"; // ⬅️ DOIT rester la toute première ligne (charge dotenv avant tout)
+import "./config/dnsFix.js"; // Résolveurs DNS publics — requis pour les requêtes SRV de mongodb+srv
+import path from "path";
+import express from "express";
+import compression from "compression";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+
+import connectDB from "./config/db.js";
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+import { startSubscriptionScheduler } from "./services/subscriptionService.js";
+
+// Import des routes
+import healthRoutes from "./routes/healthRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import blogRoutes from "./routes/blogRoutes.js";
+import venueRoutes from "./routes/venueRoutes.js";
+import moderationRoutes from "./routes/moderationRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
+import planRoutes from "./routes/planRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+import academyRoutes from "./routes/academyRoutes.js";
+import gigRoutes from "./routes/gigRoutes.js";
+import paymentRoutes from "./routes/paymentRoutes.js";
+import discoveryRoutes from "./routes/discoveryRoutes.js";
+import configRoutes from "./routes/configRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
+import messageRoutes from "./routes/messageRoutes.js";
+import stemRoutes from "./routes/stemRoutes.js";
+import reviewRoutes from "./routes/reviewRoutes.js";
+import { startStemService } from "./services/stemService.js";
+
+const PORT = process.env.PORT || 5000;
+
+connectDB();
+
+const app = express();
+
+app.use(compression());
+app.use(
+  express.json({
+    // Corps brut conservé pour vérifier la signature des webhooks MobuPay
+    // (un JSON re-sérialisé produirait un HMAC différent — DEC-027).
+    verify: (req, res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+// Routes API
+app.use("/api/health", healthRoutes);
+app.use("/api/config", configRoutes);
+app.use("/api/users", userRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/blog", blogRoutes);
+app.use("/api/venues", venueRoutes);
+app.use("/api/moderation", moderationRoutes);
+app.use("/api/reports", reportRoutes);
+app.use("/api/plans", planRoutes);
+app.use("/api/ai", aiRoutes);
+app.use("/api/academy", academyRoutes);
+app.use("/api/gigs", gigRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/discovery", discoveryRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/messages", messageRoutes);
+app.use("/api/stems", stemRoutes);
+app.use("/api/reviews", reviewRoutes);
+
+// Fichiers uploadés (photos établissements, etc.)
+const __dirname = path.resolve();
+// Les fichiers de stems sont privés (DEC-031) : servis uniquement via
+// /api/stems/:id/files/:stem après contrôle du propriétaire, jamais en statique.
+app.use("/uploads/stems", (req, res) =>
+  res.status(403).json({ message: "Accès direct interdit" })
+);
+// Les justificatifs d'avis sont confidentiels (DEC-034) : jamais servis.
+app.use("/uploads/reviews", (req, res) =>
+  res.status(403).json({ message: "Accès direct interdit" })
+);
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+// En production, Express sert le build du frontend
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "frontend", "build")));
+  app.get(/^(?!\/api|\/uploads).*/, (req, res) =>
+    res.sendFile(path.resolve(__dirname, "frontend", "build", "index.html"))
+  );
+} else {
+  app.get("/", (req, res) => {
+    res.send("DeckLab API is running...");
+  });
+}
+
+// Gestion centralisée des erreurs
+app.use(notFound);
+app.use(errorHandler);
+
+app.listen(PORT, () => {
+  console.log(`🚀 DeckLab server is running on http://localhost:${PORT}`);
+  // Rappels et expirations d'abonnements (DEC-028).
+  startSubscriptionScheduler();
+  // Séparation de stems : purge des jobs interrompus + nettoyage 24 h (DEC-031).
+  startStemService();
+});

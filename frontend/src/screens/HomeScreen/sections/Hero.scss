@@ -1,0 +1,58 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-hero {
+  padding-top: 118px; // header fixe + respiration
+  background: radial-gradient(
+      900px 420px at 80% -10%,
+      rgba(139, 47, 245, 0.22),
+      transparent 60%
+    ),
+    $bg;
+
+  @include lg {
+    padding-top: 150px;
+  }
+
+  &__inner {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+
+  &__eyebrow {
+    @include label-mono;
+    color: $magenta;
+  }
+
+  &__title {
+    @include display(clamp(2.1rem, 6vw, 4.2rem));
+
+    span {
+      color: $violet-electric;
+      text-shadow: 0 0 26px rgba(162, 75, 255, 0.75);
+    }
+  }
+
+  &__tagline {
+    color: $muted;
+    font-size: clamp(1.02rem, 1.6vw, 1.2rem);
+    max-width: 58ch;
+  }
+
+  &__ctas {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  &__note {
+    @include label-mono;
+    letter-spacing: 0.08em;
+    text-transform: none;
+    font-size: 0.78rem;
+    color: $muted;
+    max-width: 70ch;
+  }
+}

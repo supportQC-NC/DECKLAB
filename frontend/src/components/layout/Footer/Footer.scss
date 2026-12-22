@@ -1,0 +1,80 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-footer {
+  background: $surface;
+  border-top: 1px solid $line-soft;
+  margin-top: 90px;
+
+  &__inner {
+    display: grid;
+    gap: 36px;
+    padding-block: 48px;
+
+    @include md {
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 48px;
+    }
+  }
+
+  &__logo {
+    font-family: $font-display;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+
+    span {
+      color: $violet-electric;
+      text-shadow: 0 0 18px rgba(162, 75, 255, 0.75);
+    }
+  }
+
+  &__baseline {
+    color: $muted;
+    max-width: 42ch;
+  }
+
+  &__col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    h3 {
+      @include label-mono;
+      color: $magenta;
+      margin-bottom: 6px;
+    }
+
+    a {
+      color: $muted;
+      transition: color $transition;
+
+      &:hover {
+        color: $magenta;
+      }
+    }
+  }
+
+  &__soon-item {
+    color: $muted;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: 20px;
+    border-top: 1px solid $line-soft;
+    color: $muted;
+    font-size: 0.82rem;
+
+    @include md {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+}

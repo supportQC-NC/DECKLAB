@@ -1,0 +1,35 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-cta {
+  padding-block: 72px 0;
+  background: radial-gradient(
+      760px 400px at 50% 110%,
+      rgba(139, 47, 245, 0.25),
+      transparent 70%
+    ),
+    $bg;
+
+  &__inner {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    text-align: center;
+  }
+
+  &__title {
+    @include display(clamp(1.5rem, 3.8vw, 2.4rem));
+  }
+
+  &__desc {
+    color: $muted;
+    max-width: 56ch;
+  }
+
+  .dl-btn[disabled],
+  .dl-btn[aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+  }
+}

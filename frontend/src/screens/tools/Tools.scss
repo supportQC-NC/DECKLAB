@@ -1,0 +1,707 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// DJ Tools — hub (DEC-021, redesign DEC-032). Mobile-first, pleine largeur.
+.dl-tools {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  // ----- Groupes d'outils -----
+  &__group {
+    margin-top: 38px;
+
+    @include lg {
+      margin-top: 48px;
+    }
+  }
+
+  &__group-title {
+    @include label-mono;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: $magenta;
+    font-size: 0.74rem;
+    margin-bottom: 18px;
+
+    // Filet dégradé qui file jusqu'au bord de la grille.
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, $line, transparent);
+    }
+  }
+
+  &__group-count {
+    color: $muted;
+    opacity: 0.7;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 14px;
+
+    @include sm {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @include lg {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include xl {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+  }
+
+  // ----- Cartes -----
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: linear-gradient(160deg, $surface-2, $surface 55%);
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 20px;
+    color: $text;
+    overflow: hidden;
+    transition: transform $transition, border-color $transition,
+      box-shadow $transition;
+
+    // Halo discret en haut de carte, révélé au survol.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 70px;
+      background: radial-gradient(
+        120px 60px at 28px 0,
+        rgba(162, 75, 255, 0.22),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity $transition;
+      pointer-events: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: translateY(-3px);
+      border-color: rgba(162, 75, 255, 0.55);
+      box-shadow: $glow-violet-soft;
+
+      &::before {
+        opacity: 1;
+      }
+
+      .dl-tools__arrow {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .dl-tools__icon {
+        border-color: rgba(162, 75, 255, 0.6);
+        box-shadow: $glow-violet-soft;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $violet-electric;
+      outline-offset: 2px;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(
+      135deg,
+      rgba(139, 47, 245, 0.28),
+      rgba(232, 121, 249, 0.1)
+    );
+    border: 1px solid $line;
+    transition: border-color $transition, box-shadow $transition;
+
+    svg {
+      font-size: 1.45rem;
+      color: $violet-electric;
+      filter: drop-shadow(0 0 10px rgba(162, 75, 255, 0.55));
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: 7px;
+
+    h3 {
+      font-family: $font-display;
+      font-weight: 400;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    p {
+      color: $muted;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  &__chip {
+    font-family: $font-mono;
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 9px;
+    border-radius: 99px;
+    border: 1px solid $line-soft;
+    color: $muted;
+
+    &--ai {
+      color: $magenta;
+      border-color: rgba(232, 121, 249, 0.35);
+      background: rgba(232, 121, 249, 0.07);
+    }
+
+    &--auth {
+      color: $violet-electric;
+      border-color: rgba(162, 75, 255, 0.4);
+      background: rgba(139, 47, 245, 0.1);
+    }
+  }
+
+  &__arrow {
+    margin-left: auto;
+    font-size: 1.15rem;
+    color: $violet-electric;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity $transition, transform $transition;
+  }
+}
+
+// ===== Gabarit d'un outil =====
+// Pleine largeur exigée par le propriétaire (DEC-013) : le gabarit s'étire,
+// les contenus internes s'organisent en colonnes sur grand écran.
+.dl-tool {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  max-width: 1320px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__back {
+    display: inline-block;
+    color: $muted;
+    font-weight: 600;
+    margin-bottom: 22px;
+
+    &:hover {
+      color: $magenta;
+    }
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    box-shadow: $glow-violet-soft;
+    padding: 26px;
+    display: grid;
+    gap: 20px;
+
+    @include sm {
+      padding: 36px;
+    }
+
+    @include lg {
+      padding: 44px 56px;
+    }
+  }
+
+  // Deux tableaux côte à côte sur grand écran (mesures/Beat FX, pitch…)
+  @include lg {
+    table {
+      font-size: 1rem;
+    }
+  }
+
+  &__title {
+    @include display(1.3rem);
+  }
+
+  &__hint {
+    color: $muted;
+    font-size: 0.92rem;
+  }
+
+  // Grand affichage mono (BPM, ms…)
+  &__display {
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    color: $text;
+    line-height: 1;
+
+    small {
+      font-size: 0.35em;
+      color: $magenta;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &__field {
+    display: grid;
+    gap: 6px;
+    flex-grow: 1;
+    min-width: 130px;
+
+    label {
+      @include label-mono;
+      font-size: 0.64rem;
+      color: $magenta;
+    }
+
+    input,
+    select {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-mono;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.1rem;
+      padding: 12px 14px;
+      width: 100%;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__big-btn {
+    font-family: $font-display;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    color: #fff;
+    background: $violet;
+    border: none;
+    border-radius: $radius-card;
+    padding: 34px 20px;
+    width: 100%;
+    cursor: pointer;
+    box-shadow: $glow-violet;
+    transition: transform 0.06s ease;
+
+    &:active {
+      transform: scale(0.985);
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid $line-soft;
+    }
+
+    th {
+      @include label-mono;
+      font-size: 0.64rem;
+      color: $magenta;
+    }
+
+    td {
+      color: $muted;
+
+      &:last-child {
+        font-family: $font-mono;
+        font-variant-numeric: tabular-nums;
+        color: $text;
+      }
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+// ===== Roue Camelot =====
+.dl-camelot {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+
+  svg {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+  }
+
+  &__sector {
+    cursor: pointer;
+    stroke: $bg;
+    stroke-width: 1.5;
+    fill: $surface-2;
+    transition: fill $transition;
+
+    &:hover {
+      fill: #2f2542;
+    }
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: $muted;
+      font-size: 0.82rem;
+
+      i {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        display: inline-block;
+      }
+    }
+  }
+}
+
+// ===== Sélecteur de fichier audio =====
+.dl-filepicker {
+  display: grid;
+  gap: 8px;
+
+  &__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: $surface-2;
+    border: 2px dashed rgba(162, 75, 255, 0.4);
+    border-radius: $radius-card;
+    color: $muted;
+    font-family: $font-body;
+    font-size: 0.95rem;
+    padding: 34px 20px;
+    cursor: pointer;
+    transition: border-color $transition, color $transition;
+
+    svg {
+      font-size: 2rem;
+      color: $violet-electric;
+    }
+
+    &:hover {
+      border-color: $violet-electric;
+      color: $text;
+    }
+  }
+}
+
+// ===== Waveform avec sélection =====
+.dl-wave {
+  position: relative;
+  height: 120px;
+  background: $surface-2;
+  border: 1px solid $line;
+  border-radius: $radius;
+  overflow: hidden;
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__selection {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(232, 121, 249, 0.18);
+    border-inline: 2px solid $magenta;
+    pointer-events: none;
+  }
+}
+
+// ===== Playlist =====
+.dl-playlist-input {
+  width: 100%;
+  background: $surface-2;
+  border: 1px solid $line;
+  border-radius: $radius;
+  color: $text;
+  font-family: $font-mono;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  padding: 14px;
+  resize: vertical;
+
+  &:focus {
+    outline: none;
+    border-color: $violet-electric;
+  }
+}
+
+.dl-tool input[type="range"] {
+  width: 100%;
+  accent-color: #A24BFF;
+}
+
+// ===== Séparation de stems (DEC-031) =====
+.dl-stems {
+  &__form {
+    display: grid;
+    gap: 16px;
+  }
+
+  &__jobs {
+    display: grid;
+    gap: 14px;
+  }
+
+  &__jobs-title {
+    @include display(1rem);
+  }
+
+  &__job {
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  &__job-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+
+    strong {
+      display: block;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+  }
+
+  &__job-meta {
+    color: $muted;
+    font-size: 0.8rem;
+  }
+
+  &__delete {
+    background: none;
+    border: none;
+    color: $muted;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 4px;
+
+    &:hover {
+      color: $magenta;
+    }
+  }
+
+  &__progress-wrap {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 0.82rem;
+  }
+
+  &__spin {
+    animation: dl-stems-spin 1s linear infinite;
+    color: $violet-electric;
+  }
+
+  &__progress {
+    height: 8px;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: 99px;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, $violet, $violet-electric);
+      border-radius: 99px;
+      transition: width 0.6s ease;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+
+  &__stem {
+    display: grid;
+    gap: 8px;
+    align-items: center;
+
+    audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    @include lg {
+      grid-template-columns: 110px 1fr auto;
+      gap: 14px;
+    }
+  }
+
+  &__stem-name {
+    @include label-mono;
+    font-size: 0.68rem;
+    color: $magenta;
+  }
+
+  &__download {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: $text;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &:hover {
+      color: $violet-electric;
+    }
+  }
+}
+
+@keyframes dl-stems-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ===== Tracklist horodatée (DEC-033) =====
+.dl-tracklist__output {
+  background: $surface-2;
+  border: 1px solid $line;
+  border-radius: $radius;
+  color: $text;
+  font-family: $font-mono;
+  font-size: 0.88rem;
+  line-height: 1.8;
+  padding: 16px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+// ===== Minuteur de set (DEC-033) =====
+.dl-settimer {
+  display: grid;
+  gap: 20px;
+
+  &__display {
+    text-align: center;
+    padding: 18px 0;
+    transition: color $transition;
+
+    &--warning {
+      color: $magenta;
+    }
+
+    &--flash {
+      animation: dl-settimer-flash 0.45s ease 4;
+    }
+  }
+
+  // Centièmes : plus petits et atténués pour garder mm:ss dominant.
+  &__cs {
+    font-size: 0.38em;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ----- Mode plein écran (pensé cabine : noir, compteur géant) -----
+  &:fullscreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    background: $bg;
+    padding: 40px;
+
+    .dl-settimer__config,
+    .dl-settimer__hint {
+      display: none;
+    }
+
+    .dl-settimer__display {
+      font-size: clamp(4rem, 19vw, 18rem);
+      padding: 0;
+    }
+
+    .dl-settimer__progress {
+      width: min(70vw, 900px);
+      height: 10px;
+    }
+  }
+}
+
+@keyframes dl-settimer-flash {
+  50% {
+    color: $violet-electric;
+    text-shadow: $glow-violet;
+  }
+}

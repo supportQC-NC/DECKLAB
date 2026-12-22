@@ -1,0 +1,25 @@
+# Dépendances
+node_modules/
+frontend/node_modules/
+
+# Environnement — jamais de secret dans le dépôt
+.env
+.env.local
+.env.*.local
+
+# Builds
+frontend/build/
+
+# Fichiers uploadés
+uploads/*
+!uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

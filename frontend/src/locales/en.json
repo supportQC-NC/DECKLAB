@@ -1,0 +1,1154 @@
+{
+  "common": {
+    "soon": "Coming soon",
+    "learnMore": "Learn more",
+    "signup": "Create an account",
+    "explore": "Explore"
+  },
+  "nav": {
+    "academy": "Academy",
+    "tools": "Tools",
+    "map": "DJ Map",
+    "booking": "Booking",
+    "pros": "Venues",
+    "pricing": "Plans",
+    "blog": "Blog"
+  },
+  "hero": {
+    "eyebrow": "The international DJ platform",
+    "title1": "The DJs'",
+    "title2": "lab",
+    "tagline": "Training, professional tools, a worldwide venue map and booking — the whole DJ ecosystem, one platform.",
+    "ctaPrimary": "Create an account",
+    "ctaSecondary": "Discover the modules",
+    "note": "The platform is under construction: every module is flagged “coming soon” until it ships. You can already create your account."
+  },
+  "modules": {
+    "academy": {
+      "title": "DJ Academy",
+      "desc": "Learn to mix, from your first transition to full performance routines. Structured paths for every level, progress tracking included.",
+      "features": [
+        "Courses for all levels, written and video",
+        "Harmonic mixing, scratching, FX, stems",
+        "Finger drumming and live remixing",
+        "Personalized training programs",
+        "Challenges and progress tracking"
+      ]
+    },
+    "tools": {
+      "title": "DJ Tools",
+      "desc": "The DJ toolbox, right in your browser: BPM, keys, bars, FX — everything you need to prepare and play.",
+      "features": [
+        "Tap BPM and BPM calculator",
+        "Interactive Camelot wheel",
+        "Pitch, bar and Beat FX calculators",
+        "Metronome and routine generator",
+        "Audio conversion and slicing (later)"
+      ]
+    },
+    "library": {
+      "title": "Music Library Manager",
+      "desc": "A desktop app to take back control of your library: analysis, duplicates, metadata, automatic organization. Processing stays on your machine.",
+      "features": [
+        "BPM, key and energy analysis",
+        "Duplicate and corrupted-file detection",
+        "Automatic organizing and renaming",
+        "Export to DJ software formats",
+        "Download-folder monitoring"
+      ]
+    },
+    "discovery": {
+      "title": "Music Discovery",
+      "desc": "Find your next set weapon: remixes, mashups, acapellas, sample packs — favoring official downloads from artists and producers.",
+      "features": [
+        "Directory of free downloads",
+        "Remix packs, bootlegs, scratch tools",
+        "Record pools and promotions",
+        "Follow your favorite artists",
+        "New-release notifications"
+      ]
+    },
+    "setbuilder": {
+      "title": "AI Set Builder",
+      "desc": "The AI that preps your sets with you: compatible tracks, energy progression, suggested transitions. You stay in control, it does the digging.",
+      "features": [
+        "Compatible track selection",
+        "Controlled energy progression",
+        "Transition and FX suggestions",
+        "Transition preparation",
+        "Personalized routines"
+      ]
+    },
+    "map": {
+      "title": "DJ Map",
+      "desc": "The world map of places that book DJs: clubs, bars, rooftops, festivals. Filter by style, gear, pay — with reviews from DJs who actually played there.",
+      "features": [
+        "Search by country, city or map area",
+        "Clubs, bars, beach clubs, festivals, hotels…",
+        "Filters: style, gear, actively hiring",
+        "Verified professional DJ reviews",
+        "Payment-experience tracking"
+      ]
+    },
+    "booking": {
+      "title": "DJ Booking",
+      "desc": "Venues post their dates, DJs apply with a real pro profile: demo mixes, references, availability. Direct connections, no opaque middleman.",
+      "features": [
+        "Complete professional DJ profiles",
+        "Detailed gig listings",
+        "Applications and professional messaging",
+        "Gig calendar",
+        "Collaboration history"
+      ]
+    }
+  },
+  "pros": {
+    "eyebrow": "For venues",
+    "title": "Find your next DJs",
+    "desc": "Claim your listing, showcase your venue and gear, post your dates and receive applications from DJs worldwide.",
+    "features": [
+      "Verified venue listing on the map",
+      "Gig listings",
+      "Application management",
+      "Review replies and right of reply",
+      "Clearly labeled visibility campaigns"
+    ],
+    "note": "Paid visibility never changes a venue's reviews, rating or verification status."
+  },
+  "pricing": {
+    "eyebrow": "Planned plans",
+    "title": "A plan for every stage",
+    "desc": "Pricing will be announced at launch. Here are the planned tiers — contents may evolve.",
+    "disclaimer": "Launch pricing — online payment is not open yet.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "for": "To discover",
+        "features": [
+          "Blog and news",
+          "Essential tools",
+          "DJ Map",
+          "Downloads directory",
+          "Basic community"
+        ]
+      },
+      "plus": {
+        "name": "DJ Plus",
+        "for": "To progress",
+        "features": [
+          "Full courses",
+          "Personalized routines",
+          "Library Manager",
+          "Advanced tools",
+          "AI coach"
+        ]
+      },
+      "pro": {
+        "name": "DJ Pro",
+        "for": "To perform",
+        "features": [
+          "Advanced AI Set Builder",
+          "Mashup Finder",
+          "Mix analysis",
+          "Professional features",
+          "Higher AI quotas"
+        ]
+      },
+      "venue": {
+        "name": "Venues",
+        "for": "To recruit",
+        "features": [
+          "Enhanced listing and gallery",
+          "Gig listings",
+          "Application management",
+          "Advanced statistics",
+          "Multi-venue management"
+        ]
+      }
+    },
+    "perMonth": "month",
+    "free": "Free"
+  },
+  "cta": {
+    "title": "Ready to step up to the decks?",
+    "desc": "DeckLab is being built module by module. Create your account now to be ready when the first modules open.",
+    "button": "Create my account"
+  },
+  "auth": {
+    "email": "Email address",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "errors": {
+      "passwordMismatch": "Passwords don't match.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgot": "Forgot password?",
+      "noAccount": "No account yet?",
+      "registerLink": "Create an account",
+      "notVerified": "Your email address is not verified yet.",
+      "resend": "Resend verification email",
+      "resendDone": "Verification email resent (if the account exists)."
+    },
+    "register": {
+      "title": "Create an account",
+      "accountType": "Account type",
+      "typeDj": "I'm a DJ",
+      "typePro": "I represent a venue",
+      "nameDj": "Artist name",
+      "namePro": "Contact name",
+      "submit": "Create my account",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "success": "Account created! Check your inbox: a verification link (valid 24 h) has just been sent."
+    },
+    "verify": {
+      "title": "Email verification",
+      "pending": "Verifying…",
+      "success": "Email verified! You can now log in.",
+      "error": "Invalid or expired link.",
+      "goLogin": "Go to login"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "desc": "Enter your email address: if an account exists, you'll receive a reset link (valid 1 h).",
+      "submit": "Send the link",
+      "back": "Back to login"
+    },
+    "reset": {
+      "title": "New password",
+      "newPassword": "New password",
+      "submit": "Reset",
+      "success": "Password reset! You can log in."
+    },
+    "profile": {
+      "title": "My profile",
+      "role": "Account type",
+      "roles": {
+        "dj": "DJ",
+        "pro": "Professional",
+        "moderateur": "Moderator",
+        "admin": "Administrator",
+        "superadmin": "Super administrator"
+      },
+      "language": "Preferred language",
+      "save": "Save",
+      "saved": "Profile updated.",
+      "changePassword": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password (leave empty to keep current)"
+    },
+    "header": {
+      "login": "Log in",
+      "profile": "My profile",
+      "logout": "Log out"
+    }
+  },
+  "footer": {
+    "baseline": "The international ecosystem for DJs and the places that book them.",
+    "modules": "Modules",
+    "platform": "Platform",
+    "blog": "Blog",
+    "community": "Community",
+    "equipment": "DJ Gear",
+    "mixanalyzer": "Mix Analyzer",
+    "legal": "Platform under construction — modules flagged “coming soon” are not yet available.",
+    "rights": "All rights reserved."
+  },
+  "admin": {
+    "title": "Admin",
+    "loading": "Loading…",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "settings": "Settings",
+      "logs": "Logs",
+      "articles": "Articles",
+      "categories": "Categories",
+      "venues": "Venues",
+      "claims": "Claims",
+      "reports": "Reports",
+      "plans": "Plans",
+      "courses": "Courses",
+      "discovery": "Discovery",
+      "reviews": "Reviews"
+    },
+    "stats": {
+      "total": "Accounts",
+      "verified": "Verified",
+      "active": "Active",
+      "last7days": "Signups (7 days)",
+      "count": "Count"
+    },
+    "users": {
+      "search": "Search (name, email)…",
+      "allRoles": "All roles",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "actions": "Actions",
+      "active": "Active",
+      "inactive": "Disabled",
+      "unverified": "Unverified",
+      "enable": "Re-enable",
+      "disable": "Disable",
+      "delete": "Delete",
+      "confirmDelete": "Permanently delete the account {{email}}? This cannot be undone.",
+      "total": "accounts"
+    },
+    "settings": {
+      "key": "Key",
+      "value": "Value (text or JSON)",
+      "description": "Description",
+      "save": "Save",
+      "empty": "No settings yet."
+    },
+    "logs": {
+      "date": "Date",
+      "actor": "Actor",
+      "action": "Action",
+      "target": "Target",
+      "details": "Details",
+      "empty": "No actions recorded yet."
+    },
+    "articles": {
+      "search": "Search articles…",
+      "create": "New article",
+      "edit": "Edit",
+      "title": "Title",
+      "excerpt": "Excerpt (list preview, 300 chars max)",
+      "content": "Content (Markdown: ## headings, **bold**, lists, [links](url)…)",
+      "status": "Status",
+      "draft": "Draft",
+      "published": "Published",
+      "category": "Category",
+      "noCategory": "No category",
+      "views": "Views",
+      "upload": "Upload a cover",
+      "save": "Save",
+      "cancel": "Cancel",
+      "empty": "No articles yet.",
+      "confirmDelete": "Permanently delete the article “{{title}}”? This cannot be undone."
+    },
+    "categories": {
+      "nameFr": "Name (French)",
+      "nameEn": "Name (English)",
+      "add": "Add",
+      "empty": "No categories yet.",
+      "confirmDelete": "Delete the category “{{name}}”?"
+    }
+  },
+  "blog": {
+    "eyebrow": "News & guides",
+    "title": "The DeckLab blog",
+    "desc": "News, guides, mixing techniques, gear reviews and music discoveries.",
+    "all": "All",
+    "empty": "No published articles yet — come back soon!",
+    "notFound": "Article not found or unpublished.",
+    "back": "Back to the blog"
+  },
+  "venues": {
+    "types": {
+      "nightclub": "Nightclub",
+      "club": "Club",
+      "bar": "Bar",
+      "beach_club": "Beach club",
+      "restaurant": "Restaurant",
+      "rooftop": "Rooftop",
+      "hotel": "Hotel",
+      "resort": "Resort",
+      "festival": "Festival",
+      "concert_hall": "Concert hall",
+      "event_organizer": "Event organizer",
+      "booking_agency": "Booking agency",
+      "casino": "Casino",
+      "private_venue": "Private event venue"
+    },
+    "verification": {
+      "unverified": "Unverified",
+      "pending": "Pending",
+      "verified": "Verified"
+    },
+    "claims": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "form": {
+      "name": "Venue name",
+      "description": "Description",
+      "address": "Address",
+      "city": "City",
+      "country": "Country",
+      "geocode": "📍 Geocode address",
+      "geocoded": "Address found:",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "website": "Website",
+      "contactEmail": "Contact email",
+      "contactPhone": "Phone",
+      "capacity": "Capacity",
+      "musicStyles": "Music styles wanted (comma-separated)",
+      "djGear": "DJ gear available",
+      "soundSystem": "Sound system",
+      "hiringActive": "Actively hiring DJs",
+      "upload": "Upload a photo",
+      "published": "Listing published"
+    },
+    "pro": {
+      "headerLink": "My venues",
+      "title": "My venues",
+      "create": "Add a venue",
+      "edit": "Edit",
+      "type": "Type",
+      "verification": "Verification",
+      "empty": "No listings yet — create your first venue or claim an existing listing.",
+      "saved": "Listing saved.",
+      "claimTitle": "Claim an existing listing",
+      "claimHint": "Is your venue already on DeckLab? Search for it and request control — the team will review your request.",
+      "claimSearch": "Venue name or city…",
+      "search": "Search",
+      "claim": "Claim",
+      "alreadyClaimed": "Already controlled",
+      "claiming": "Claiming:",
+      "claimMessage": "Explain your relationship to the venue (role, available proof…)",
+      "claimSend": "Send request",
+      "myClaims": "My claims"
+    },
+    "admin": {
+      "search": "Search (name, city, country)…",
+      "allTypes": "All types",
+      "allVerifications": "All verifications",
+      "owner": "Controlled by",
+      "empty": "No venues.",
+      "unpublished": "Unpublished",
+      "confirmDelete": "Permanently delete the listing “{{name}}” (and its claims)? This cannot be undone.",
+      "venue": "Venue",
+      "claimant": "Claimant",
+      "message": "Message",
+      "allClaims": "All",
+      "noClaims": "No claims.",
+      "approve": "Approve",
+      "reject": "Reject",
+      "confirmApprove": "Approve {{user}}'s claim on “{{venue}}”? They will control the listing.",
+      "confirmReject": "Reject {{user}}'s claim on “{{venue}}”?"
+    }
+  },
+  "reports": {
+    "report": "Report this content",
+    "send": "Send report",
+    "detail": "Details (optional)",
+    "target": "Content",
+    "category": "Reason",
+    "reporter": "Reported by",
+    "empty": "No reports.",
+    "process": "Process",
+    "dismiss": "Dismiss",
+    "targets": {
+      "article": "Article",
+      "venue": "Venue",
+      "user": "User",
+      "review": "Review"
+    },
+    "categories": {
+      "spam": "Spam",
+      "inappropriate": "Inappropriate content",
+      "false_info": "False information",
+      "harassment": "Harassment",
+      "other": "Other"
+    },
+    "status": {
+      "pending": "Pending",
+      "processed": "Processed",
+      "dismissed": "Dismissed"
+    }
+  },
+  "plans": {
+    "admin": {
+      "hint": "Plans, features and quotas are configurable — the homepage pricing section reflects this configuration. Pricing not yet set.",
+      "plan": "Plan",
+      "audience": "Audience",
+      "features": "Features",
+      "edit": "Edit",
+      "saved": "Plan saved.",
+      "nameFr": "Name (FR)",
+      "nameEn": "Name (EN)",
+      "taglineFr": "Tagline (FR)",
+      "taglineEn": "Tagline (EN)",
+      "featuresFr": "FR features (one per line)",
+      "featuresEn": "EN features (one per line)",
+      "enabled": "Plan active (visible on the homepage)",
+      "featured": "Featured",
+      "enabledShort": "Active",
+      "disabledShort": "Disabled",
+      "audiences": {
+        "dj": "DJs",
+        "venue": "Venues"
+      },
+      "price": "Price €/month (0 = free)"
+    },
+    "names": {
+      "free": "Free",
+      "dj_plus": "DJ Plus",
+      "dj_pro": "DJ Pro",
+      "venue_free": "Établissement",
+      "venue_premium": "Établissement Premium"
+    }
+  },
+  "map": {
+    "searchPlaceholder": "City, region, country…",
+    "search": "Search",
+    "styleFilter": "Music style…",
+    "hiringFilter": "Hiring DJs",
+    "verifiedFilter": "Verified only",
+    "results": "{{count}} venue(s) in this area",
+    "empty": "No venues in this area — move the map or widen the filters.",
+    "hiring": "Hiring",
+    "styles": "Styles wanted",
+    "venueNotFound": "Listing not found or unpublished.",
+    "noToken": "Map unavailable: Mapbox token missing on the server."
+  },
+  "tools": {
+    "eyebrow": "Toolbox",
+    "title": "DJ Tools",
+    "desc": "The DJ's essential tools — free, and mostly processed right in your browser.",
+    "back": "All tools",
+    "groups": {
+      "rhythm": "Tempo & rhythm",
+      "harmony": "Key & harmony",
+      "audio": "Audio processing",
+      "prep": "Preparation & business"
+    },
+    "badges": {
+      "local": "100% local",
+      "ai": "Server AI",
+      "auth": "Sign-in required"
+    },
+    "items": {
+      "setbuilder": {
+        "title": "AI Set Builder",
+        "desc": "AI orders your tracks with energy progression and transitions."
+      },
+      "bpmdetect": {
+        "title": "BPM detection",
+        "desc": "Drop a file and the tempo is detected automatically."
+      },
+      "keydetect": {
+        "title": "Key detection",
+        "desc": "Estimate a track's Camelot key for harmonic mixing."
+      },
+      "keys": {
+        "title": "Key notations",
+        "desc": "Camelot ↔ Open Key ↔ classical notation, at a glance."
+      },
+      "tracklist": {
+        "title": "Timestamped tracklist",
+        "desc": "Generate the timed tracklist for your published mixes."
+      },
+      "settimer": {
+        "title": "Set timer",
+        "desc": "Booth countdown with 10 and 5 minute alerts."
+      },
+      "loudness": {
+        "title": "Loudness analysis",
+        "desc": "Integrated LUFS, peak and dynamics vs club and streaming targets."
+      },
+      "fee": {
+        "title": "Fee calculator",
+        "desc": "Estimate a fee range for your gig."
+      },
+      "tapbpm": {
+        "title": "Tap BPM",
+        "desc": "Tap along to measure a track's tempo."
+      },
+      "camelot": {
+        "title": "Camelot Wheel",
+        "desc": "Click a key, watch the compatible ones light up."
+      },
+      "pitch": {
+        "title": "Pitch calculator",
+        "desc": "BPM, pitch percentage and semitones, both ways."
+      },
+      "bars": {
+        "title": "Bars & Beat FX",
+        "desc": "Bar durations and milliseconds per division."
+      },
+      "metronome": {
+        "title": "Metronome",
+        "desc": "Precise tick, 4/4 or 3/4, accented downbeat."
+      },
+      "converter": {
+        "title": "Audio converter",
+        "desc": "Convert your files between formats."
+      },
+      "sampler": {
+        "title": "Sample slicing",
+        "desc": "Isolate and export sections."
+      },
+      "normalize": {
+        "title": "Normalization",
+        "desc": "Even out your tracks' volume."
+      },
+      "stems": {
+        "title": "Stem separation",
+        "desc": "Isolate vocals, drums, bass and instruments with AI (Demucs)."
+      },
+      "playlists": {
+        "title": "Playlist generation",
+        "desc": "Smartly built playlists."
+      },
+      "routines": {
+        "title": "Routine generator",
+        "desc": "Tailor-made practice routines."
+      }
+    },
+    "tapbpm": {
+      "hint": "Click the button (or spacebar) in rhythm — averaged over the last 8 beats.",
+      "tap": "TAP",
+      "taps": "{{count}} tap(s)",
+      "reset": "Reset"
+    },
+    "camelot": {
+      "hint": "Click a key to see its compatibilities. Click again to deselect.",
+      "pick": "Pick a key",
+      "legendSelected": "Selection",
+      "legendPerfect": "Compatible (±1, relative)",
+      "legendEnergy": "Energy boost (+2)",
+      "legendQuinte": "Fifth (+7)",
+      "articleLink": "To understand the rules:",
+      "articleTitle": "the harmonic mixing article"
+    },
+    "pitch": {
+      "hint": "Compute the BPM resulting from a pitch, or the pitch needed to reach a target BPM.",
+      "sourceBpm": "Source BPM",
+      "pitchPct": "Pitch (%)",
+      "targetBpm": "Target BPM",
+      "neededPitch": "Pitch to apply",
+      "semitones": "Shift (semitones)"
+    },
+    "bars": {
+      "hint": "Every useful duration to set loops, delays and FX (4/4 base).",
+      "duration": "Durations",
+      "beat": "1 beat",
+      "bar": "1 bar",
+      "bars": "{{count}} bars",
+      "beatFx": "Beat FX (divisions)"
+    },
+    "metronome": {
+      "hint": "Set the tempo with the slider or keyboard, hit start — the downbeat is accented.",
+      "signature": "Signature",
+      "start": "Start",
+      "stop": "Stop"
+    },
+    "audio": {
+      "dropHint": "Click or drop an audio file (MP3, OGG, FLAC, M4A…)",
+      "privacy": "100% local processing: your file never leaves your browser.",
+      "decodeError": "Format not recognized by your browser.",
+      "duration": "Duration",
+      "sampleRate": "Sample rate",
+      "channels": "Channels"
+    },
+    "converter": {
+      "hint": "Decode any format your browser can read and export it as WAV (16-bit PCM), accepted by every DJ software.",
+      "export": "Export as WAV",
+      "mp3Note": "MP3/AAC export will come with server-side audio processing."
+    },
+    "normalize": {
+      "hint": "Analyze the file's peak and bring it to the chosen target — ideal to even out downloads from various sources.",
+      "currentPeak": "Current peak",
+      "appliedGain": "Applied gain",
+      "target": "Target",
+      "export": "Export normalized WAV"
+    },
+    "sampler": {
+      "hint": "Select a section on the waveform, preview it, export the sample as WAV.",
+      "start": "Start (s)",
+      "end": "End (s)",
+      "length": "Length",
+      "preview": "Preview",
+      "stop": "Stop",
+      "export": "Export sample"
+    },
+    "playlist": {
+      "hint": "One track per line: title ; BPM ; Camelot key (e.g. 8A). The tool orders your list using harmonic mixing rules and BPM proximity.",
+      "generate": "Order the playlist",
+      "example": "Example",
+      "parseErrors": "{{count}} line(s) skipped, e.g.:",
+      "track": "Title",
+      "key": "Key",
+      "transition": "Transition",
+      "export": "Export as CSV",
+      "legend": "= same key · ±1/rel. compatible · +2 energy · +7 fifth · ✗ non-harmonic (closest BPM)"
+    },
+    "routine": {
+      "hint": "Pick level, duration and focus — the routine is built from a bank of concrete exercises.",
+      "level": "Level",
+      "levels": {
+        "1": "Beginner",
+        "2": "Intermediate",
+        "3": "Advanced"
+      },
+      "duration": "Duration",
+      "focus": "Focus",
+      "focuses": {
+        "general": "General",
+        "transitions": "Transitions",
+        "eq": "EQ",
+        "harmonic": "Harmonic mixing",
+        "scratch": "Scratch"
+      },
+      "generate": "Generate my routine",
+      "regenerate": "Generate another routine",
+      "step": "Step",
+      "exercise": "Exercise",
+      "minutes": "Time",
+      "total": "Total: {{count}} minutes of practice."
+    },
+    "bpmdetect": {
+      "hint": "Drop an audio file: the tool isolates the low end and analyses energy peaks to estimate the tempo. Everything stays in your browser.",
+      "analyzing": "Analysing tempo…",
+      "failed": "Could not detect a reliable tempo for this file.",
+      "candidate": "Tempo candidate",
+      "share": "Weight",
+      "halfDouble": "Estimated within the 85-170 BPM range: for some genres the real tempo may be half or double the detected value."
+    },
+    "keydetect": {
+      "hint": "Drop an audio file: the tool computes its harmonic fingerprint and matches the most likely key. Everything stays in your browser.",
+      "analyzing": "Analysing key…",
+      "failed": "Could not estimate this file's key.",
+      "major": "major",
+      "minor": "minor",
+      "alternative": "Also possible",
+      "estimate": "This is an estimate: double-check by ear on a melodic section.",
+      "wheelLink": "Open the Camelot wheel"
+    },
+    "keys": {
+      "hint": "The same key in all three notations: Camelot (Mixed In Key, Serato), Open Key (Traktor) and classical notation.",
+      "search": "Filter",
+      "placeholder": "e.g. 8A, 1d, A, F#…",
+      "majorCol": "Major key",
+      "minorCol": "Relative minor key",
+      "major": "major",
+      "minor": "minor",
+      "note": "Each row pairs a major key with its relative minor (same notes, same harmonic compatibility)."
+    },
+    "tracklist": {
+      "hint": "One track per line: Artist - Title ; time played (mm:ss). The tool computes cumulative timestamps, ready to paste under your mix.",
+      "example": "Daft Punk - One More Time ; 3:45\nAvicii - Levels ; 4:10\nlast line: Artist - Title ; mm:ss",
+      "parseErrors": "{{count}} line(s) skipped (missing mm:ss duration), e.g.:",
+      "total": "{{count}} tracks — total length {{duration}}.",
+      "copy": "Copy tracklist",
+      "copied": "Copied!",
+      "download": "Download as .txt"
+    },
+    "settimer": {
+      "hint": "Pick your set length and start: sound and visual alerts at halfway, 10 minutes, 5 minutes and the end. The screen stays awake during the countdown (browser permitting).",
+      "custom": "Length (min)",
+      "start": "Start",
+      "resume": "Resume",
+      "pause": "Pause",
+      "reset": "Reset",
+      "done": "End of set",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "alerts": "Keep the tab open during your set — alerts are subtle beeps, no booth panic. In fullscreen, press Escape to come back."
+    },
+    "loudness": {
+      "hint": "Drop a file: local measurement of integrated loudness (LUFS), peak and peak-to-loudness ratio (PLR), compared with common targets.",
+      "analyzing": "Measuring loudness…",
+      "failed": "Could not measure this file.",
+      "peak": "Peak (sample)",
+      "plr": "PLR (peak − loudness)",
+      "context": "Context",
+      "target": "Common target",
+      "delta": "Difference",
+      "targets": {
+        "club": "Club / DJ master",
+        "streaming": "Streaming (Spotify, YouTube…)",
+        "broadcast": "Broadcast (EBU R128)"
+      },
+      "estimate": "Approximate BS.1770 measurement (K-weighting + double gate) — good enough to compare your files with each other."
+    },
+    "fee": {
+      "hint": "Estimate a fee range: set and preparation time, travel, gear brought and surcharges. The range includes a negotiation margin (−10% / +15%).",
+      "currency": "Currency",
+      "hourlyRate": "Hourly rate",
+      "setHours": "Set length (h)",
+      "prepHours": "Preparation (h)",
+      "km": "Travel (km round trip)",
+      "ratePerKm": "Allowance / km",
+      "gearFlat": "Gear flat fee",
+      "nightPct": "Night surcharge (%)",
+      "holidayPct": "Holiday surcharge (%)",
+      "base": "Base (set + preparation)",
+      "surcharge": "Surcharges",
+      "travel": "Travel",
+      "gear": "Gear",
+      "total": "Indicative total",
+      "range": "Range",
+      "copy": "Copy summary",
+      "copied": "Copied!",
+      "disclaimer": "Purely indicative amounts: adjust for your experience, the venue and the local market. This is neither a quote nor legal or tax advice."
+    },
+    "stems": {
+      "hint": "Upload a track: the Demucs AI splits it into stems right on the DeckLab server. Heavy processing — expect several minutes per track.",
+      "drop": "Click or drop an audio file (MP3, WAV, FLAC, OGG — 50 MB max)",
+      "mode": "Separation mode",
+      "modeTwo": "2 stems — acapella / instrumental",
+      "modeFour": "4 stems — vocals, drums, bass, other",
+      "submit": "Start separation",
+      "sending": "Uploading file…",
+      "notice": "Quota: 3 separations per day. Stems are automatically deleted after 24 h — remember to download them.",
+      "tooBig": "File too large (50 MB maximum).",
+      "jobs": "My separations",
+      "emptyJobs": "No separations yet.",
+      "status": {
+        "queued": "Queued",
+        "processing": "Separating",
+        "done": "Done",
+        "error": "Error"
+      },
+      "names": {
+        "vocals": "Vocals",
+        "no_vocals": "Instrumental",
+        "drums": "Drums",
+        "bass": "Bass",
+        "other": "Other"
+      },
+      "download": "Download",
+      "delete": "Delete",
+      "expires": "Available until {{date}}"
+    }
+  },
+  "setbuilder": {
+    "title": "AI Set Builder",
+    "hint": "One track per line: title ; BPM ; Camelot key ; energy 1-10 (optional). The AI orders YOUR tracks — it never invents any — with energy progression and transition advice.",
+    "duration": "Target duration",
+    "vibe": "Vibe / instructions",
+    "vibePlaceholder": "e.g. lounge warm-up then progressive build to peak time…",
+    "build": "Build my set",
+    "building": "Building…",
+    "patience": "The AI is analyzing your tracks — this can take up to a minute.",
+    "quota": "Beta: 10 generations per day per account. Per-plan quotas will come with subscriptions.",
+    "energy": "Energy",
+    "whyHere": "Why here",
+    "transition": "Transition to next"
+  },
+  "reviews": {
+    "title": "DJ reviews",
+    "count": "{{count}} reviews",
+    "empty": "No reviews yet — be the first DJ to share your experience.",
+    "paymentOk": "Payments as agreed: {{pct}}%",
+    "cta": "Share my experience",
+    "loginToReview": "Sign in to share your experience at this venue.",
+    "charter": "Share verifiable facts about your gig: stay factual and courteous, no personal attacks. Amounts stay private.",
+    "gigDate": "Gig date",
+    "rating": "Overall rating",
+    "comment": "Your experience",
+    "commentPlaceholder": "Welcome, organisation, gear, conditions, payment… (30 characters minimum)",
+    "criteriaToggle": "Detailed criteria (optional)",
+    "criteria": {
+      "welcome": "Welcome quality",
+      "commitments": "Commitments kept",
+      "gear": "Gear quality",
+      "sound": "Sound system",
+      "organization": "Organisation",
+      "safety": "Safety",
+      "communication": "Communication",
+      "conditions": "Working conditions",
+      "contract": "Contract respected",
+      "fee": "Fee respected",
+      "paymentDelay": "Payment delays"
+    },
+    "payment": {
+      "status": "Payment experience",
+      "statuses": {
+        "not_specified": "Not specified",
+        "as_agreed": "Paid as agreed",
+        "late": "Paid late",
+        "partial": "Partially paid",
+        "unpaid": "Still unpaid",
+        "dispute": "Dispute in progress"
+      },
+      "agreedDelay": "Agreed delay (days)",
+      "paidAt": "Actual payment date"
+    },
+    "proof": "Confidential proof (optional)",
+    "proofHint": "Contract, messages… Visible to moderation only, never published.",
+    "proofProvided": "Proof provided to moderation",
+    "submit": "Publish my review",
+    "saveEdit": "Save changes",
+    "verified": "Verified gig",
+    "gigOn": "Gig in {{date}}",
+    "edited": "edited",
+    "edit": "Edit",
+    "delete": "Delete",
+    "reply": "Reply",
+    "sendReply": "Publish reply",
+    "replyPlaceholder": "Venue reply (10 to 2000 characters)",
+    "venueReply": "Venue reply",
+    "anonymous": "DJ",
+    "transparency": "{{count}} published reviews. No venue can pay to remove a legitimate review or change its rating.",
+    "admin": {
+      "searchVenue": "Search a venue…",
+      "published": "Published",
+      "removed": "Removed",
+      "venue": "Venue",
+      "author": "Author",
+      "empty": "No reviews.",
+      "remove": "Remove",
+      "restore": "Restore",
+      "reasonPrompt": "Removal reason (visible in admin logs):",
+      "removedReason": "Removal reason",
+      "proofAt": "Proof:"
+    }
+  },
+  "academy": {
+    "eyebrow": "Learn",
+    "title": "DJ Academy",
+    "desc": "Structured courses to progress behind the decks, from your first transition to performance routines.",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "stats": {
+      "courses": "Courses",
+      "lessons": "Lessons",
+      "hours": "Of content",
+      "questions": "Quiz questions"
+    },
+    "path": {
+      "choose": {
+        "title": "Pick your course",
+        "desc": "By level or goal — the first lesson is always free to access."
+      },
+      "learn": {
+        "title": "Learn at your pace",
+        "desc": "Structured lessons with hands-on exercises to do behind the decks."
+      },
+      "validate": {
+        "title": "Pass the quiz",
+        "desc": "70% of correct answers validates the lesson — unlimited retries."
+      },
+      "unlock": {
+        "title": "Unlock the next one",
+        "desc": "Each validated lesson opens the next, your progress is saved."
+      }
+    },
+    "filterLabel": "Filter by level",
+    "moreLessons": "+ {{count}} more lessons",
+    "badges": {
+      "free": "Free",
+      "firstLesson": "Lesson 1 free to access",
+      "quiz": "{{count}} quiz questions",
+      "updated": "Updated {{date}}"
+    },
+    "guestHint": "First lesson free to access",
+    "program": "Curriculum",
+    "quizShort": "{{count}} question(s)",
+    "outcomes": "What you'll be able to do",
+    "how": {
+      "title": "How it works",
+      "free": "All courses are free, lesson 1 is open to everyone.",
+      "quiz": "Each lesson is validated by a server-graded quiz (70% threshold).",
+      "unlock": "The next lesson unlocks once the previous one is validated.",
+      "progress": "Signed in, your progress is saved across all your devices."
+    },
+    "empty": "No published courses yet — coming very soon!",
+    "notFound": "Course not found or unpublished.",
+    "back": "All courses",
+    "lessonsCount": "{{count}} lesson(s)",
+    "completed": "completed",
+    "start": "Start",
+    "continue": "Continue",
+    "review": "Review",
+    "lesson": "Lesson",
+    "prev": "Previous",
+    "next": "Next",
+    "done": "Done",
+    "markDone": "✓ Lesson done — continue",
+    "markUndone": "Mark as not done",
+    "admin": {
+      "create": "New course",
+      "edit": "Edit course",
+      "description": "Description (catalog, 600 chars max)",
+      "outcomes": "What the student will be able to do (one per line, 10 max)",
+      "level": "Level",
+      "lessons": "Lessons",
+      "addLesson": "Add a lesson",
+      "empty": "No courses yet.",
+      "confirmDelete": "Permanently delete the course \\u201c{{title}}\\u201d and related progress?"
+    },
+    "locked": "Locked — complete the previous lesson",
+    "guestGate": "The first lesson is free to read. Create a free account to unlock the rest and track your progress.",
+    "quiz": {
+      "title": "Validation quiz",
+      "hint": "Pass this quiz (70% minimum) to validate the lesson and unlock the next one.",
+      "submit": "Submit my answers",
+      "score": "Score: {{score}}%",
+      "passed": "Well done, lesson validated! The next one is unlocked.",
+      "failed": "Not yet — reread the lesson and retry the quiz (70% required).",
+      "retry": "Retry the quiz",
+      "correct": "Correct",
+      "wrong": "Wrong",
+      "loginGate": "Log in to take the quiz and save your progress."
+    }
+  },
+  "booking": {
+    "eyebrow": "Find gigs",
+    "title": "DJ Booking",
+    "desc": "Venues post their dates, DJs apply with their profile. No opaque middleman.",
+    "search": "Search gigs…",
+    "allLevels": "All levels",
+    "levels": {
+      "beginner": "Beginner welcome",
+      "confirmed": "Confirmed",
+      "pro": "Professional"
+    },
+    "empty": "No open gigs right now — come back soon.",
+    "notFound": "Gig not found.",
+    "back": "All gigs",
+    "gig": "Gig",
+    "date": "Date",
+    "levelLabel": "Level wanted",
+    "budget": "Budget",
+    "indicative": "(indicative)",
+    "gearProvided": "Gear provided",
+    "transport": "Transport",
+    "accommodation": "Accommodation",
+    "open": "Open",
+    "closed": "Closed",
+    "applyTitle": "Apply",
+    "applyHint": "Complete your pro profile (photo, bio, demos) before applying: that's what the venue will review.",
+    "applyMessage": "Introduce yourself: experience, style, why this date fits you…",
+    "proposedRate": "Proposed fee (€, optional)",
+    "apply": "Send my application",
+    "withdraw": "Withdraw",
+    "loginGate": "Log in to apply.",
+    "appStatus": {
+      "pending": "Pending",
+      "accepted": "Accepted ✓",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "pro": {
+      "headerLink": "My gigs",
+      "title": "My gig listings",
+      "create": "Post a gig",
+      "publish": "Publish gig",
+      "pickVenue": "Pick the venue…",
+      "titlePh": "e.g. Saturday resident DJ — house/afro",
+      "hours": "Hours",
+      "descriptionPh": "Context, expected vibe, exact schedule, conditions…",
+      "noVenue": "Create a venue listing first:",
+      "empty": "No gigs posted — your first date awaits.",
+      "pending": "pending",
+      "viewApps": "Applications",
+      "hide": "Collapse",
+      "noApps": "No applications yet.",
+      "viewProfile": "View profile →",
+      "close": "Close gig",
+      "reopen": "Reopen"
+    }
+  },
+  "profile": {
+    "tabs": {
+      "account": "Account",
+      "pro": "Pro profile",
+      "applications": "My applications"
+    },
+    "displayName": "Display name",
+    "changePhoto": "Change photo",
+    "viewPublic": "View my public profile",
+    "proHint": "The more complete your profile, the more credible your applications. Everything is optional, everything counts.",
+    "artistName": "Artist name",
+    "bio": "Biography",
+    "experienceYears": "Years of experience",
+    "activityZone": "Activity area",
+    "activityZonePh": "e.g. Paris and suburbs, EU travel possible",
+    "styles": "Music styles (comma-separated)",
+    "gear": "Gear mastered",
+    "availability": "Availability",
+    "availabilityPh": "e.g. Friday and Saturday nights",
+    "rate": "Indicative rate",
+    "ratePh": "e.g. from €250",
+    "demoMixes": "Demo mixes (one link per line)",
+    "videos": "Videos (one link per line)",
+    "references": "Professional references",
+    "referencesPh": "e.g. resident at Club X 2024-2026, Y festival 2025…",
+    "willTravel": "Available for international travel",
+    "isPublic": "Public profile — visible to venues (required so your applications show your profile)",
+    "noApplications": "No applications yet — browse the DJ Booking gigs!",
+    "publicNotFound": "Profile not found or private.",
+    "publicExperience": "{{count}} years of experience",
+    "travels": "International mobility",
+    "socials": "Socials"
+  },
+  "payment": {
+    "title": "Payment",
+    "noRef": "Missing payment reference.",
+    "sandbox": "Test mode (sandbox) — no real charge",
+    "waiting": "Waiting for payment confirmation… This page refreshes automatically.",
+    "success": "Payment confirmed! Your subscription is active. 🎉",
+    "status": {
+      "failed": "Payment declined.",
+      "expired": "The payment link expired.",
+      "cancelled": "Payment cancelled."
+    },
+    "activeUntil": "Subscription active until {{date}}.",
+    "subscribe": "Subscribe (test)",
+    "current": "Active plan ✓"
+  },
+  "discovery": {
+    "eyebrow": "Find set weapons",
+    "title": "Music Discovery",
+    "desc": "The directory of downloads offered by artists and producers: remixes, acapellas, samples, record pools.",
+    "types": {
+      "remix_pack": "Remix pack",
+      "mashup": "Mashup",
+      "bootleg": "Bootleg",
+      "acapella": "Acapella",
+      "scratch_tool": "Scratch tool",
+      "sample_pack": "Sample pack",
+      "riser": "Risers & impacts",
+      "record_pool": "Record pool",
+      "promo": "Promotion"
+    },
+    "search": "Search (title, artist, style)…",
+    "empty": "The directory is filling up — first resources coming soon.",
+    "free": "Free",
+    "official": "Official link",
+    "disclaimer": "DeckLab only references downloads officially offered by their rights holders. Dead or unofficial link? Report it.",
+    "admin": {
+      "create": "Add a resource",
+      "artist": "Artist / producer",
+      "url": "Official link (https://…)",
+      "hint": "Only reference official links (artist page, Bandcamp, label…) — never unauthorized rehosts (CLAUDE.md §4.6).",
+      "empty": "No resources yet.",
+      "confirmDelete": "Delete \\u201c{{title}}\\u201d?"
+    },
+    "follow": "Follow",
+    "unfollow": "Unfollow",
+    "following": "Following ✓"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "empty": "No notifications yet."
+  },
+  "messages": {
+    "title": "Messages",
+    "empty": "No conversations — contact an applicant from your gigs, or wait for a venue to write you.",
+    "pick": "Pick a conversation.",
+    "placeholder": "Your message…",
+    "send": "Send",
+    "contact": "Contact"
+  },
+  "notfound": {
+    "text": "This track doesn't exist — the record moved crates.",
+    "home": "Back home"
+  }
+}

@@ -1,0 +1,142 @@
+// screens/auth/AuthForm.scss — gabarit commun des écrans d'authentification.
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 110px $container-pad 60px;
+  background: radial-gradient(
+      700px 420px at 50% -5%,
+      rgba(139, 47, 245, 0.2),
+      transparent 65%
+    ),
+    $bg;
+
+  &__card {
+    width: 100%;
+    max-width: 460px;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    box-shadow: $glow-violet-soft;
+    padding: 30px 24px;
+    display: grid;
+    gap: 18px;
+
+    @include sm {
+      padding: 38px 36px;
+    }
+  }
+
+  &__title {
+    @include display(1.35rem);
+  }
+
+  &__form {
+    display: grid;
+    gap: 18px;
+  }
+
+  &__desc {
+    color: $muted;
+    font-size: 0.95rem;
+  }
+
+  &__field {
+    display: grid;
+    gap: 7px;
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: $muted;
+    }
+
+    input {
+      width: 100%;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 1rem;
+      padding: 12px 15px;
+
+      &::placeholder {
+        color: rgba(202, 194, 224, 0.55);
+      }
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+        box-shadow: 0 0 0 3px rgba(139, 47, 245, 0.3);
+      }
+    }
+  }
+
+  // Choix du type de compte (DJ / Établissement) — DEC-015.
+  &__roles {
+    display: grid;
+    gap: 10px;
+
+    @include sm {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__role {
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: $surface-2;
+    color: $muted;
+    font-family: $font-body;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 12px 10px;
+    cursor: pointer;
+    transition: border-color $transition, color $transition,
+      box-shadow $transition;
+
+    &.is-active {
+      border-color: $violet-electric;
+      color: $text;
+      box-shadow: $glow-violet-soft;
+    }
+  }
+
+  &__error {
+    color: #ff8aa8;
+    background: rgba(255, 90, 130, 0.1);
+    border: 1px solid rgba(255, 90, 130, 0.35);
+    border-radius: $radius;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+  }
+
+  &__success {
+    color: #9af0c8;
+    background: rgba(70, 220, 150, 0.1);
+    border: 1px solid rgba(70, 220, 150, 0.35);
+    border-radius: $radius;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+  }
+
+  &__links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: $muted;
+
+    a {
+      font-weight: 600;
+    }
+  }
+
+  .dl-btn {
+    width: 100%;
+  }
+}

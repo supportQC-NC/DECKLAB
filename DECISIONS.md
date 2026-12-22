@@ -1,0 +1,485 @@
+# DECKLAB — DECISIONS
+
+Registre des décisions techniques, fonctionnelles, graphiques et commerciales validées.
+
+## Règles
+
+- Une décision n'entre ici qu'après validation explicite du propriétaire du projet.
+- Les simples propositions ou pistes de réflexion restent dans IDEAS.md ou dans les échanges ; elles ne sont jamais présentées comme des décisions définitives.
+- Statuts autorisés : **Validée** · **Remplacée** (par une décision ultérieure, référencée) · **Annulée**.
+- Identifiants : `DEC-001`, `DEC-002`, etc. (séquentiels, jamais réutilisés).
+
+## Modèle de fiche
+
+```markdown
+### DEC-XXX — Titre court
+
+- **Date** : AAAA-MM-JJ
+- **Contexte** : …
+- **Décision retenue** : …
+- **Justification** : …
+- **Alternatives envisagées** : …
+- **Conséquences éventuelles** : …
+- **Statut** : Validée
+```
+
+---
+
+## Décisions validées
+
+Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (validé par le propriétaire du projet). DEC-011 et DEC-012 sont issues de l'instruction du 2026-12-22 sur la documentation et la structure de référence. La date retenue est celle de leur consignation dans ce registre.
+
+### DEC-001 — Stack frontend imposée
+
+- **Date** : 2026-12-22
+- **Contexte** : Choix de la base technique du frontend (CLAUDE.md §2).
+- **Décision retenue** : React avec Create React App, JavaScript, JSX, SCSS, React Router, Redux Toolkit, RTK Query, Mapbox GL JS pour la cartographie. Architecture modulaire, composants réutilisables, responsive desktop/tablette/mobile.
+- **Justification** : Stack imposée par le propriétaire du projet.
+- **Alternatives envisagées** : Next.js, Vite, TypeScript — explicitement exclus sans autorisation du propriétaire du projet.
+- **Conséquences éventuelles** : Toute proposition d'utiliser Next.js, Vite ou TypeScript nécessite une autorisation explicite préalable.
+- **Statut** : Validée
+
+### DEC-002 — Stack backend imposée
+
+- **Date** : 2026-12-22
+- **Contexte** : Choix de la base technique du backend (CLAUDE.md §2).
+- **Décision retenue** : Node.js, Express, MongoDB, Mongoose, API REST, authentification sécurisée, gestion des rôles et permissions, index géospatiaux MongoDB pour les recherches géographiques.
+- **Justification** : Stack imposée par le propriétaire du projet ; les index géospatiaux MongoDB répondent au besoin DJ Map.
+- **Alternatives envisagées** : Non documentées dans le cadrage.
+- **Conséquences éventuelles** : L'architecture géospatiale doit être pensée dès la modélisation des établissements.
+- **Statut** : Validée
+
+### DEC-003 — Traitements audio et IA différés
+
+- **Date** : 2026-12-22
+- **Contexte** : Les modules Music Library Manager, Mix Analyzer, séparation de stems, etc. nécessitent Python, FFmpeg et des bibliothèques d'analyse audio (CLAUDE.md §2).
+- **Décision retenue** : Python et les outils de traitement audio ne seront pas utilisés dans les premières phases. Les applications desktop (Windows puis macOS) viendront ultérieurement.
+- **Justification** : Priorisation : homepage, authentification et administration d'abord.
+- **Alternatives envisagées** : Développement parallèle — écarté par l'ordre de développement impératif (§11).
+- **Conséquences éventuelles** : Les fonctionnalités dépendantes sont en priorité P4 dans la ROADMAP.
+- **Statut** : Validée
+
+### DEC-004 — Initialisation du projet par le propriétaire
+
+- **Date** : 2026-12-22
+- **Contexte** : Mise en place de la structure initiale (CLAUDE.md §3).
+- **Décision retenue** : Le propriétaire du projet crée personnellement la structure, initialise CRA et le backend, installe les dépendances, configure MongoDB et les variables d'environnement. Claude n'initialise rien et n'installe aucune dépendance automatiquement ; il indique nom, utilité et commande d'installation des dépendances nécessaires.
+- **Justification** : Contrôle du propriétaire sur la base technique.
+- **Alternatives envisagées** : Initialisation automatisée par Claude — explicitement exclue.
+- **Conséquences éventuelles** : Analyse systématique de la structure existante avant toute modification.
+- **Statut** : Validée
+
+### DEC-005 — Ordre de développement impératif
+
+- **Date** : 2026-12-22
+- **Contexte** : Séquencement du développement (CLAUDE.md §11).
+- **Décision retenue** : PHASE 1 Homepage publique → PHASE 2 Authentification → PHASE 3 Administration → PHASE 4+ modules métier (définis ensemble). Jamais de développement simultané de toutes les fonctionnalités. Aucun passage à la phase suivante sans validation explicite.
+- **Justification** : Maîtrise de l'avancement et validation par étapes.
+- **Alternatives envisagées** : Développement simultané — explicitement exclu.
+- **Conséquences éventuelles** : La ROADMAP est structurée selon cet ordre ; les dépendances entre phases y sont documentées.
+- **Statut** : Validée
+
+### DEC-006 — Honnêteté du contenu public
+
+- **Date** : 2026-12-22
+- **Contexte** : Contenu de la homepage et des fiches (CLAUDE.md §11, §5).
+- **Décision retenue** : Aucun faux avis, faux abonnés, fausses statistiques ni établissements fictifs présentés comme réels. Les fonctionnalités futures sont clairement identifiées comme à venir. Sources de données autorisées uniquement ; aucun scraping de bases propriétaires sans vérification des conditions d'utilisation.
+- **Justification** : Crédibilité de la plateforme et conformité juridique.
+- **Alternatives envisagées** : Contenu de démonstration fictif — exclu s'il est présenté comme réel.
+- **Conséquences éventuelles** : Prévoir des contenus réels ou clairement marqués comme exemples.
+- **Statut** : Validée
+
+### DEC-007 — Intégrité du système d'avis et de la monétisation
+
+- **Date** : 2026-12-22
+- **Contexte** : Articulation entre avis professionnels et revenus établissements (CLAUDE.md §5.7, §8).
+- **Décision retenue** : Aucun établissement ne peut payer pour supprimer un avis négatif légitime ou modifier sa note. Le paiement ne modifie jamais la note de confiance, les avis ou le statut de vérification. Toute mise en avant payante est clairement identifiée comme sponsorisée. Les justificatifs, contrats, coordonnées bancaires et données confidentielles ne sont jamais publics. L'objectif du suivi de paiement n'est pas une liste noire mais le partage d'expériences factuelles.
+- **Justification** : Confiance des DJs, intégrité de la plateforme, protection des données.
+- **Alternatives envisagées** : Modèles « pay-to-clean » — explicitement exclus.
+- **Conséquences éventuelles** : La conformité juridique du module avis/paiement doit être étudiée avant son ouverture au public.
+- **Statut** : Validée
+
+### DEC-008 — Direction artistique
+
+- **Date** : 2026-12-22
+- **Contexte** : Identité visuelle de la plateforme (CLAUDE.md §10).
+- **Décision retenue** : Interface premium, professionnelle et internationale. Univers musical électronique, mode sombre, violet et noir, gris anthracite, accents lumineux maîtrisés, waveforms, photographies de qualité, typographie moderne, animations discrètes, cartographie immersive, interface originale.
+- **Justification** : Positionnement premium et identité propre.
+- **Alternatives envisagées** : Interfaces génériques, trop chargées ou copiant des logiciels propriétaires existants — explicitement exclues.
+- **Conséquences éventuelles** : Le cadrage graphique précis (charte détaillée) reste à valider en début de PHASE 1.
+- **Statut** : Validée
+
+### DEC-009 — Internationalisation dès le départ
+
+- **Date** : 2026-12-22
+- **Contexte** : Plateforme internationale (CLAUDE.md §12).
+- **Décision retenue** : Prévoir dès le départ le français et l'anglais, avec ajout ultérieur d'autres langues, formats de dates localisés, fuseaux horaires, devises multiples, gestion des pays et régions, recherche géographique internationale.
+- **Justification** : Cible internationale du produit ; coût bien moindre si prévu dès l'architecture.
+- **Alternatives envisagées** : i18n ajoutée a posteriori — écartée.
+- **Conséquences éventuelles** : Les composants et contenus de la PHASE 1 doivent être conçus pour la traduction.
+- **Statut** : Validée
+
+### DEC-010 — Méthode de collaboration et exigences sécurité/qualité
+
+- **Date** : 2026-12-22
+- **Contexte** : Organisation du travail et socle qualité (CLAUDE.md §13, §14).
+- **Décision retenue** : Travail par étapes validées (analyse de l'existant, plan, fichiers concernés, dépendances, décisions à valider, attente de confirmation ; puis résumé, fichiers, tests, problèmes, étape suivante). Respect systématique des exigences de sécurité et qualité du §13 (validation serveur, contrôles d'accès backend, mots de passe sécurisés, rate limiting, aucun secret dans le code, etc.). Jamais de commit/push Git sans autorisation. Jamais de modification massive MongoDB ni de suppression de fonctionnalité sans autorisation.
+- **Justification** : Contrôle du propriétaire, sécurité et maintenabilité.
+- **Alternatives envisagées** : Non applicables (règles de gouvernance).
+- **Conséquences éventuelles** : Chaque intervention suit ce protocole et alimente CHANGELOG.md.
+- **Statut** : Validée
+
+### DEC-011 — Mémoire documentaire en cinq fichiers
+
+- **Date** : 2026-12-22
+- **Contexte** : Structuration de la documentation du projet (instruction du propriétaire du 2026-12-22, prolongeant CLAUDE.md §14).
+- **Décision retenue** : Cinq fichiers Markdown à la racine constituent la mémoire officielle du projet : CLAUDE.md (cadrage et règles), ROADMAP.md (phases, priorités, statuts, dépendances), IDEAS.md (idées non validées), CHANGELOG.md (historique des interventions), DECISIONS.md (décisions validées). Consultation avant chaque intervention, mise à jour après chaque étape, aucune perte de fonctionnalité validée, aucun avancement inventé, signalement des incohérences, aucune idée développée sans validation.
+- **Justification** : Traçabilité et continuité du projet entre les sessions de travail.
+- **Alternatives envisagées** : Documentation réduite à CLAUDE.md/ROADMAP.md/IDEAS.md (version initiale du §14) — étendue à cinq fichiers.
+- **Conséquences éventuelles** : Section 16 ajoutée à CLAUDE.md ; chaque intervention se conclut par la mise à jour de ces fichiers.
+- **Statut** : Validée
+
+### DEC-012 — Structure monorepo inspirée du projet de référence
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire du projet demande de reprendre la même organisation backend/frontend que son projet `outil_en_ligne_qc - dev` (instruction du 2026-12-22).
+- **Décision retenue** : Monorepo avec `backend/` (server.js, config, models, controllers, routes, middleware, services, utils, socket, scripts, migrations, data, seeder) et `frontend/` CRA (src avec components, screens, slices RTK Query, hooks, contexte, config, utils, store.js), `uploads/` et `docs/` à la racine, scripts npm `dev` lançant les deux via concurrently, proxy CRA vers le backend, conventions de nommage par suffixe (Model/Controller/Routes/Service/ApiSlice). Structure documentée dans CLAUDE.md §17 ; initialisation effective par le propriétaire (DEC-004).
+- **Justification** : Réutiliser une organisation éprouvée et familière au propriétaire du projet.
+- **Alternatives envisagées** : Autres architectures (feature-folders, dépôts séparés frontend/backend) — non retenues.
+- **Conséquences éventuelles** : Adaptations DeckLab : SCSS, Mapbox GL JS, index géospatiaux, i18n FR/EN dès le départ.
+- **Statut** : Validée
+
+### DEC-013 — Charte graphique : direction « Néon Club »
+
+- **Date** : 2026-12-22
+- **Contexte** : Cadrage graphique de la PHASE 1. Trois directions artistiques présentées (Néon Club, Studio Premium, Fréquence Brute) dans le respect de CLAUDE.md §10.
+- **Décision retenue** : Direction **A · Néon Club** — violet électrique (#8B2FF5 / #A24BFF), accent magenta (#E879F9), fonds noirs violacés (#06040B / #0D0917), halos néon maîtrisés, typographies Audiowide (titres), Manrope (texte), IBM Plex Mono (données), waveform en barres néon comme motif signature. Contraintes impératives ajoutées par le propriétaire : contraste texte/fond renforcé (secondaires ≥ #CAC2E0 sur fonds sombres), conception mobile-first (media queries min-width), pleine largeur sur grand écran (conteneur fluide jusqu'à 1560 px minimum).
+- **Justification** : Choix du propriétaire parmi trois propositions ; identité nightlife très différenciante, cohérente avec l'univers électronique du produit.
+- **Alternatives envisagées** : B · Studio Premium (luxe feutré, Syne/Sora) et C · Fréquence Brute (anthracite, aplat, Krona One) — non retenues. Première proposition (Unbounded/Outfit) retravaillée à la demande du propriétaire.
+- **Conséquences éventuelles** : Tokens à décliner dans `frontend/src/styles/_variables.scss` ; vigilance sur la lisibilité des halos lors des longues sessions de lecture ; vérification de contraste systématique.
+- **Statut** : Validée
+
+### DEC-014 — Internationalisation : react-i18next, français par défaut
+
+- **Date** : 2026-12-22
+- **Contexte** : CLAUDE.md §12 impose FR/EN dès le départ ; choix de l'outillage et de la langue par défaut pour la PHASE 1.
+- **Décision retenue** : Bibliothèque **react-i18next** (+ i18next, i18next-browser-languagedetector), fichiers de traduction JSON `src/locales/fr.json` et `en.json`, **français par défaut** avec sélecteur FR/EN dans le header (préférence mémorisée en localStorage).
+- **Justification** : Standard de l'écosystème React, extensible aux langues futures, formats localisés gérables ensuite.
+- **Alternatives envisagées** : Solution maison par contexte React (écartée : moins évolutive) ; détection automatique de la langue navigateur (écartée au profit du FR par défaut, choix du propriétaire).
+- **Conséquences éventuelles** : Dépendances installées par le propriétaire (DEC-004) ; tout texte d'interface passe par les fichiers de traduction dès la PHASE 1.
+- **Statut** : Validée
+
+### DEC-015 — Cadrage de l'authentification (PHASE 2)
+
+- **Date** : 2026-12-22
+- **Contexte** : Lancement de la PHASE 2 après validation de la homepage. Trois questions posées au propriétaire.
+- **Décision retenue** :
+  1. **E-mails via SMTP réel dès maintenant** (vérification d'adresse, mot de passe oublié) — identifiants SMTP renseignés par le propriétaire dans le `.env`.
+  2. **Inscription publique DJ + Établissement** : le formulaire propose « Je suis DJ » / « Je représente un établissement » ; rôles attribuables à l'inscription limités à `dj` et `pro` (les rôles modérateur/admin/superadmin ne sont jamais choisissables publiquement — CLAUDE.md §11).
+  3. **Vérification e-mail bloquante** : connexion impossible tant que l'adresse n'est pas vérifiée (message dédié + renvoi du lien possible).
+  4. Conventions techniques : JWT en cookie httpOnly SameSite (jamais localStorage), mots de passe bcrypt, jetons de vérification/réinitialisation hachés en base avec expiration, rate limiting sur connexion et envois d'e-mails.
+- **Justification** : Choix du propriétaire (1-3) ; (4) reprend les exigences CLAUDE.md §13 et les conventions du projet de référence.
+- **Alternatives envisagées** : Mode dev Ethereal (écarté), inscription DJ seule (écartée), vérification non bloquante (écartée).
+- **Conséquences éventuelles** : L'inscription réelle dépend d'un SMTP fonctionnel ; prévoir un message d'erreur clair si l'envoi échoue. Dépendances à installer par le propriétaire : bcryptjs, jsonwebtoken, nodemailer, express-rate-limit.
+- **Statut** : Validée
+
+### DEC-016 — Cadrage de l'administration (PHASE 3, itération 1)
+
+- **Date** : 2026-12-22
+- **Contexte** : Lancement de la PHASE 3 après validation de la PHASE 2. Le back-office (21 rubriques) est découpé en itérations.
+- **Décision retenue** :
+  1. **Itération 1 = socle** : premier superadmin, journaux d'administration dès le premier jour, gestion des utilisateurs (liste, recherche, rôles, désactivation, suppression), dashboard avec statistiques réelles uniquement, squelette des paramètres généraux. Les autres rubriques suivront par itérations validées (blog → établissements → modération → abonnements → reste).
+  2. **Premier superadmin par promotion** : le compte existant et vérifié du propriétaire (krysto.contact@gmail.com) est promu via un script ponctuel (`backend/scripts/promoteSuperAdmin.js`) — jamais par l'inscription publique.
+  3. **Interface `/admin` dans la même application** : section protégée du frontend existant (AdminRoute par rôle), layout back-office dédié — même approche que le projet de référence.
+  4. Règles de rôles : seul un superadmin peut nommer ou rétrograder un admin/superadmin ; un admin ne peut pas modifier un superadmin ; personne ne peut se rétrograder soi-même (anti-verrouillage).
+- **Justification** : Choix du propriétaire (périmètre, promotion, interface) ; règles de rôles issues de CLAUDE.md §13 (contrôles d'accès backend).
+- **Alternatives envisagées** : Blog dans l'itération 1 (reporté), seed superadmin dédié via .env (écarté), application admin séparée (écartée).
+- **Conséquences éventuelles** : Champ `isActive` ajouté au modèle utilisateur (connexion refusée si compte désactivé) ; toute action d'administration passe par le journal.
+- **Statut** : Validée
+
+### DEC-017 — Cadrage du blog (PHASE 3, itération 2)
+
+- **Date** : 2026-12-22
+- **Contexte** : Deuxième itération du back-office après validation du socle.
+- **Décision retenue** :
+  1. **Périmètre complet** : gestion des articles et catégories dans l'admin ET pages publiques `/blog` + `/blog/:slug` (un article publié est réellement lisible, accès sans compte — offre Free, CLAUDE.md §9).
+  2. **Contenu en Markdown**, rendu sécurisé côté public via react-markdown (pas de HTML brut).
+  3. **Images de couverture par upload serveur** : multer vers `uploads/blog/`, images uniquement (jpeg/png/webp, 5 Mo max), servies par Express.
+  4. Articles : statut brouillon/publié, slug unique, langue (fr/en), extrait, catégorie, auteur, date de publication, compteur de vues. Catégories bilingues (nom FR/EN + slug). Actions admin journalisées comme le reste.
+- **Justification** : Choix du propriétaire (périmètre, Markdown, upload) ; bilinguisme imposé par CLAUDE.md §12.
+- **Alternatives envisagées** : Admin seul (écarté), éditeur WYSIWYG (écarté : dépendance lourde, HTML à assainir), URL externes (écarté).
+- **Conséquences éventuelles** : Dépendances : multer (backend), react-markdown (frontend). Le lien « Blog » du footer devient réel (badge « à venir » retiré).
+- **Statut** : Validée
+
+### DEC-018 — Cadrage des établissements (PHASE 3, itération 3)
+
+- **Date** : 2026-12-22
+- **Contexte** : Fondations de DJ Map : modèle géospatial, gestion admin, revendications, et début de l'espace pro.
+- **Décision retenue** :
+  1. Modèle établissement complet (CLAUDE.md §5.3) avec les **14 types** du cadrage, coordonnées **GeoJSON Point + index 2dsphere**, statut de vérification (non vérifié / en attente / vérifié) et statut de publication.
+  2. **Géocodage Mapbox dès maintenant** : l'adresse saisie est convertie en coordonnées via l'API Mapbox Geocoding, côté serveur (MAPBOX_TOKEN du .env, jamais exposé) ; les coordonnées restent ajustables manuellement.
+  3. **Création par admins ET comptes pro** : les pros disposent d'un espace « Mes établissements » (création, édition de leurs fiches, photo) ; ils peuvent aussi **revendiquer** une fiche existante (message de justification, approbation admin → contrôle de la fiche). La vérification reste un acte admin.
+  4. Les photos d'établissements vont dans `uploads/venues/` (mêmes règles multer que le blog).
+- **Justification** : Choix du propriétaire (géocodage immédiat, pros inclus) ; architecture géospatiale imposée par CLAUDE.md §5.2.
+- **Alternatives envisagées** : Saisie manuelle des coordonnées (écartée), création admin seule (écartée).
+- **Conséquences éventuelles** : La carte publique (itération DJ Map) consommera ce modèle tel quel ; le processus de vérification des revendications (CLAUDE.md §7) est en place dès maintenant.
+- **Statut** : Validée
+
+### DEC-019 — Clôture de la PHASE 3 (itération 4 : modération et abonnements)
+
+- **Date** : 2026-12-22
+- **Contexte** : Dernière itération du back-office avant les modules métier.
+- **Décision retenue** :
+  1. **Signalements & modération** : modèle de signalement générique (article, établissement, utilisateur — extensible), déposable par tout utilisateur connecté ; file de modération (traiter / classer sans suite, journalisé). **Le rôle `moderateur` devient actif** : accès aux Signalements et Revendications uniquement, via des routes `/api/moderation` dédiées — jamais aux utilisateurs, paramètres ou abonnements.
+  2. **Abonnements configurables** (CLAUDE.md §9) : les 5 offres du cadrage (Free, DJ Plus, DJ Pro, Établissement gratuit, Établissement Premium) en base, avec noms, accroches et fonctionnalités **bilingues modifiables depuis l'admin**, quotas extensibles, activation et mise en avant. Pas de tarif ni de paiement (tarifs non définis).
+  3. **Homepage dynamique** : la section « Offres » lit la configuration des offres en base (une seule source de vérité).
+  4. **Report assumé des écrans liés aux modules métier** : gestion des avis, offres de prestations, formations, packs, artistes, matériel DJ et outils — chacun arrivera avec son module (PHASE 4), statut « Reporté » tracé dans la ROADMAP. Aucune fonctionnalité supprimée.
+- **Justification** : Choix du propriétaire ; évite des écrans admin vides sur des modèles inexistants.
+- **Alternatives envisagées** : Construire tous les écrans maintenant (écarté), offres statiques sur la homepage (écarté).
+- **Conséquences éventuelles** : La PHASE 3 sera close après validation ; PHASE 4 à cadrer ensemble ensuite.
+- **Statut** : Validée
+
+### DEC-020 — PHASE 4, module 1 : DJ Map publique
+
+- **Date** : 2026-12-22
+- **Contexte** : Premier module métier de la PHASE 4, choisi ensemble après clôture des trois phases imposées.
+- **Décision retenue** :
+  1. Carte publique Mapbox GL JS `/map` : style sombre assorti à la charte, clustering, recherche par ville (géocodage public rate-limité), recherche dans la zone affichée, liste synchronisée, filtres (type, style musical, recherche active de DJs, vérifiés).
+  2. **Fiche en panneau latéral** sur la carte, URL partageable (`/map?venue=…`) — on ne quitte pas la carte.
+  3. **Toutes les fiches publiées** apparaissent, badge « Vérifié » mis en évidence + filtre « vérifiés uniquement ».
+  4. Le token public Mapbox (`pk.`) est livré au navigateur par un endpoint dédié — ses URL autorisées devront être restreintes dans le compte Mapbox avant la mise en ligne.
+  5. Reportés et tracés : favoris, mise en évidence des établissements sponsorisés (monétisation), avis des DJs (module Avis).
+- **Justification** : Choix du propriétaire ; les fondations géospatiales de l'itération 3 sont consommées telles quelles.
+- **Alternatives envisagées** : Page fiche dédiée (écartée), carte limitée aux fiches vérifiées (écartée : carte vide au lancement).
+- **Conséquences éventuelles** : Dépendance mapbox-gl ; le lien « DJ Map » du header pointe vers la carte réelle.
+- **Statut** : Validée
+
+### DEC-021 — PHASE 4, module 2 : DJ Tools (v1)
+
+- **Date** : 2026-12-22
+- **Contexte** : Deuxième module métier après DJ Map validée.
+- **Décision retenue** : Hub `/tools` + 5 outils 100 % navigateur, sans dépendance ni backend : Tap BPM, roue Camelot interactive (SVG, règles du mix harmonique), calculateur de pitch (% ↔ BPM, demi-tons), calculateur de mesures & Beat FX (durées et divisions en ms), métronome (Web Audio, 4/4 et 3/4, premier temps accentué). Les outils à traitement audio (convertisseur, découpe, normalisation, stems, playlists, générateur de routines) restent badgés « à venir » sur le hub (cadrage : Python/FFmpeg hors premières phases). Lien « Outils » du header → `/tools`.
+- **Justification** : Choix du propriétaire ; valeur immédiate sans infrastructure.
+- **Alternatives envisagées** : v1 sans métronome (écartée).
+- **Conséquences éventuelles** : Aucune dépendance ; la gestion admin des outils (activation par offre) viendra avec la monétisation.
+- **Statut** : Validée
+
+### DEC-022 — DJ Tools v2 : tous les outils réalisables en navigateur
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire demande le développement de tous les outils du module.
+- **Décision retenue** : 5 outils supplémentaires, 100 % navigateur (Web Audio API, zéro dépendance) :
+  1. **Convertisseur audio** : décodage de tout format lisible par le navigateur (MP3, OGG, FLAC, M4A…) → export WAV PCM 16 bits. L'encodage MP3/AAC viendra avec le backend audio.
+  2. **Découpe de samples** : waveform sur canvas, sélection début/fin, pré-écoute, export WAV du passage.
+  3. **Normalisation** : analyse du pic, cible réglable (-0,1 / -1 / -3 dBFS), export WAV normalisé.
+  4. **Générateur de playlists harmoniques** : liste de morceaux (titre, BPM, clé Camelot) → ordonnancement par compatibilité harmonique (mêmes règles que la roue) et proximité de BPM, export CSV.
+  5. **Générateur de routines** : banque d'exercices réels bilingues (transitions, EQ, harmonique, scratch), génération selon niveau/durée/focus.
+  **La séparation de stems reste « à venir »** : elle requiert des modèles d'IA côté serveur (CLAUDE.md §2 : traitements audio en phases ultérieures) — le hub l'explique honnêtement.
+- **Justification** : Demande du propriétaire ; tout ce qui est faisable sans traitement serveur est livré.
+- **Alternatives envisagées** : Encodage MP3 via lamejs (reporté : dépendance et qualité moindre), stems via ONNX navigateur (écarté : modèles de centaines de Mo).
+- **Conséquences éventuelles** : Les exports sont en WAV ; traitement local dans le navigateur, aucun fichier envoyé au serveur (confidentialité).
+- **Statut** : Validée
+
+### DEC-023 — PHASE 4, module 3 : AI Set Builder v1 (premier module IA)
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire a fourni une clé API Claude (`CLAUDE_KEY` dans le .env) et validé le lancement du premier module IA.
+- **Décision retenue** :
+  1. **AI Set Builder v1** : l'utilisateur connecté fournit ses morceaux (titre ; BPM ; clé Camelot ; énergie optionnelle 1-10), une durée cible et une ambiance — l'IA (modèle `claude-opus-5` via le SDK officiel `@anthropic-ai/sdk`) construit l'ordre du set avec progression d'énergie, conseils de transition morceau par morceau et commentaire global, dans la langue de l'utilisateur.
+  2. **Côté serveur uniquement** : la clé ne quitte jamais le backend ; endpoint `/api/ai/set-builder` protégé (connexion requise) et **limité à 10 générations par utilisateur et par jour** (v1 — les quotas par offre viendront avec la monétisation, CLAUDE.md §9).
+  3. L'IA n'invente pas de morceaux : elle ordonne uniquement la liste fournie ; sortie JSON parsée et validée côté serveur.
+  4. Honnêteté homepage : les modules réellement disponibles (DJ Tools, DJ Map, AI Set Builder, Blog) perdent leur badge « à venir » et gagnent un bouton d'accès ; les autres le gardent.
+- **Justification** : Choix du propriétaire ; premier usage concret de la clé fournie.
+- **Alternatives envisagées** : Appel HTTP brut (écarté : SDK officiel recommandé), modèle plus petit (écarté : qualité d'abord, décision tarifaire au propriétaire).
+- **Conséquences éventuelles** : Coût par génération à la charge de la clé du propriétaire ; dépendance @anthropic-ai/sdk.
+- **Statut** : Validée
+
+### DEC-024 — PHASE 4, module 4 : DJ Academy v1
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire demande le module Academy avec un cours complet sur les enchaînements (breaks, drops) et le phrasé musical.
+- **Décision retenue** :
+  1. **Formations structurées en leçons** : modèle Course (titre, slug, description, niveau débutant/intermédiaire/avancé, langue, couverture, statut brouillon/publié) contenant des leçons ordonnées (titre, durée estimée, contenu Markdown).
+  2. **Suivi de progression** (CLAUDE.md §4.1) : les utilisateurs connectés cochent les leçons terminées ; pourcentage affiché sur les cartes et la page du cours. Lecture libre sans compte (offre Free : accès au contenu v1 ; la répartition Free/Plus par cours viendra avec la monétisation).
+  3. **Gestion admin « Formations »** (reportée de la PHASE 3, rattachée ici) : CRUD complet avec éditeur de leçons, journalisé.
+  4. **Premier contenu : cours complet « Enchaînements & phrasé musical »** — 8 leçons rédigées (phrasé 8/16/32, anatomie d'un morceau, phrase matching, transitions dans les breaks, sur les drops, build-ups, loops/FX, erreurs et exercices).
+  5. Pages publiques `/academy` (catalogue filtrable par niveau) et lecteur de leçon avec navigation précédent/suivant.
+- **Justification** : Demande du propriétaire ; structure extensible aux formats vidéo et challenges (cadrage §4.1, phases suivantes).
+- **Alternatives envisagées** : Cours = simple article long (écarté : pas de progression par leçon).
+- **Conséquences éventuelles** : Aucune dépendance nouvelle ; les couvertures réutilisent l'upload existant.
+- **Statut** : Validée
+
+### DEC-025 — Academy « école en ligne » (QCM à déblocage) et tarifs de lancement
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire demande (1) des QCM dont la réussite débloque la suite du cours — une vraie école en ligne — et (2) des tarifs cohérents (« invente des tarifs cohérents » : délégation explicite de la proposition).
+- **Décision retenue** :
+  1. **QCM par leçon** : chaque leçon peut porter un questionnaire (question, 2-6 choix, bonne réponse, explication pédagogique). **Progression verrouillée** : la leçon N+1 n'est accessible qu'après validation de la leçon N — par QCM réussi (**seuil 70 %**) quand il existe, par simple validation sinon. Correction serveur uniquement (les bonnes réponses ne sont jamais envoyées au navigateur avant soumission) ; après soumission, correction détaillée avec explications ; échec = retentative illimitée.
+  2. **Visiteurs non connectés** : seule la première leçon est lisible — créer un compte débloque la suite (contenu des leçons verrouillées non servi par l'API).
+  3. Le cours « Enchaînements & phrasé musical » reçoit un QCM de 3 questions par leçon (24 questions rédigées).
+  4. **Tarifs de lancement** (EUR, mensuels, modifiables dans Administration → Abonnements) : Free **0 €** ; DJ Plus **9,99 €/mois** ; DJ Pro **19,99 €/mois** ; Établissement **0 €** ; Établissement Premium **49 €/mois**. Cohérence marché : sous les record pools (~35 $/mois) et plateformes de cours DJ (~15-30 €/mois) pour le Pro ; Premium établissement aligné sur les outils de visibilité locale. Affichés sur la homepage avec la mention honnête « paiement non encore ouvert — tarifs de lancement ». Devise unique EUR en v1 (multi-devises : cadrage §12, plus tard).
+- **Justification** : Demandes du propriétaire ; seuil 70 % standard e-learning ; prix d'appel volontairement accessibles pour le lancement.
+- **Alternatives envisagées** : QCM par cours entier (écarté : granularité leçon plus pédagogique), tarifs premium d'emblée (écarté : phase d'acquisition).
+- **Conséquences éventuelles** : Les tarifs restent ajustables sans code ; le paiement réel (Stripe…) est un chantier distinct. L'ancienne mention « tarifs non définis » est retirée des documents.
+- **Statut** : Validée
+
+### DEC-026 — PHASE 4, module 5 : DJ Booking v1 + profils enrichis
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire lance DJ Booking et demande un profil utilisateur considérablement enrichi.
+- **Décision retenue** :
+  1. **Profil DJ enrichi** (CLAUDE.md §6) : nom d'artiste, photo (upload), biographie, pays/ville/zone d'activité, styles musicaux, années d'expérience, matériel maîtrisé, disponibilités, tarif indicatif, réseaux sociaux (Instagram, SoundCloud, YouTube, site), mixes de démonstration et vidéos (liens), références, **mobilité internationale**, et un interrupteur **« profil public »** (le profil n'est consultable qu'avec son accord). Édition par onglets dans Mon profil ; page publique `/dj/:id`.
+  2. **Offres de prestations** : un pro publie depuis ses établissements (date, horaire, durée, styles, niveau recherché, budget indicatif EUR, matériel fourni, transport, hébergement, description) ; statuts ouverte/fermée.
+  3. **Candidatures** : un DJ candidate avec message + tarif proposé (une candidature active par offre) ; l'établissement consulte les profils des candidats et accepte/refuse ; le DJ suit ses candidatures (en attente/acceptée/refusée). Historique conservé.
+  4. Page publique `/booking` (recherche d'offres : texte, style, niveau), espace pro « Mes offres », rubrique admin minimale (liste/fermeture/suppression — la gestion reportée de PHASE 3 est livrée).
+  5. **Reportés et tracés** : messagerie professionnelle, calendrier visuel, modèles de contrat, paiement des prestations (cadrage : phase ultérieure), avis des établissements sur les DJs.
+- **Justification** : Demandes du propriétaire ; le profil enrichi est le prérequis de candidatures crédibles.
+- **Conséquences éventuelles** : Nouveau dossier uploads/avatars ; la messagerie fera l'objet d'une itération dédiée (socket.io déjà prévu au cadrage §17).
+- **Statut** : Validée
+
+### DEC-027 — Base de démonstration et paiement en ligne MobuPay (sandbox)
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire veut une base peuplée pour tester tous les modules, et le paiement en ligne via MobuPay (prestataire calédonien, agent eZyness/ACPR) en mode sandbox. Documentation : https://app.mobupay.nc/docs.
+- **Décision retenue** :
+  1. **Seeder de démonstration** (`npm run demo:seed` / `demo:destroy`) : 5 comptes (3 DJ, 2 pro — mot de passe commun de test, e-mails @demo.decklab.nc, profils remplis), 8 établissements, offres de prestations, candidatures, une revendication et un signalement en attente. **Conformité DEC-006** : tout élément de démo porte le préfixe « [DÉMO] » — jamais présenté comme réel — et le script de purge supprime tout d'un coup avant une vraie mise en production.
+  2. **Paiement MobuPay sandbox** : abonnements mensuels payés via `POST /payments/links` (clé `sk_test_`), redirection vers le `checkoutUrl` hébergé, **webhook signé** (HMAC-SHA256 V2 sur `{timestamp}.{corps brut}`, tolérance 5 min, comparaison à temps constant) qui active l'abonnement 30 jours (`user.subscription`). Conversion EUR→XPF au taux fixe de parité CFP (1 € = 119,332 XPF, arrondi), montants tracés dans un modèle Payment (référence unique, statuts alignés sur les événements MobuPay). Clés serveur uniquement : `MOBUPAY_SECRET_KEY`, `MOBUPAY_WEBHOOK_SECRET`, `PUBLIC_SERVER_URL` (.env).
+  3. Page `/payment/result` (suivi du retour de paiement), bouton « S'abonner » sur les offres payantes pour les connectés (étiqueté sandbox), abonnement visible dans le profil. Passage en production = remplacement de la clé par `sk_live_` (aucun changement de code).
+- **Justification** : Demandes du propriétaire ; MobuPay est adapté au marché calédonien (XPF).
+- **Conséquences éventuelles** : En développement local, le webhook MobuPay ne peut pas joindre localhost — tester la confirmation nécessite un tunnel (ngrok/cloudflared) ou l'environnement déployé ; l'interface l'explique.
+- **Statut** : Validée
+
+### DEC-028 — Discovery (v1+v2), notifications, messagerie pro, récurrence d'abonnement
+
+- **Date** : 2026-12-22
+- **Contexte** : Suite de la PHASE 4 à la demande du propriétaire.
+- **Décision retenue** :
+  1. **Music Discovery v1** (livrée) : annuaire des 9 familles §4.6, liens officiels uniquement, gestion admin.
+  2. **Socle de notifications** : modèle générique (type, titre, lien, lu/non lu), cloche dans le header avec compteur de non-lus, page `/notifications`, marquage lu/tout lu. Sert Discovery, messagerie et abonnements.
+  3. **Suivi d'artistes (Discovery v2)** : bouton « Suivre » sur les ressources ; à chaque nouvelle ressource publiée d'un artiste suivi, notification aux abonnés de cet artiste.
+  4. **Messagerie professionnelle v1** : conversations à deux dans le **contexte booking** (une conversation ne peut s'ouvrir qu'entre le créateur d'une offre et un candidat de cette offre), fil de messages avec rafraîchissement automatique (polling — le temps réel socket.io viendra avec le cadrage §17), notification au destinataire, non-lus comptés. Boutons « Contacter » côté pro (candidatures) et côté DJ (mes candidatures).
+  5. **Récurrence d'abonnement** : un paiement encaissé **prolonge** l'abonnement (base = max(maintenant, fin actuelle) + 30 j) ; vérification périodique côté serveur : rappel notifié 3 jours avant échéance, expiration automatique (statut retiré + notification + bouton Renouveler dans le profil). L'abonnement récurrent automatique via l'API /subscriptions de MobuPay attendra la clé marchande.
+- **Conséquences éventuelles** : Aucune dépendance nouvelle (polling en attendant socket.io).
+- **Statut** : Validée
+
+### DEC-029 — Kit UX « friendly » et CAPTCHA Turnstile
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire demande une amélioration considérable de l'UX et un CAPTCHA.
+- **Décision retenue** :
+  1. **CAPTCHA Cloudflare Turnstile** (invisible pour la quasi-totalité des humains, gratuit, respectueux de la vie privée) sur les points abusables : inscription, mot de passe oublié, renvoi de vérification. Vérification serveur (siteverify) ; la connexion reste protégée par le rate limiting seul (anti-friction). Clés de test officielles Cloudflare par défaut (toujours valides) — les vraies clés (`TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY`, .env) à créer avant la production.
+  2. **Kit UX** : système de toasts (succès/erreur, auto-disparition), loader waveform animé à la charte remplaçant les textes « Chargement… », page 404 dédiée, remontée en haut de page à chaque navigation, état actif des liens du header, transition d'apparition douce des pages.
+- **Alternatives envisagées** : Google reCAPTCHA (écarté : puzzles pénibles + vie privée), hCaptcha (écarté : plus intrusif que Turnstile).
+- **Statut** : Validée
+
+### DEC-030 — Catalogue Academy en liste + cours DDJ-GRV6 avec schéma pédagogique
+
+- **Date** : 2026-12-22
+- **Contexte** : Le propriétaire juge le catalogue en cards « pas gérable et illisible » et demande un cours débutant expliquant chaque bouton de la DDJ-GRV6 avec une image, en plusieurs chapitres.
+- **Décision retenue** :
+  1. **Catalogue Academy en LISTE** : une rangée pleine largeur par cours (badge niveau, nb leçons + durée, titre, description clampée 2 lignes, progression + CTA Commencer/Continuer/Revoir), mobile-first.
+  2. **Cours « Prendre en main la DDJ-GRV6 »** (8 chapitres + QCM, slug prise-en-main-ddj-grv6) appuyé sur un **schéma pédagogique SVG original DeckLab** (18 pastilles numérotées, /uploads/academy/ddj-grv6-schema.svg) — dessin original simplifié, PAS une photo du produit (droits), renvoi au manuel officiel AlphaTheta pour les détails qui varient selon logiciel/mises à jour.
+- **Alternatives envisagées** : photo constructeur (écartée : droits d'auteur), grille de cards densifiée (écartée : demande explicite d'une liste).
+- **Statut** : Validée
+
+### DEC-031 — Séparation de stems locale par Demucs (DJ Tools complet)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire demande que la séparation de stems — dernier outil DJ Tools « à venir » — devienne opérationnelle. Elle exige un traitement IA côté serveur (CLAUDE.md §2 : Python/FFmpeg en traitements futurs).
+- **Décision retenue** :
+  1. **Moteur Demucs (htdemucs, Meta, licence MIT) exécuté localement** sur le serveur via le venv Python du projet (`backend/python/venv`, Python 3.14 + torch 2.16 CPU, demucs 4.1 — sans torchaudio ni FFmpeg) : gratuit, aucune donnée transmise à un tiers. Installation réalisée personnellement par le propriétaire (§3).
+  2. **Accès réservé aux connectés**, quota v1 de **3 séparations / jour / utilisateur** (remplacé à terme par les quotas par offre, §9).
+  3. **Limites** : MP3/WAV/FLAC/OGG, 50 Mo max (M4A/AAC attendront FFmpeg) ; sortie MP3 192 kbps.
+  4. **Modes** : 2 stems (acapella/instrumental) et 4 stems (voix/batterie/basse/autres) dès la v1.
+  5. **Confidentialité et disque** : stems servis uniquement au propriétaire via l'API (jamais en statique), source supprimée après traitement, **rétention 24 h** avec purge automatique.
+  6. **File d'attente stricte** (1 traitement à la fois, plafond 8) et durée annoncée honnêtement (~3-10 min par morceau sur CPU).
+- **Alternatives envisagées** : API externe payante type LALAL.ai (écartée : coût par morceau, fichiers des utilisateurs transmis à un tiers) ; Python 3.12 dédié (écarté : wheels PyPI confirmés disponibles pour Python 3.14).
+- **Conséquences éventuelles** : dépendances serveur nouvelles (venv Python + demucs, hors npm) ; prévoir CPU/RAM dimensionnés en production, et FFmpeg pour élargir les formats.
+- **Statut** : Validée
+
+### DEC-032 — Redesign du hub DJ Tools (catégories + cartes enrichies)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire juge les cartes du hub `/tools` « pas terribles » et demande une amélioration du design et de l'UX.
+- **Décision retenue** :
+  1. **Regroupement des outils en 3 catégories** avec intertitres mono + filet dégradé : Tempo & tonalité (5), Traitement audio (4), Préparation de set (3, dont une passerelle vers l'AI Set Builder pour la découvrabilité).
+  2. **Cartes enrichies** : pastille d'icône en dégradé violet, hiérarchie titre Audiowide / description, **badges honnêtes** (« 100 % local » pour les outils navigateur, « IA serveur », « Connexion requise »), flèche révélée au survol, halo haut de carte au hover, état focus-visible accessible. Mobile-first (1 colonne → 2 → 3 → 4 à partir de xl).
+- **Alternatives envisagées** : liste pleine largeur façon catalogue Academy (écartée : 12 entrées courtes sans progression ni CTA contextuel — la grille reste plus adaptée) ; recherche/filtre (écartée : inutile pour 12 entrées).
+- **Conséquences éventuelles** : nouvelles clés i18n (groupes, badges, carte setbuilder) ; soumis à validation visuelle du propriétaire.
+- **Statut** : Validée (demande explicite) — rendu visuel à valider
+
+### DEC-033 — Sept nouveaux DJ Tools (IDEA-001 à IDEA-007)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire valide en bloc (« fait tout ») les 7 idées d'outils proposées dans IDEAS.md.
+- **Décision retenue** : Développement des 7 outils, tous **100 % locaux au navigateur** (aucune dépendance nouvelle, bibliothèque d'analyse maison `utils/analysis.js` : FFT radix-2, chromagramme, profils de Krumhansl-Schmuckler, BS.1770 approché) :
+  1. **Détection de BPM** `/tools/bpm-detect` (passe-bas 150 Hz → pics d'énergie → histogramme d'intervalles replié 85-170, candidats alternatifs).
+  2. **Détection de clé** `/tools/key-detect` (chromagramme FFT 8192 corrélé aux 24 profils majeur/mineur → Camelot + Open Key + alternatives, présentée comme estimation).
+  3. **Notations de clés** `/tools/keys` (table Camelot ↔ Open Key ↔ classique, filtre, noms FR solfège).
+  4. **Tracklist horodatée** `/tools/tracklist` (Artiste - Titre ; mm:ss → horodatages cumulés, copie + export .txt).
+  5. **Minuteur de set** `/tools/settimer` (presets 30/60/90/120, alertes bip+flash mi-set/10 min/5 min/fin, Wake Lock).
+  6. **Analyse de loudness** `/tools/loudness` (LUFS intégré approché BS.1770, pic, PLR, écarts vs cibles club/streaming/broadcast).
+  7. **Calculateur de cachet** `/tools/fee` (taux horaire, préparation, déplacement, matériel, majorations, 5 devises dont XPF, fourchette −10 %/+15 %, récap copiable, avertissement « indicatif »).
+  Le hub passe à **4 catégories** (Tempo & rythme / Tonalité & harmonie / Traitement audio / Préparation & métier — 19 cartes avec la passerelle Set Builder).
+- **Alternatives envisagées** : bibliothèques d'analyse tierces type essentia.js (écartées : lourdes, l'implémentation maison suffit pour des estimations honnêtes).
+- **Conséquences éventuelles** : les détections BPM/clé/LUFS sont des **estimations** (annoncé dans chaque interface) ; brique `analysis.js` réutilisable pour le Library Manager et le Mix Analyzer.
+- **Statut** : Validée
+
+### DEC-034 — Avis professionnels & suivi de paiement (§5.5-5.7)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire choisit ce module comme prochain chantier (« application complète ») et valide les 7 décisions proposées.
+- **Décision retenue** :
+  1. Note globale /5 obligatoire + 11 critères du cadrage en optionnel (moyennes par critère affichées à partir de 2 notes).
+  2. Badge « Prestation vérifiée » automatique si candidature acceptée via DeckLab sur une offre de l'établissement ; sinon avis publié non vérifié.
+  3. Publication immédiate, modération a posteriori : signalement (cible « avis »), retrait motivé et journalisé par l'admin, rétablissement possible. Aucune fonctionnalité ne permet de payer pour supprimer un avis.
+  4. Un avis par DJ et par établissement (index unique), modifiable avec historique (10 derniers instantanés), supprimable par l'auteur. Auto-avis bloqué (pro revendicataire).
+  5. Paiement : 6 statuts du cadrage + délai convenu + date effective ; aucun montant stocké ; justificatif fichier PRIVÉ (jamais servi statiquement, modération uniquement).
+  6. Interrupteur global `reviews.enabled` (Paramètres admin) — conformité juridique à étudier avant ouverture publique (§5.7).
+  7. Agrégats sur la fiche : moyenne, nombre, % de paiements conformes (fiabilité de paiement).
+  Anti-abus : 5 dépôts/24 h/utilisateur, e-mail vérifié requis (connexion), charte affichée, transparence nombre/ancienneté. Notifications : pro prévenu d'un nouvel avis, DJ prévenu d'une réponse.
+- **Alternatives envisagées** : modération a priori (écartée : goulet d'étranglement, le signalement + retrait couvre le besoin v1) ; 12 notes obligatoires (écarté : friction excessive).
+- **Conséquences éventuelles** : étude de conformité juridique avant la prod (interrupteur prêt) ; « Gestion des avis » de la PHASE 3 (reportée) désormais livrée.
+- **Statut** : Validée
+
+### DEC-036 — Pack de 7 cours DJ originaux (catalogue Academy étoffé)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire demande « plein de cours DJ » à publier dans l'Academy (il les retouchera ensuite), en s'inspirant des THÉMATIQUES d'un catalogue de formations DJ existant (formationmaoetdj.com : mix multi-genres, mashup, techniques de mix) — sans copier aucun contenu (droits d'auteur).
+- **Décision retenue** : 7 cours 100 % originaux rédigés et publiés (43 leçons, 129 questions de QCM, ~660 minutes de contenu), couvrant un cursus DJ complet :
+  1. « Les bases du DJing : ton premier mix de A à Z » (débutant, 7 leçons)
+  2. « Beatmatching : caler deux morceaux à l'oreille » (intermédiaire, 6)
+  3. « Mixer propre : gain, EQ et niveaux maîtrisés » (débutant, 6)
+  4. « Le mix harmonique en pratique » (intermédiaire, 6)
+  5. « Construire un mashup » (intermédiaire, 6 — avec leçon dédiée au cadre légal : sources officielles, pas de diffusion sans autorisation)
+  6. « Mixer tous les styles : house, hip-hop, afro & open format » (intermédiaire, 6 — styles afro-caribéens inclus, pertinents pour la Nouvelle-Calédonie)
+  7. « Mixer en soirée : lire le public et construire ta nuit » (avancé, 6)
+  Les cours renvoient vers les outils DeckLab existants (Camelot, stems, loudness, minuteur, cachet, Discovery) — maillage interne de l'écosystème. Seed idempotent `npm run academy:seed:pack` (jamais d'écrasement : l'admin prime).
+- **Alternatives envisagées** : seed en brouillon (écarté : demande explicite de mise en ligne) ; copie/adaptation du contenu du site de référence (écarté absolument : contrefaçon).
+- **Conséquences éventuelles** : le propriétaire retouchera les contenus via l'admin ; traductions EN des cours à prévoir avec l'i18n des contenus.
+- **Statut** : Validée
+
+### DEC-035 — Refonte de l'Academy (inspiration digitalpainting.school)
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire demande une refonte de l'Academy en s'inspirant de digitalpainting.school (analysé en navigateur : parcours par objectif, cartes cursus immersives avec timeline d'étapes, hero de fiche plein écran, badges, freemium clair). Validée par « go refonte ».
+- **Décision retenue** :
+  1. **Catalogue `/academy`** : bandeau de **statistiques réelles** calculées en base (formations, leçons, heures, questions — jamais de chiffres inventés, §11), bloc « Ton parcours » en 4 étapes numérotées (choisis → apprends → valide le QCM 70 % → débloque), filtres de niveau en **cartes-radio** avec icônes, **cartes de cours immersives** (cover en fond + dégradé Néon Club, aperçu du programme : 3 premières leçons numérotées + « +X autres », badges honnêtes Gratuit / Leçon 1 libre / X questions de QCM / Mis à jour {date}, progression personnelle, CTA contextuel), grille 2 colonnes desktop.
+  2. **Fiche cours** : hero immersif pleine largeur (cover + voile dégradé), badges pills, CTA, **programme en timeline verticale** (pastilles numérotées / ✓ validées / 🔒 verrouillées reliées par un filet), colonnes avec aside sticky : **« Ce que tu sauras faire »** (nouveau champ `outcomes`, 10 max, éditable dans l'admin) et encart « Comment ça marche ».
+  3. **Lecteur de leçon** : barre de progression du cours en tête + **sommaire latéral sticky** (desktop) avec états des leçons.
+  4. **Backend** : `GET /api/academy/stats/public` (agrégation réelle), champ `outcomes` sur CourseModel, catalogue enrichi (quizCount + hasQuiz par leçon) **sans jamais exposer le contenu des QCM**.
+  5. **Non repris de DPS** : étoiles/avis de cours (aucun système d'avis de formations — en afficher serait un faux signal). Consigné en IDEA-008.
+- **Alternatives envisagées** : reprise du vert/crème de DPS (écarté : charte Néon Club violette impérative — DEC-013) ; stats marketing gonflées façon DPS (écarté : interdiction des fausses statistiques).
+- **Conséquences éventuelles** : champ `outcomes` vide sur les cours existants tant que le propriétaire ne le remplit pas (section masquée dans ce cas).
+- **Statut** : Validée
+
+---
+
+## Points explicitement NON décidés à ce jour
+
+Pour mémoire, afin de ne pas présenter des propositions comme des décisions :
+
+- Le nom « DeckLab » est provisoire (CLAUDE.md §1).
+- Le système de paiement sécurisé des prestations est une étude ultérieure, non une décision (CLAUDE.md §6).
+- Le contenu de la PHASE 4 (premiers modules métier) sera défini ensemble après validation des trois premières phases (CLAUDE.md §11).
+- La liste exacte des dépendances npm sera validée au moment de l'initialisation (DEC-004).

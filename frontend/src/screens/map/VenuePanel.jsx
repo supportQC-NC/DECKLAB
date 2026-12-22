@@ -1,0 +1,129 @@
+// screens/map/VenuePanel.jsx — fiche établissement en panneau latéral sur la
+// carte (DEC-020). URL partageable via /map?venue=<id>.
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
+import { useTranslation } from "react-i18next";
+import {
+  RiCloseLine,
+  RiMapPin2Line,
+  RiGlobalLine,
+  RiMailLine,
+  RiPhoneLine,
+  RiGroupLine,
+  RiSoundModuleLine,
+  RiDiscLine,
+} from "react-icons/ri";
+import { useGetPublicVenueQuery } from "../../slices/venuesApiSlice";
+import ReportButton from "../../components/common/ReportButton/ReportButton";
+import VenueReviews from "../../components/reviews/VenueReviews";
+import Stars from "../../components/reviews/Stars";
+
+const VenuePanel = ({ venueId, onClose }) => {
+  const { t } = useTranslation();
+  const { data: venue, isLoading, error } = useGetPublicVenueQuery(venueId);
+
+  return (
+    <div className="dl-venue-panel">
+      <button
+        type="button"
+        className="dl-venue-panel__close"
+        aria-label={t("admin.articles.cancel")}
+        onClick={onClose}
+      >
+        <RiCloseLine />
+      </button>
+
+      {isLoading && <WaveLoader />}
+      {error && <p className="dl-map__notice">{t("map.venueNotFound")}</p>}
+
+      {venue && (
+        <>
+          {venue.coverPhoto && (
+            <img className="dl-venue-panel__photo" src={venue.coverPhoto} alt="" />
+          )}
+          <div className="dl-venue-panel__head">
+            <span className="dl-blog__tag">{t(`venues.types.${venue.type}`)}</span>
+            <h2>{venue.name}</h2>
+            <p className="dl-venue-panel__place">
+              <RiMapPin2Line aria-hidden="true" />
+              {venue.address ? `${venue.address}, ` : ""}
+              {venue.city}, {venue.country}
+            </p>
+            <div className="dl-map__badges">
+              {venue.verificationStatus === "verified" && (
+                <em className="dl-pill dl-pill--ok">{t("venues.verification.verified")}</em>
+              )}
+              {venue.hiringActive && (
+                <em className="dl-pill dl-pill--admin">{t("map.hiring")}</em>
+              )}
+              {venue.reviewStats?.count > 0 && (
+                <em className="dl-pill dl-venue-panel__rating">
+                  <Stars value={venue.reviewStats.avg} /> {venue.reviewStats.avg} (
+                  {venue.reviewStats.count})
+                </em>
+              )}
+            </div>
+          </div>
+
+          {venue.description && <p className="dl-venue-panel__desc">{venue.description}</p>}
+
+          <dl className="dl-venue-panel__facts">
+            {venue.musicStyles?.length > 0 && (
+              <div>
+                <dt><RiDiscLine aria-hidden="true" /> {t("map.styles")}</dt>
+                <dd>{venue.musicStyles.join(", ")}</dd>
+              </div>
+            )}
+            {venue.djGear && (
+              <div>
+                <dt><RiSoundModuleLine aria-hidden="true" /> {t("venues.form.djGear")}</dt>
+                <dd>{venue.djGear}</dd>
+              </div>
+            )}
+            {venue.soundSystem && (
+              <div>
+                <dt><RiSoundModuleLine aria-hidden="true" /> {t("venues.form.soundSystem")}</dt>
+                <dd>{venue.soundSystem}</dd>
+              </div>
+            )}
+            {venue.capacity > 0 && (
+              <div>
+                <dt><RiGroupLine aria-hidden="true" /> {t("venues.form.capacity")}</dt>
+                <dd>{venue.capacity}</dd>
+              </div>
+            )}
+            {venue.website && (
+              <div>
+                <dt><RiGlobalLine aria-hidden="true" /> {t("venues.form.website")}</dt>
+                <dd>
+                  <a href={venue.website} target="_blank" rel="noreferrer noopener">
+                    {venue.website}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {venue.contactEmail && (
+              <div>
+                <dt><RiMailLine aria-hidden="true" /> {t("venues.form.contactEmail")}</dt>
+                <dd>
+                  <a href={`mailto:${venue.contactEmail}`}>{venue.contactEmail}</a>
+                </dd>
+              </div>
+            )}
+            {venue.contactPhone && (
+              <div>
+                <dt><RiPhoneLine aria-hidden="true" /> {t("venues.form.contactPhone")}</dt>
+                <dd>{venue.contactPhone}</dd>
+              </div>
+            )}
+          </dl>
+
+          <ReportButton targetType="venue" targetId={venue._id} />
+
+          <VenueReviews venueId={venue._id} />
+        </>
+      )}
+    </div>
+  );
+};
+
+export default VenuePanel;

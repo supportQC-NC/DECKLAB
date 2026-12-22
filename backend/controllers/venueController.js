@@ -1,0 +1,389 @@
+import asyncHandler from "../middleware/asyncHandler.js";
+import Venue, { VENUE_TYPES, VERIFICATION_STATUSES } from "../models/VenueModel.js";
+import Claim from "../models/ClaimModel.js";
+import geocodeAddress from "../services/geocodeService.js";
+import logAdminAction from "../services/adminLogService.js";
+
+const PAGE_SIZE = 20;
+const isAdmin = (user) => ["admin", "superadmin"].includes(user.role);
+
+// Un pro contrôle une fiche s'il l'a créée ou si sa revendication a été approuvée.
+const canManageVenue = (user, venue) =>
+  isAdmin(user) ||
+  String(venue.createdBy) === String(user._id) ||
+  (venue.claimedBy && String(venue.claimedBy) === String(user._id));
+
+const applyVenueBody = (venue, body, { adminFields = false } = {}) => {
+  const fields = [
+    "name", "type", "description", "address", "city", "country",
+    "coverPhoto", "website", "socials", "contactEmail", "contactPhone",
+    "capacity", "djGear", "soundSystem",
+  ];
+  fields.forEach((f) => {
+    if (body[f] !== undefined) venue[f] = body[f];
+  });
+  if (body.musicStyles !== undefined) {
+    venue.musicStyles = Array.isArray(body.musicStyles)
+      ? body.musicStyles
+      : String(body.musicStyles)
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+  }
+  if (body.hiringActive !== undefined) venue.hiringActive = Boolean(body.hiringActive);
+  if (body.longitude !== undefined && body.latitude !== undefined) {
+    venue.location = {
+      type: "Point",
+      coordinates: [Number(body.longitude), Number(body.latitude)],
+    };
+  }
+  if (adminFields) {
+    if (
+      body.verificationStatus !== undefined &&
+      VERIFICATION_STATUSES.includes(body.verificationStatus)
+    ) {
+      venue.verificationStatus = body.verificationStatus;
+    }
+    if (body.isPublished !== undefined) venue.isPublished = Boolean(body.isPublished);
+  }
+};
+
+// ============================== PUBLIC (DJ Map — DEC-020) ==============================
+
+// @desc    Configuration publique de la carte (token pk. Mapbox)
+// @route   GET /api/venues/public/config
+// @access  Public
+const getMapConfig = asyncHandler(async (req, res) => {
+  res.json({ mapboxToken: process.env.MAPBOX_TOKEN || null });
+});
+
+// @desc    Fiches publiées dans la zone affichée (bounding box + filtres)
+// @route   GET /api/venues/public/map?west=&south=&east=&north=&type=&style=&hiring=&verified=
+// @access  Public
+const getPublicMapVenues = asyncHandler(async (req, res) => {
+  const { west, south, east, north } = req.query;
+  const filter = { isPublished: true };
+
+  if ([west, south, east, north].every((v) => v !== undefined)) {
+    filter.location = {
+      $geoWithin: {
+        $box: [
+          [Number(west), Number(south)],
+          [Number(east), Number(north)],
+        ],
+      },
+    };
+  }
+  if (VENUE_TYPES.includes(req.query.type)) filter.type = req.query.type;
+  if (req.query.style) {
+    const rx = new RegExp(
+      String(req.query.style).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+    filter.musicStyles = rx;
+  }
+  if (req.query.hiring === "true") filter.hiringActive = true;
+  if (req.query.verified === "true") filter.verificationStatus = "verified";
+
+  const venues = await Venue.find(filter)
+    .select(
+      "name type city country location hiringActive verificationStatus coverPhoto musicStyles"
+    )
+    .limit(300);
+
+  res.json(venues);
+});
+
+// @desc    Fiche publique détaillée
+// @route   GET /api/venues/public/:id
+// @access  Public
+const getPublicVenue = asyncHandler(async (req, res) => {
+  const venue = await Venue.findOne({
+    _id: req.params.id,
+    isPublished: true,
+  }).select("-createdBy -claimedBy");
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  res.json(venue);
+});
+
+// @desc    Géocodage public (recherche de ville sur la carte)
+// @route   POST /api/venues/public/geocode
+// @access  Public (rate-limité dans les routes)
+const publicGeocode = asyncHandler(async (req, res) => {
+  const result = await geocodeAddress(req.body);
+  if (!result) {
+    res.status(404);
+    throw new Error("Lieu introuvable");
+  }
+  res.json(result);
+});
+
+// ============================== COMMUN (pro + admin) ==============================
+
+// @desc    Géocoder une adresse (Mapbox, côté serveur)
+// @route   POST /api/venues/geocode
+// @access  Pro / Admin
+const geocode = asyncHandler(async (req, res) => {
+  const result = await geocodeAddress(req.body);
+  if (!result) {
+    res.status(404);
+    throw new Error("Adresse introuvable — précisez la ville et le pays");
+  }
+  res.json(result);
+});
+
+// ============================== ESPACE PRO ==============================
+
+// @desc    Mes établissements (créés ou revendiqués)
+// @route   GET /api/venues/mine
+// @access  Pro
+const getMyVenues = asyncHandler(async (req, res) => {
+  const venues = await Venue.find({
+    $or: [{ createdBy: req.user._id }, { claimedBy: req.user._id }],
+  }).sort({ updatedAt: -1 });
+  res.json(venues);
+});
+
+// @desc    Créer un établissement (pro ou admin)
+// @route   POST /api/venues
+// @access  Pro / Admin
+const createVenue = asyncHandler(async (req, res) => {
+  const venue = new Venue({ createdBy: req.user._id });
+  applyVenueBody(venue, req.body, { adminFields: isAdmin(req.user) });
+  await venue.save();
+  if (isAdmin(req.user)) {
+    await logAdminAction(req.user, "venue.create", {
+      targetType: "Venue",
+      targetId: venue._id,
+      details: { name: venue.name, city: venue.city },
+    });
+  }
+  res.status(201).json(venue);
+});
+
+// @desc    Mettre à jour un établissement (propriétaire ou admin)
+// @route   PUT /api/venues/:id
+// @access  Pro (sa fiche) / Admin
+const updateVenue = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  if (!canManageVenue(req.user, venue)) {
+    res.status(403);
+    throw new Error("Vous ne contrôlez pas cette fiche");
+  }
+  applyVenueBody(venue, req.body, { adminFields: isAdmin(req.user) });
+  await venue.save();
+  if (isAdmin(req.user)) {
+    await logAdminAction(req.user, "venue.update", {
+      targetType: "Venue",
+      targetId: venue._id,
+      details: { name: venue.name },
+    });
+  }
+  res.json(venue);
+});
+
+// @desc    Rechercher des fiches à revendiquer (nom/ville)
+// @route   GET /api/venues/search?q=
+// @access  Pro
+const searchVenues = asyncHandler(async (req, res) => {
+  const q = String(req.query.q || "").trim();
+  if (q.length < 2) return res.json([]);
+  const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+  const venues = await Venue.find({
+    isPublished: true,
+    $or: [{ name: rx }, { city: rx }],
+  })
+    .select("name type city country claimedBy verificationStatus")
+    .limit(10);
+  res.json(venues);
+});
+
+// @desc    Revendiquer une fiche
+// @route   POST /api/venues/:id/claim
+// @access  Pro
+const claimVenue = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  if (venue.claimedBy) {
+    res.status(400);
+    throw new Error("Cette fiche est déjà contrôlée par un compte professionnel");
+  }
+  const existing = await Claim.findOne({
+    venue: venue._id,
+    user: req.user._id,
+    status: "pending",
+  });
+  if (existing) {
+    res.status(400);
+    throw new Error("Vous avez déjà une revendication en attente pour cette fiche");
+  }
+  const claim = await Claim.create({
+    venue: venue._id,
+    user: req.user._id,
+    message: req.body.message,
+  });
+  res.status(201).json({
+    message: "Revendication envoyée — elle sera examinée par l'équipe.",
+    claim,
+  });
+});
+
+// @desc    Mes revendications
+// @route   GET /api/venues/claims/mine
+// @access  Pro
+const getMyClaims = asyncHandler(async (req, res) => {
+  const claims = await Claim.find({ user: req.user._id })
+    .populate("venue", "name city country")
+    .sort({ createdAt: -1 });
+  res.json(claims);
+});
+
+// ============================== ADMIN ==============================
+
+// @desc    Liste admin des établissements (filtres)
+// @route   GET /api/admin/venues?page=&search=&type=&verification=
+// @access  Admin
+const getAdminVenues = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const filter = {};
+  if (req.query.search) {
+    const rx = new RegExp(
+      String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      "i"
+    );
+    filter.$or = [{ name: rx }, { city: rx }, { country: rx }];
+  }
+  if (VENUE_TYPES.includes(req.query.type)) filter.type = req.query.type;
+  if (VERIFICATION_STATUSES.includes(req.query.verification)) {
+    filter.verificationStatus = req.query.verification;
+  }
+
+  const total = await Venue.countDocuments(filter);
+  const venues = await Venue.find(filter)
+    .populate("createdBy", "name email")
+    .populate("claimedBy", "name email")
+    .sort({ updatedAt: -1 })
+    .skip((page - 1) * PAGE_SIZE)
+    .limit(PAGE_SIZE);
+
+  res.json({ venues, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+});
+
+// @desc    Supprimer un établissement
+// @route   DELETE /api/admin/venues/:id
+// @access  Admin
+const deleteVenue = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  await Claim.deleteMany({ venue: venue._id });
+  await venue.deleteOne();
+  await logAdminAction(req.user, "venue.delete", {
+    targetType: "Venue",
+    targetId: venue._id,
+    details: { name: venue.name, city: venue.city },
+  });
+  res.json({ message: "Établissement supprimé" });
+});
+
+// @desc    Revendications (admin, filtrées par statut)
+// @route   GET /api/admin/claims?status=
+// @access  Admin
+const getAdminClaims = asyncHandler(async (req, res) => {
+  const filter = {};
+  if (["pending", "approved", "rejected"].includes(req.query.status)) {
+    filter.status = req.query.status;
+  }
+  const claims = await Claim.find(filter)
+    .populate("venue", "name city country claimedBy")
+    .populate("user", "name email role")
+    .populate("handledBy", "name")
+    .sort({ createdAt: -1 })
+    .limit(100);
+  res.json(claims);
+});
+
+// @desc    Traiter une revendication (approuver / rejeter)
+// @route   PUT /api/admin/claims/:id
+// @access  Admin
+const handleClaim = asyncHandler(async (req, res) => {
+  const { decision } = req.body; // "approved" | "rejected"
+  if (!["approved", "rejected"].includes(decision)) {
+    res.status(400);
+    throw new Error("Décision invalide");
+  }
+  const claim = await Claim.findById(req.params.id).populate("venue");
+  if (!claim) {
+    res.status(404);
+    throw new Error("Revendication introuvable");
+  }
+  if (claim.status !== "pending") {
+    res.status(400);
+    throw new Error("Revendication déjà traitée");
+  }
+
+  claim.status = decision;
+  claim.handledBy = req.user._id;
+  claim.handledAt = new Date();
+  await claim.save();
+
+  if (decision === "approved") {
+    claim.venue.claimedBy = claim.user;
+    await claim.venue.save();
+    // Les autres revendications en attente sur cette fiche deviennent caduques.
+    await Claim.updateMany(
+      { venue: claim.venue._id, status: "pending" },
+      { status: "rejected", handledBy: req.user._id, handledAt: new Date() }
+    );
+  }
+
+  await logAdminAction(req.user, `claim.${decision}`, {
+    targetType: "Claim",
+    targetId: claim._id,
+    details: { venue: claim.venue.name },
+  });
+
+  res.json({ message: "Revendication traitée", claim });
+});
+
+// @desc    Upload d'une photo d'établissement
+// @route   POST /api/venues/upload
+// @access  Pro / Admin
+const uploadVenuePhoto = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    res.status(400);
+    throw new Error("Aucun fichier reçu");
+  }
+  res.status(201).json({ path: `/uploads/venues/${req.file.filename}` });
+});
+
+export {
+  getMapConfig,
+  getPublicMapVenues,
+  getPublicVenue,
+  publicGeocode,
+  geocode,
+  getMyVenues,
+  createVenue,
+  updateVenue,
+  searchVenues,
+  claimVenue,
+  getMyClaims,
+  getAdminVenues,
+  deleteVenue,
+  getAdminClaims,
+  handleClaim,
+  uploadVenuePhoto,
+};

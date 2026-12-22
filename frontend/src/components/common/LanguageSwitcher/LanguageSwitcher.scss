@@ -1,0 +1,29 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-lang {
+  display: inline-flex;
+  border: 1px solid $line;
+  border-radius: 999px;
+  overflow: hidden;
+
+  &__btn {
+    @include label-mono;
+    font-size: 0.68rem;
+    background: transparent;
+    border: none;
+    color: $muted;
+    padding: 7px 12px;
+    cursor: pointer;
+    transition: background $transition, color $transition;
+
+    &.is-active {
+      background: rgba(162, 75, 255, 0.25);
+      color: $text;
+    }
+
+    &:hover:not(.is-active) {
+      color: $magenta;
+    }
+  }
+}

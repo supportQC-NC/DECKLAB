@@ -1,0 +1,303 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-admin {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-top: 68px; // header fixe
+
+  @include lg {
+    flex-direction: row;
+    padding-top: 76px;
+  }
+
+  // ===== Sidebar : barre horizontale scrollable en mobile, colonne en desktop
+  &__sidebar {
+    background: $surface;
+    border-bottom: 1px solid $line-soft;
+    padding: 10px $container-pad;
+    position: sticky;
+    top: 68px;
+    z-index: 10;
+
+    @include lg {
+      width: 240px;
+      flex-shrink: 0;
+      border-bottom: none;
+      border-right: 1px solid $line-soft;
+      padding: 28px 18px;
+      position: static;
+    }
+  }
+
+  &__label {
+    @include label-mono;
+    color: $magenta;
+    display: none;
+
+    @include lg {
+      display: block;
+      margin-bottom: 18px;
+      padding-left: 12px;
+    }
+  }
+
+  &__nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+
+    @include lg {
+      flex-direction: column;
+      overflow: visible;
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: $muted;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 10px 14px;
+    border-radius: $radius;
+    transition: background $transition, color $transition;
+
+    svg {
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      color: $text;
+      background: $surface-2;
+    }
+
+    &.is-active {
+      color: $text;
+      background: rgba(139, 47, 245, 0.22);
+      box-shadow: inset 2px 0 0 $violet-electric;
+    }
+  }
+
+  &__content {
+    flex-grow: 1;
+    padding: 26px $container-pad 60px;
+    min-width: 0; // autorise les tableaux à scroller
+  }
+}
+
+// ===== Éléments partagés des écrans admin =====
+.dl-admin-page {
+  display: grid;
+  gap: 22px;
+  max-width: 1280px;
+
+  &__title {
+    @include display(1.25rem);
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    input,
+    select {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.92rem;
+      padding: 10px 13px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    input {
+      flex-grow: 1;
+      min-width: 180px;
+    }
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    background: $surface;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid $line-soft;
+      white-space: nowrap;
+    }
+
+    th {
+      @include label-mono;
+      font-size: 0.66rem;
+      color: $magenta;
+    }
+
+    td {
+      color: $muted;
+    }
+
+    td:first-child {
+      color: $text;
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: $muted;
+    font-size: 0.88rem;
+
+    button {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      padding: 8px 14px;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__error {
+    color: #ff8aa8;
+    background: rgba(255, 90, 130, 0.1);
+    border: 1px solid rgba(255, 90, 130, 0.35);
+    border-radius: $radius;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+  }
+}
+
+// Formulaires admin (éditeur d'article, catégories)
+.dl-admin-form {
+  display: grid;
+  gap: 12px;
+  max-width: 900px;
+
+  input,
+  textarea,
+  select {
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $text;
+    font-family: $font-body;
+    font-size: 0.95rem;
+    padding: 11px 14px;
+    width: 100%;
+
+    &:focus {
+      outline: none;
+      border-color: $violet-electric;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    font-family: $font-mono;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+
+    select {
+      width: auto;
+      flex-grow: 1;
+      min-width: 150px;
+    }
+  }
+}
+
+// Cartes de statistiques (dashboard)
+.dl-stat-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.dl-stat {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+
+  &__value {
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.9rem;
+    color: $text;
+  }
+
+  &__label {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $magenta;
+  }
+}
+
+// Pastilles de rôle / état
+.dl-pill {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid $line;
+  color: $muted;
+
+  &--superadmin,
+  &--admin {
+    color: $magenta;
+    border-color: rgba(232, 121, 249, 0.5);
+  }
+
+  &--ok {
+    color: #9af0c8;
+    border-color: rgba(70, 220, 150, 0.4);
+  }
+
+  &--off {
+    color: #ff8aa8;
+    border-color: rgba(255, 90, 130, 0.4);
+  }
+}

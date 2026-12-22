@@ -1,0 +1,340 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Avis professionnels (DEC-034) — section de la fiche établissement.
+.dl-reviews {
+  display: grid;
+  gap: 14px;
+  border-top: 1px solid $line-soft;
+  padding-top: 18px;
+  margin-top: 6px;
+
+  &__title {
+    @include display(0.95rem);
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__avg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    strong {
+      font-family: $font-mono;
+      font-size: 1.4rem;
+      color: $text;
+    }
+
+    span {
+      color: $muted;
+      font-size: 0.82rem;
+    }
+  }
+
+  &__pay {
+    &--ok {
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #4ade80;
+    }
+    &--warn {
+      border-color: rgba(250, 204, 21, 0.5);
+      color: #facc15;
+    }
+    &--bad {
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #f87171;
+    }
+  }
+
+  &__empty,
+  &__login,
+  &__transparency {
+    color: $muted;
+    font-size: 0.84rem;
+  }
+
+  &__criteria-avg {
+    display: grid;
+    gap: 6px;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    dt {
+      color: $muted;
+      font-size: 0.82rem;
+    }
+
+    dd {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: $font-mono;
+      font-size: 0.82rem;
+      color: $text;
+    }
+  }
+
+  // ----- Formulaire -----
+  &__form {
+    display: grid;
+    gap: 12px;
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 14px;
+  }
+
+  &__charter {
+    color: $muted;
+    font-size: 0.78rem;
+    font-style: italic;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  &__field {
+    display: grid;
+    gap: 5px;
+    flex: 1;
+    min-width: 130px;
+    color: $magenta;
+    @include label-mono;
+    font-size: 0.62rem;
+
+    input,
+    select,
+    textarea {
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.9rem;
+      padding: 9px 11px;
+      width: 100%;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    small {
+      color: $muted;
+      font-family: $font-body;
+      font-size: 0.74rem;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+  }
+
+  &__toggle {
+    background: none;
+    border: none;
+    color: $violet-electric;
+    cursor: pointer;
+    font-size: 0.84rem;
+    text-align: left;
+    padding: 0;
+
+    &:hover {
+      color: $magenta;
+    }
+  }
+
+  &__criteria-grid {
+    display: grid;
+    gap: 8px;
+
+    @include sm {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  &__criterion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+
+    span {
+      color: $muted;
+      font-size: 0.8rem;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  // ----- Liste -----
+  &__list {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+  }
+
+  &__item {
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 14px;
+    display: grid;
+    gap: 8px;
+  }
+
+  &__item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+
+    strong {
+      font-size: 0.92rem;
+    }
+  }
+
+  &__verified {
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__meta {
+    color: $muted;
+    font-size: 0.76rem;
+  }
+
+  &__comment {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+
+  &__proof-flag {
+    color: $muted;
+    font-size: 0.74rem;
+    font-style: italic;
+  }
+
+  &__reply {
+    border-left: 3px solid $violet;
+    background: rgba(139, 47, 245, 0.07);
+    border-radius: 0 $radius $radius 0;
+    padding: 10px 12px;
+    display: grid;
+    gap: 5px;
+
+    strong {
+      @include label-mono;
+      font-size: 0.6rem;
+      color: $violet-electric;
+    }
+
+    p {
+      font-size: 0.84rem;
+    }
+  }
+
+  &__reply-form {
+    display: grid;
+    gap: 10px;
+
+    textarea {
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.9rem;
+      padding: 9px 11px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__item-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
+
+  &__pager {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 0.82rem;
+
+    .dl-pill {
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+    }
+  }
+}
+
+// Étoiles
+.dl-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: $magenta;
+  font-size: 1rem;
+
+  &__empty {
+    color: rgba(202, 194, 224, 0.35);
+  }
+
+  &--input {
+    font-size: 1.35rem;
+
+    button {
+      background: none;
+      border: none;
+      padding: 2px;
+      color: inherit;
+      cursor: pointer;
+      line-height: 1;
+
+      &:hover {
+        transform: scale(1.12);
+      }
+    }
+  }
+}

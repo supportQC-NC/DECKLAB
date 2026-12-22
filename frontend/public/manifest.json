@@ -1,0 +1,9 @@
+{
+  "short_name": "DeckLab",
+  "name": "DeckLab — Plateforme pour DJs",
+  "icons": [],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#0d0a14",
+  "background_color": "#0d0a14"
+}

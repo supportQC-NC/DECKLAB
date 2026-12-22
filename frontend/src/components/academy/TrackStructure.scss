@@ -1,0 +1,77 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-structure {
+  margin: 22px 0;
+  background: rgba(10, 6, 20, 0.75);
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  overflow-x: auto;
+
+  &__scroll {
+    min-width: 560px;
+    padding: 18px 16px 12px;
+  }
+
+  &__track + &__track {
+    margin-top: 14px;
+  }
+
+  &__label {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $magenta;
+    margin-bottom: 6px;
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 120px;
+  }
+
+  &__segment {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 0;
+  }
+
+  &__spacer {
+    height: 100%;
+  }
+
+  &__block {
+    display: grid;
+    place-items: center;
+    border-radius: 6px 6px 2px 2px;
+    box-shadow: 0 0 14px rgba(139, 47, 245, 0.25);
+    min-height: 20px;
+  }
+
+  &__bars {
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  &__name {
+    margin-top: 5px;
+    font-size: 0.66rem;
+    color: $muted;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__legend {
+    @include label-mono;
+    font-size: 0.6rem;
+    color: $muted;
+    text-align: right;
+    margin-top: 10px;
+  }
+}

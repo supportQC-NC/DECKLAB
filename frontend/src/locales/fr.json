@@ -1,0 +1,1154 @@
+{
+  "common": {
+    "soon": "À venir",
+    "learnMore": "En savoir plus",
+    "signup": "Créer un compte",
+    "explore": "Explorer"
+  },
+  "nav": {
+    "academy": "Academy",
+    "tools": "Outils",
+    "map": "DJ Map",
+    "booking": "Booking",
+    "pros": "Établissements",
+    "pricing": "Offres",
+    "blog": "Blog"
+  },
+  "hero": {
+    "eyebrow": "Plateforme internationale pour DJs",
+    "title1": "Le lab des",
+    "title2": "DJs",
+    "tagline": "Formations, outils professionnels, carte mondiale des établissements et mise en relation — tout l'écosystème DJ, une seule plateforme.",
+    "ctaPrimary": "Créer un compte",
+    "ctaSecondary": "Découvrir les modules",
+    "note": "La plateforme est en construction : chaque module est marqué « à venir » tant qu'il n'est pas disponible. Vous pouvez déjà créer votre compte."
+  },
+  "modules": {
+    "academy": {
+      "title": "DJ Academy",
+      "desc": "Apprenez à mixer, du premier enchaînement aux routines de performance. Des parcours structurés pour tous les niveaux, suivis de progression inclus.",
+      "features": [
+        "Formations tous niveaux, écrites et vidéo",
+        "Mix harmonique, scratch, effets, stems",
+        "Finger drumming et live remix",
+        "Programmes d'entraînement personnalisés",
+        "Challenges et suivi de progression"
+      ]
+    },
+    "tools": {
+      "title": "DJ Tools",
+      "desc": "La boîte à outils du DJ, directement dans le navigateur : BPM, tonalités, mesures, effets — tout ce qu'il faut pour préparer et jouer.",
+      "features": [
+        "Tap BPM et calculateur de BPM",
+        "Roue Camelot interactive",
+        "Calculateurs de pitch, mesures et Beat FX",
+        "Métronome et générateur de routines",
+        "Conversion et découpe audio (à terme)"
+      ]
+    },
+    "library": {
+      "title": "Music Library Manager",
+      "desc": "Une application de bureau pour reprendre le contrôle de votre bibliothèque : analyse, doublons, métadonnées, organisation automatique. Le traitement reste sur votre machine.",
+      "features": [
+        "Analyse BPM, harmonique et énergétique",
+        "Détection de doublons et de fichiers corrompus",
+        "Organisation et renommage automatiques",
+        "Export vers les logiciels DJ",
+        "Surveillance des dossiers de téléchargement"
+      ]
+    },
+    "discovery": {
+      "title": "Music Discovery",
+      "desc": "Trouvez votre prochaine arme de set : remixes, mashups, acapellas, sample packs — en privilégiant les téléchargements officiels des artistes et producteurs.",
+      "features": [
+        "Annuaire des téléchargements gratuits",
+        "Packs de remixes, bootlegs, scratch tools",
+        "Record pools et promotions",
+        "Suivi de vos artistes favoris",
+        "Notifications de nouvelles sorties"
+      ]
+    },
+    "setbuilder": {
+      "title": "AI Set Builder",
+      "desc": "L'IA qui prépare vos sets avec vous : morceaux compatibles, progression d'énergie, transitions suggérées. Vous gardez la main, elle fait le tri.",
+      "features": [
+        "Sélection de morceaux compatibles",
+        "Progression énergétique maîtrisée",
+        "Suggestions d'enchaînements et d'effets",
+        "Préparation des transitions",
+        "Routines personnalisées"
+      ]
+    },
+    "map": {
+      "title": "DJ Map",
+      "desc": "La carte mondiale des lieux qui font jouer des DJs : clubs, bars, rooftops, festivals. Filtres par style, matériel, rémunération — et les retours d'expérience de DJs qui y ont vraiment mixé.",
+      "features": [
+        "Recherche par pays, ville ou zone affichée",
+        "Clubs, bars, beach clubs, festivals, hôtels…",
+        "Filtres : style, matériel, recherche active de DJs",
+        "Avis professionnels de DJs vérifiés",
+        "Suivi de l'expérience de paiement"
+      ]
+    },
+    "booking": {
+      "title": "DJ Booking",
+      "desc": "Les établissements publient leurs dates, les DJs candidatent avec un vrai profil pro : mixes de démo, références, disponibilités. La mise en relation, sans intermédiaire opaque.",
+      "features": [
+        "Profils professionnels DJ complets",
+        "Offres de prestations détaillées",
+        "Candidatures et messagerie professionnelle",
+        "Calendrier des prestations",
+        "Historique des collaborations"
+      ]
+    }
+  },
+  "pros": {
+    "eyebrow": "Pour les établissements",
+    "title": "Trouvez vos prochains DJs",
+    "desc": "Revendiquez votre fiche, présentez votre lieu et votre matériel, publiez vos dates et recevez des candidatures de DJs du monde entier.",
+    "features": [
+      "Fiche établissement vérifiée sur la carte",
+      "Publication d'offres de prestations",
+      "Réception et gestion des candidatures",
+      "Réponse aux avis et droit de réponse",
+      "Campagnes de visibilité clairement identifiées"
+    ],
+    "note": "La visibilité payante ne modifie jamais les avis, la note ou le statut de vérification d'un établissement."
+  },
+  "pricing": {
+    "eyebrow": "Offres envisagées",
+    "title": "Des formules pour chaque étape",
+    "desc": "Les tarifs seront annoncés à l'ouverture. Voici les formules prévues — leurs contenus pourront évoluer.",
+    "disclaimer": "Tarifs de lancement — le paiement en ligne n'est pas encore ouvert.",
+    "plans": {
+      "free": {
+        "name": "Free",
+        "for": "Pour découvrir",
+        "features": [
+          "Blog et actualités",
+          "Outils essentiels",
+          "Cartographie DJ Map",
+          "Annuaire de téléchargements",
+          "Communauté de base"
+        ]
+      },
+      "plus": {
+        "name": "DJ Plus",
+        "for": "Pour progresser",
+        "features": [
+          "Formations complètes",
+          "Routines personnalisées",
+          "Library Manager",
+          "Outils avancés",
+          "Coach IA"
+        ]
+      },
+      "pro": {
+        "name": "DJ Pro",
+        "for": "Pour performer",
+        "features": [
+          "AI Set Builder avancé",
+          "Mashup Finder",
+          "Analyse de mixes",
+          "Fonctionnalités professionnelles",
+          "Quotas IA supérieurs"
+        ]
+      },
+      "venue": {
+        "name": "Établissements",
+        "for": "Pour recruter",
+        "features": [
+          "Fiche enrichie et galerie",
+          "Offres de prestations",
+          "Gestion des candidatures",
+          "Statistiques avancées",
+          "Multi-établissements"
+        ]
+      }
+    },
+    "perMonth": "mois",
+    "free": "Gratuit"
+  },
+  "cta": {
+    "title": "Prêt à passer derrière les platines ?",
+    "desc": "DeckLab se construit module par module. Créez votre compte dès maintenant pour être prêt à l'ouverture des premiers modules.",
+    "button": "Créer mon compte"
+  },
+  "auth": {
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "errors": {
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "generic": "Une erreur est survenue. Réessayez."
+    },
+    "login": {
+      "title": "Connexion",
+      "submit": "Se connecter",
+      "forgot": "Mot de passe oublié ?",
+      "noAccount": "Pas encore de compte ?",
+      "registerLink": "Créer un compte",
+      "notVerified": "Votre adresse e-mail n'est pas encore vérifiée.",
+      "resend": "Renvoyer l'e-mail de vérification",
+      "resendDone": "E-mail de vérification renvoyé (si le compte existe)."
+    },
+    "register": {
+      "title": "Créer un compte",
+      "accountType": "Type de compte",
+      "typeDj": "Je suis DJ",
+      "typePro": "Je représente un établissement",
+      "nameDj": "Nom d'artiste",
+      "namePro": "Nom du contact",
+      "submit": "Créer mon compte",
+      "haveAccount": "Déjà un compte ?",
+      "loginLink": "Se connecter",
+      "success": "Compte créé ! Consultez votre boîte mail : un lien de vérification (valable 24 h) vient de vous être envoyé."
+    },
+    "verify": {
+      "title": "Vérification de l'adresse",
+      "pending": "Vérification en cours…",
+      "success": "Adresse vérifiée ! Vous pouvez maintenant vous connecter.",
+      "error": "Lien invalide ou expiré.",
+      "goLogin": "Aller à la connexion"
+    },
+    "forgot": {
+      "title": "Mot de passe oublié",
+      "desc": "Indiquez votre adresse e-mail : si un compte existe, vous recevrez un lien de réinitialisation (valable 1 h).",
+      "submit": "Envoyer le lien",
+      "back": "Retour à la connexion"
+    },
+    "reset": {
+      "title": "Nouveau mot de passe",
+      "newPassword": "Nouveau mot de passe",
+      "submit": "Réinitialiser",
+      "success": "Mot de passe réinitialisé ! Vous pouvez vous connecter."
+    },
+    "profile": {
+      "title": "Mon profil",
+      "role": "Type de compte",
+      "roles": {
+        "dj": "DJ",
+        "pro": "Professionnel",
+        "moderateur": "Modérateur",
+        "admin": "Administrateur",
+        "superadmin": "Super administrateur"
+      },
+      "language": "Langue préférée",
+      "save": "Enregistrer",
+      "saved": "Profil mis à jour.",
+      "changePassword": "Changer de mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe (laisser vide pour ne pas changer)"
+    },
+    "header": {
+      "login": "Connexion",
+      "profile": "Mon profil",
+      "logout": "Déconnexion"
+    }
+  },
+  "footer": {
+    "baseline": "L'écosystème international des DJs et des lieux qui les font jouer.",
+    "modules": "Modules",
+    "platform": "Plateforme",
+    "blog": "Blog",
+    "community": "Communauté",
+    "equipment": "Matériel DJ",
+    "mixanalyzer": "Mix Analyzer",
+    "legal": "Plateforme en construction — les modules marqués « à venir » ne sont pas encore disponibles.",
+    "rights": "Tous droits réservés."
+  },
+  "admin": {
+    "title": "Administration",
+    "loading": "Chargement…",
+    "nav": {
+      "dashboard": "Dashboard",
+      "users": "Utilisateurs",
+      "settings": "Paramètres",
+      "logs": "Journaux",
+      "articles": "Articles",
+      "categories": "Catégories",
+      "venues": "Établissements",
+      "claims": "Revendications",
+      "reports": "Signalements",
+      "plans": "Abonnements",
+      "courses": "Formations",
+      "discovery": "Discovery",
+      "reviews": "Avis"
+    },
+    "stats": {
+      "total": "Comptes",
+      "verified": "Vérifiés",
+      "active": "Actifs",
+      "last7days": "Inscrits (7 jours)",
+      "count": "Nombre"
+    },
+    "users": {
+      "search": "Rechercher (nom, e-mail)…",
+      "allRoles": "Tous les rôles",
+      "name": "Nom",
+      "role": "Rôle",
+      "status": "Statut",
+      "actions": "Actions",
+      "active": "Actif",
+      "inactive": "Désactivé",
+      "unverified": "Non vérifié",
+      "enable": "Réactiver",
+      "disable": "Désactiver",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer définitivement le compte {{email}} ? Cette action est irréversible.",
+      "total": "comptes"
+    },
+    "settings": {
+      "key": "Clé",
+      "value": "Valeur (texte ou JSON)",
+      "description": "Description",
+      "save": "Enregistrer",
+      "empty": "Aucun paramètre pour le moment."
+    },
+    "logs": {
+      "date": "Date",
+      "actor": "Auteur",
+      "action": "Action",
+      "target": "Cible",
+      "details": "Détails",
+      "empty": "Aucune action enregistrée pour le moment."
+    },
+    "articles": {
+      "search": "Rechercher un article…",
+      "create": "Nouvel article",
+      "edit": "Modifier",
+      "title": "Titre",
+      "excerpt": "Extrait (aperçu dans la liste, 300 car. max)",
+      "content": "Contenu (Markdown : ## titres, **gras**, listes, [liens](url)…)",
+      "status": "Statut",
+      "draft": "Brouillon",
+      "published": "Publié",
+      "category": "Catégorie",
+      "noCategory": "Sans catégorie",
+      "views": "Vues",
+      "upload": "Téléverser une couverture",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "empty": "Aucun article pour le moment.",
+      "confirmDelete": "Supprimer définitivement l'article « {{title}} » ? Cette action est irréversible."
+    },
+    "categories": {
+      "nameFr": "Nom (français)",
+      "nameEn": "Nom (anglais)",
+      "add": "Ajouter",
+      "empty": "Aucune catégorie pour le moment.",
+      "confirmDelete": "Supprimer la catégorie « {{name}} » ?"
+    }
+  },
+  "blog": {
+    "eyebrow": "Actualités & guides",
+    "title": "Le blog DeckLab",
+    "desc": "Actualités, guides, techniques de mix, tests matériels et découvertes musicales.",
+    "all": "Tout",
+    "empty": "Aucun article publié pour le moment — revenez bientôt !",
+    "notFound": "Article introuvable ou non publié.",
+    "back": "Retour au blog"
+  },
+  "venues": {
+    "types": {
+      "nightclub": "Discothèque",
+      "club": "Club",
+      "bar": "Bar",
+      "beach_club": "Beach club",
+      "restaurant": "Restaurant",
+      "rooftop": "Rooftop",
+      "hotel": "Hôtel",
+      "resort": "Resort",
+      "festival": "Festival",
+      "concert_hall": "Salle de concert",
+      "event_organizer": "Organisateur événementiel",
+      "booking_agency": "Agence de booking",
+      "casino": "Casino",
+      "private_venue": "Lieu privé événementiel"
+    },
+    "verification": {
+      "unverified": "Non vérifié",
+      "pending": "En attente",
+      "verified": "Vérifié"
+    },
+    "claims": {
+      "pending": "En attente",
+      "approved": "Approuvée",
+      "rejected": "Rejetée"
+    },
+    "form": {
+      "name": "Nom de l'établissement",
+      "description": "Description",
+      "address": "Adresse",
+      "city": "Ville",
+      "country": "Pays",
+      "geocode": "📍 Géocoder l'adresse",
+      "geocoded": "Adresse trouvée :",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "website": "Site internet",
+      "contactEmail": "E-mail de contact",
+      "contactPhone": "Téléphone",
+      "capacity": "Capacité",
+      "musicStyles": "Styles musicaux recherchés (séparés par des virgules)",
+      "djGear": "Matériel DJ disponible",
+      "soundSystem": "Système de sonorisation",
+      "hiringActive": "Recherche activement des DJs",
+      "upload": "Téléverser une photo",
+      "published": "Fiche publiée"
+    },
+    "pro": {
+      "headerLink": "Mes établissements",
+      "title": "Mes établissements",
+      "create": "Ajouter un établissement",
+      "edit": "Modifier",
+      "type": "Type",
+      "verification": "Vérification",
+      "empty": "Aucune fiche pour le moment — créez votre premier établissement ou revendiquez une fiche existante.",
+      "saved": "Fiche enregistrée.",
+      "claimTitle": "Revendiquer une fiche existante",
+      "claimHint": "Votre établissement figure déjà sur DeckLab ? Recherchez-le et demandez-en le contrôle — l'équipe vérifiera votre demande.",
+      "claimSearch": "Nom ou ville de l'établissement…",
+      "search": "Rechercher",
+      "claim": "Revendiquer",
+      "alreadyClaimed": "Déjà contrôlée",
+      "claiming": "Revendication de :",
+      "claimMessage": "Expliquez votre lien avec l'établissement (fonction, justificatifs disponibles…)",
+      "claimSend": "Envoyer la demande",
+      "myClaims": "Mes revendications"
+    },
+    "admin": {
+      "search": "Rechercher (nom, ville, pays)…",
+      "allTypes": "Tous les types",
+      "allVerifications": "Toutes vérifications",
+      "owner": "Contrôlée par",
+      "empty": "Aucun établissement.",
+      "unpublished": "Dépubliée",
+      "confirmDelete": "Supprimer définitivement la fiche « {{name}} » (et ses revendications) ? Action irréversible.",
+      "venue": "Établissement",
+      "claimant": "Demandeur",
+      "message": "Message",
+      "allClaims": "Toutes",
+      "noClaims": "Aucune revendication.",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "confirmApprove": "Approuver la revendication de {{user}} sur « {{venue}} » ? Il contrôlera la fiche.",
+      "confirmReject": "Rejeter la revendication de {{user}} sur « {{venue}} » ?"
+    }
+  },
+  "reports": {
+    "report": "Signaler ce contenu",
+    "send": "Envoyer le signalement",
+    "detail": "Précisions (facultatif)",
+    "target": "Contenu",
+    "category": "Motif",
+    "reporter": "Signalé par",
+    "empty": "Aucun signalement.",
+    "process": "Traiter",
+    "dismiss": "Classer sans suite",
+    "targets": {
+      "article": "Article",
+      "venue": "Établissement",
+      "user": "Utilisateur",
+      "review": "Avis"
+    },
+    "categories": {
+      "spam": "Spam",
+      "inappropriate": "Contenu inapproprié",
+      "false_info": "Information fausse",
+      "harassment": "Harcèlement",
+      "other": "Autre"
+    },
+    "status": {
+      "pending": "En attente",
+      "processed": "Traité",
+      "dismissed": "Classé sans suite"
+    }
+  },
+  "plans": {
+    "admin": {
+      "hint": "Offres, fonctionnalités et quotas configurables — la section « Offres » de la homepage reflète cette configuration. Tarifs non définis à ce stade.",
+      "plan": "Offre",
+      "audience": "Public",
+      "features": "Fonctionnalités",
+      "edit": "Modifier",
+      "saved": "Offre enregistrée.",
+      "nameFr": "Nom (FR)",
+      "nameEn": "Nom (EN)",
+      "taglineFr": "Accroche (FR)",
+      "taglineEn": "Accroche (EN)",
+      "featuresFr": "Fonctionnalités FR (une par ligne)",
+      "featuresEn": "Fonctionnalités EN (une par ligne)",
+      "enabled": "Offre active (visible sur la homepage)",
+      "featured": "Mise en avant",
+      "enabledShort": "Active",
+      "disabledShort": "Désactivée",
+      "audiences": {
+        "dj": "DJs",
+        "venue": "Établissements"
+      },
+      "price": "Tarif €/mois (0 = gratuit)"
+    },
+    "names": {
+      "free": "Free",
+      "dj_plus": "DJ Plus",
+      "dj_pro": "DJ Pro",
+      "venue_free": "Établissement",
+      "venue_premium": "Établissement Premium"
+    }
+  },
+  "map": {
+    "searchPlaceholder": "Ville, région, pays…",
+    "search": "Rechercher",
+    "styleFilter": "Style musical…",
+    "hiringFilter": "Recrute des DJs",
+    "verifiedFilter": "Vérifiés uniquement",
+    "results": "{{count}} établissement(s) dans la zone",
+    "empty": "Aucun établissement dans cette zone — déplacez la carte ou élargissez les filtres.",
+    "hiring": "Recrute",
+    "styles": "Styles recherchés",
+    "venueNotFound": "Fiche introuvable ou dépubliée.",
+    "noToken": "Carte indisponible : token Mapbox manquant côté serveur."
+  },
+  "tools": {
+    "eyebrow": "Boîte à outils",
+    "title": "DJ Tools",
+    "desc": "Les outils essentiels du DJ — gratuits, et pour la plupart traités directement dans votre navigateur.",
+    "back": "Tous les outils",
+    "groups": {
+      "rhythm": "Tempo & rythme",
+      "harmony": "Tonalité & harmonie",
+      "audio": "Traitement audio",
+      "prep": "Préparation & métier"
+    },
+    "badges": {
+      "local": "100 % local",
+      "ai": "IA serveur",
+      "auth": "Connexion requise"
+    },
+    "items": {
+      "setbuilder": {
+        "title": "AI Set Builder",
+        "desc": "L'IA ordonne vos morceaux avec progression d'énergie et transitions."
+      },
+      "bpmdetect": {
+        "title": "Détection de BPM",
+        "desc": "Déposez un fichier, le tempo est détecté automatiquement."
+      },
+      "keydetect": {
+        "title": "Détection de clé",
+        "desc": "Estimez la tonalité Camelot d'un morceau pour le mix harmonique."
+      },
+      "keys": {
+        "title": "Notations de clés",
+        "desc": "Camelot ↔ Open Key ↔ notation classique, en un coup d'œil."
+      },
+      "tracklist": {
+        "title": "Tracklist horodatée",
+        "desc": "Générez la tracklist minutée de vos mixes publiés."
+      },
+      "settimer": {
+        "title": "Minuteur de set",
+        "desc": "Compte à rebours de cabine avec alertes 10 et 5 minutes."
+      },
+      "loudness": {
+        "title": "Analyse de loudness",
+        "desc": "LUFS intégré, pic et dynamique face aux cibles club et streaming."
+      },
+      "fee": {
+        "title": "Calculateur de cachet",
+        "desc": "Estimez une fourchette de cachet selon votre prestation."
+      },
+      "tapbpm": {
+        "title": "Tap BPM",
+        "desc": "Tapez en rythme pour mesurer le tempo d'un morceau."
+      },
+      "camelot": {
+        "title": "Roue Camelot",
+        "desc": "Cliquez une tonalité, voyez les compatibles s'illuminer."
+      },
+      "pitch": {
+        "title": "Calculateur de pitch",
+        "desc": "BPM, pourcentage de pitch et demi-tons, dans les deux sens."
+      },
+      "bars": {
+        "title": "Mesures & Beat FX",
+        "desc": "Durées des mesures et millisecondes par division."
+      },
+      "metronome": {
+        "title": "Métronome",
+        "desc": "Tic précis, 4/4 ou 3/4, premier temps accentué."
+      },
+      "converter": {
+        "title": "Convertisseur audio",
+        "desc": "Convertissez vos fichiers entre formats."
+      },
+      "sampler": {
+        "title": "Découpe de samples",
+        "desc": "Isolez et exportez des passages."
+      },
+      "normalize": {
+        "title": "Normalisation",
+        "desc": "Uniformisez le volume de vos morceaux."
+      },
+      "stems": {
+        "title": "Séparation de stems",
+        "desc": "Isolez voix, batterie, basse et instruments grâce à l'IA (Demucs)."
+      },
+      "playlists": {
+        "title": "Génération de playlists",
+        "desc": "Des playlists construites intelligemment."
+      },
+      "routines": {
+        "title": "Générateur de routines",
+        "desc": "Des routines d'entraînement sur mesure."
+      }
+    },
+    "tapbpm": {
+      "hint": "Cliquez le bouton (ou la barre espace) en rythme — moyenne sur les 8 derniers temps.",
+      "tap": "TAP",
+      "taps": "{{count}} frappe(s)",
+      "reset": "Réinitialiser"
+    },
+    "camelot": {
+      "hint": "Cliquez une tonalité pour voir ses compatibilités. Re-cliquez pour désélectionner.",
+      "pick": "Choisissez une tonalité",
+      "legendSelected": "Sélection",
+      "legendPerfect": "Compatible (±1, relative)",
+      "legendEnergy": "Energy boost (+2)",
+      "legendQuinte": "Quinte (+7)",
+      "articleLink": "Pour comprendre les règles :",
+      "articleTitle": "l'article sur le mix harmonique"
+    },
+    "pitch": {
+      "hint": "Calculez le BPM résultant d'un pitch, ou le pitch nécessaire pour atteindre un BPM cible.",
+      "sourceBpm": "BPM d'origine",
+      "pitchPct": "Pitch (%)",
+      "targetBpm": "BPM cible",
+      "neededPitch": "Pitch à appliquer",
+      "semitones": "Décalage (demi-tons)"
+    },
+    "bars": {
+      "hint": "Toutes les durées utiles pour caler boucles, délais et effets (base 4/4).",
+      "duration": "Durées",
+      "beat": "1 temps",
+      "bar": "1 mesure",
+      "bars": "{{count}} mesures",
+      "beatFx": "Beat FX (divisions)"
+    },
+    "metronome": {
+      "hint": "Réglez le tempo au curseur ou au clavier, lancez — le premier temps est accentué.",
+      "signature": "Signature",
+      "start": "Démarrer",
+      "stop": "Arrêter"
+    },
+    "audio": {
+      "dropHint": "Cliquez ou déposez un fichier audio (MP3, OGG, FLAC, M4A…)",
+      "privacy": "Traitement 100 % local : votre fichier ne quitte jamais votre navigateur.",
+      "decodeError": "Format non reconnu par votre navigateur.",
+      "duration": "Durée",
+      "sampleRate": "Échantillonnage",
+      "channels": "Canaux"
+    },
+    "converter": {
+      "hint": "Décodez n'importe quel format lisible par votre navigateur et exportez-le en WAV (PCM 16 bits), accepté par tous les logiciels DJ.",
+      "export": "Exporter en WAV",
+      "mp3Note": "L'export MP3/AAC arrivera avec le traitement audio serveur."
+    },
+    "normalize": {
+      "hint": "Analysez le pic du fichier et ramenez-le à la cible choisie — idéal pour homogénéiser des téléchargements d'origines diverses.",
+      "currentPeak": "Pic actuel",
+      "appliedGain": "Gain appliqué",
+      "target": "Cible",
+      "export": "Exporter le WAV normalisé"
+    },
+    "sampler": {
+      "hint": "Sélectionnez un passage sur la waveform, pré-écoutez, exportez le sample en WAV.",
+      "start": "Début (s)",
+      "end": "Fin (s)",
+      "length": "Durée",
+      "preview": "Pré-écouter",
+      "stop": "Stop",
+      "export": "Exporter le sample"
+    },
+    "playlist": {
+      "hint": "Un morceau par ligne : titre ; BPM ; clé Camelot (ex. 8A). L'outil ordonne votre liste selon les règles du mix harmonique et la proximité de BPM.",
+      "generate": "Ordonner la playlist",
+      "example": "Exemple",
+      "parseErrors": "{{count}} ligne(s) ignorée(s), ex. :",
+      "track": "Titre",
+      "key": "Clé",
+      "transition": "Transition",
+      "export": "Exporter en CSV",
+      "legend": "= même clé · ±1/rel. compatible · +2 energy · +7 quinte · ✗ non harmonique (BPM le plus proche)"
+    },
+    "routine": {
+      "hint": "Choisissez niveau, durée et axe de travail — la routine est bâtie depuis une banque d'exercices concrets.",
+      "level": "Niveau",
+      "levels": {
+        "1": "Débutant",
+        "2": "Intermédiaire",
+        "3": "Avancé"
+      },
+      "duration": "Durée",
+      "focus": "Axe de travail",
+      "focuses": {
+        "general": "Général",
+        "transitions": "Transitions",
+        "eq": "EQ",
+        "harmonic": "Mix harmonique",
+        "scratch": "Scratch"
+      },
+      "generate": "Générer ma routine",
+      "regenerate": "Générer une autre routine",
+      "step": "Étape",
+      "exercise": "Exercice",
+      "minutes": "Durée",
+      "total": "Total : {{count}} minutes d'entraînement."
+    },
+    "bpmdetect": {
+      "hint": "Déposez un fichier audio : l'outil isole les basses et analyse les pics d'énergie pour estimer le tempo. Tout reste dans votre navigateur.",
+      "analyzing": "Analyse du tempo en cours…",
+      "failed": "Impossible de détecter un tempo fiable sur ce fichier.",
+      "candidate": "Tempo candidat",
+      "share": "Poids",
+      "halfDouble": "Estimation sur la plage 85-170 BPM : pour certains styles, le tempo réel peut être la moitié ou le double de la valeur détectée."
+    },
+    "keydetect": {
+      "hint": "Déposez un fichier audio : l'outil calcule son empreinte harmonique et l'associe à la tonalité la plus probable. Tout reste dans votre navigateur.",
+      "analyzing": "Analyse de la tonalité en cours…",
+      "failed": "Impossible d'estimer la tonalité de ce fichier.",
+      "major": "majeur",
+      "minor": "mineur",
+      "alternative": "Autre possibilité",
+      "estimate": "C'est une estimation : vérifiez à l'oreille sur un passage mélodique.",
+      "wheelLink": "Ouvrir la roue Camelot"
+    },
+    "keys": {
+      "hint": "La même tonalité dans les trois notations : Camelot (Mixed In Key, Serato), Open Key (Traktor) et notation classique.",
+      "search": "Filtrer",
+      "placeholder": "ex. 8A, 1d, La, F#…",
+      "majorCol": "Tonalité majeure",
+      "minorCol": "Tonalité mineure relative",
+      "major": "majeur",
+      "minor": "mineur",
+      "note": "Chaque ligne associe une tonalité majeure et sa relative mineure (mêmes notes, même compatibilité harmonique)."
+    },
+    "tracklist": {
+      "hint": "Un morceau par ligne : Artiste - Titre ; durée jouée (mm:ss). L'outil calcule les horodatages cumulés, prêts à coller sous votre mix.",
+      "example": "Daft Punk - One More Time ; 3:45\nAvicii - Levels ; 4:10\nderniere ligne : Artiste - Titre ; mm:ss",
+      "parseErrors": "{{count}} ligne(s) ignorée(s) (durée mm:ss manquante), ex. :",
+      "total": "{{count}} morceaux — durée totale {{duration}}.",
+      "copy": "Copier la tracklist",
+      "copied": "Copiée !",
+      "download": "Télécharger en .txt"
+    },
+    "settimer": {
+      "hint": "Choisissez la durée de votre set et lancez : alertes sonores et visuelles à la moitié, à 10 minutes, à 5 minutes et à la fin. L'écran reste allumé pendant le décompte (si votre navigateur le permet).",
+      "custom": "Durée (min)",
+      "start": "Démarrer",
+      "resume": "Reprendre",
+      "pause": "Pause",
+      "reset": "Réinitialiser",
+      "done": "Fin du set",
+      "fullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "alerts": "Gardez l'onglet ouvert pendant le set — les alertes sont des bips discrets, pas de panique en cabine. En plein écran, la touche Échap ramène à la page."
+    },
+    "loudness": {
+      "hint": "Déposez un fichier : mesure locale du loudness intégré (LUFS), du pic et du rapport pic/loudness (PLR), comparés aux cibles usuelles.",
+      "analyzing": "Mesure du loudness en cours…",
+      "failed": "Impossible de mesurer ce fichier.",
+      "peak": "Pic (échantillon)",
+      "plr": "PLR (pic − loudness)",
+      "context": "Contexte",
+      "target": "Cible usuelle",
+      "delta": "Écart",
+      "targets": {
+        "club": "Master club / DJ",
+        "streaming": "Streaming (Spotify, YouTube…)",
+        "broadcast": "Broadcast (EBU R128)"
+      },
+      "estimate": "Mesure approchée de la recommandation BS.1770 (pondération K + double gate) — suffisante pour comparer vos fichiers entre eux."
+    },
+    "fee": {
+      "hint": "Estimez une fourchette de cachet : temps de set et de préparation, déplacement, matériel apporté et majorations. La fourchette intègre une marge de négociation (−10 % / +15 %).",
+      "currency": "Devise",
+      "hourlyRate": "Taux horaire",
+      "setHours": "Durée du set (h)",
+      "prepHours": "Préparation (h)",
+      "km": "Déplacement (km A/R)",
+      "ratePerKm": "Indemnité / km",
+      "gearFlat": "Forfait matériel",
+      "nightPct": "Majoration nuit (%)",
+      "holidayPct": "Majoration férié (%)",
+      "base": "Base (set + préparation)",
+      "surcharge": "Majorations",
+      "travel": "Déplacement",
+      "gear": "Matériel",
+      "total": "Total indicatif",
+      "range": "Fourchette",
+      "copy": "Copier le récapitulatif",
+      "copied": "Copié !",
+      "disclaimer": "Montants purement indicatifs : adaptez selon votre expérience, le lieu et le marché local. Ceci n'est ni un devis ni un conseil juridique ou fiscal."
+    },
+    "stems": {
+      "hint": "Envoyez un morceau : l'IA Demucs le sépare en pistes directement sur le serveur DeckLab. Traitement lourd — comptez plusieurs minutes par morceau.",
+      "drop": "Cliquez ou déposez un fichier audio (MP3, WAV, FLAC, OGG — 50 Mo max)",
+      "mode": "Mode de séparation",
+      "modeTwo": "2 stems — acapella / instrumental",
+      "modeFour": "4 stems — voix, batterie, basse, autres",
+      "submit": "Lancer la séparation",
+      "sending": "Envoi du fichier…",
+      "notice": "Quota : 3 séparations par jour. Les stems sont supprimés automatiquement après 24 h — pensez à les télécharger.",
+      "tooBig": "Fichier trop volumineux (50 Mo maximum).",
+      "jobs": "Mes séparations",
+      "emptyJobs": "Aucune séparation pour le moment.",
+      "status": {
+        "queued": "En file d'attente",
+        "processing": "Séparation en cours",
+        "done": "Terminé",
+        "error": "Erreur"
+      },
+      "names": {
+        "vocals": "Voix",
+        "no_vocals": "Instrumental",
+        "drums": "Batterie",
+        "bass": "Basse",
+        "other": "Autres"
+      },
+      "download": "Télécharger",
+      "delete": "Supprimer",
+      "expires": "Disponible jusqu'au {{date}}"
+    }
+  },
+  "setbuilder": {
+    "title": "AI Set Builder",
+    "hint": "Un morceau par ligne : titre ; BPM ; clé Camelot ; énergie 1-10 (optionnelle). L'IA ordonne VOS morceaux — elle n'en invente aucun — avec progression d'énergie et conseils de transition.",
+    "duration": "Durée visée",
+    "vibe": "Ambiance / consignes",
+    "vibePlaceholder": "ex. warm-up lounge puis montée progressive vers du peak time…",
+    "build": "Construire mon set",
+    "building": "Construction en cours…",
+    "patience": "L'IA analyse vos morceaux — cela peut prendre jusqu'à une minute.",
+    "quota": "Version bêta : 10 générations par jour et par compte. Les quotas par offre arriveront avec les abonnements.",
+    "energy": "Énergie",
+    "whyHere": "Pourquoi ici",
+    "transition": "Transition vers le suivant"
+  },
+  "reviews": {
+    "title": "Avis des DJs",
+    "count": "{{count}} avis",
+    "empty": "Aucun avis pour le moment — soyez le premier DJ à partager votre expérience.",
+    "paymentOk": "Paiements conformes : {{pct}} %",
+    "cta": "Partager mon expérience",
+    "loginToReview": "Connectez-vous pour partager votre expérience dans cet établissement.",
+    "charter": "Partagez des faits vérifiables sur votre prestation : restez factuel et courtois, pas d'attaques personnelles. Les montants restent privés.",
+    "gigDate": "Date de la prestation",
+    "rating": "Note globale",
+    "comment": "Votre expérience",
+    "commentPlaceholder": "Accueil, organisation, matériel, conditions, paiement… (30 caractères minimum)",
+    "criteriaToggle": "Critères détaillés (optionnels)",
+    "criteria": {
+      "welcome": "Qualité de l'accueil",
+      "commitments": "Respect des engagements",
+      "gear": "Qualité du matériel",
+      "sound": "Sonorisation",
+      "organization": "Organisation",
+      "safety": "Sécurité",
+      "communication": "Communication",
+      "conditions": "Conditions de travail",
+      "contract": "Respect du contrat",
+      "fee": "Respect du cachet",
+      "paymentDelay": "Délais de paiement"
+    },
+    "payment": {
+      "status": "Expérience de paiement",
+      "statuses": {
+        "not_specified": "Non renseignée",
+        "as_agreed": "Payé comme convenu",
+        "late": "Payé avec retard",
+        "partial": "Paiement partiel",
+        "unpaid": "Paiement restant dû",
+        "dispute": "Litige en cours"
+      },
+      "agreedDelay": "Délai convenu (jours)",
+      "paidAt": "Date de paiement effective"
+    },
+    "proof": "Justificatif confidentiel (optionnel)",
+    "proofHint": "Contrat, échanges… Visible uniquement par la modération, jamais publié.",
+    "proofProvided": "Justificatif fourni à la modération",
+    "submit": "Publier mon avis",
+    "saveEdit": "Enregistrer les modifications",
+    "verified": "Prestation vérifiée",
+    "gigOn": "Prestation de {{date}}",
+    "edited": "modifié",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "reply": "Répondre",
+    "sendReply": "Publier la réponse",
+    "replyPlaceholder": "Réponse de l'établissement (10 à 2000 caractères)",
+    "venueReply": "Réponse de l'établissement",
+    "anonymous": "DJ",
+    "transparency": "{{count}} avis publiés. Aucun établissement ne peut payer pour supprimer un avis légitime ou modifier sa note.",
+    "admin": {
+      "searchVenue": "Rechercher un établissement…",
+      "published": "Publiés",
+      "removed": "Retirés",
+      "venue": "Établissement",
+      "author": "Auteur",
+      "empty": "Aucun avis.",
+      "remove": "Retirer",
+      "restore": "Rétablir",
+      "reasonPrompt": "Motif du retrait (visible dans les journaux) :",
+      "removedReason": "Motif du retrait",
+      "proofAt": "Justificatif :"
+    }
+  },
+  "academy": {
+    "eyebrow": "Apprendre",
+    "title": "DJ Academy",
+    "desc": "Des formations structurées pour progresser derrière les platines, du premier enchaînement aux routines de performance.",
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "stats": {
+      "courses": "Formations",
+      "lessons": "Leçons",
+      "hours": "De contenu",
+      "questions": "Questions de QCM"
+    },
+    "path": {
+      "choose": {
+        "title": "Choisis ta formation",
+        "desc": "Par niveau ou par objectif — la première leçon est toujours en accès libre."
+      },
+      "learn": {
+        "title": "Apprends à ton rythme",
+        "desc": "Leçons structurées avec exercices concrets à faire derrière les platines."
+      },
+      "validate": {
+        "title": "Valide le QCM",
+        "desc": "70 % de bonnes réponses pour valider la leçon — retentatives illimitées."
+      },
+      "unlock": {
+        "title": "Débloque la suite",
+        "desc": "Chaque leçon validée ouvre la suivante, ta progression est sauvegardée."
+      }
+    },
+    "filterLabel": "Filtrer par niveau",
+    "moreLessons": "+ {{count}} autres leçons",
+    "badges": {
+      "free": "Gratuit",
+      "firstLesson": "Leçon 1 en accès libre",
+      "quiz": "{{count}} questions de QCM",
+      "updated": "Mis à jour {{date}}"
+    },
+    "guestHint": "Première leçon en accès libre",
+    "program": "Programme",
+    "quizShort": "{{count}} question(s)",
+    "outcomes": "Ce que tu sauras faire",
+    "how": {
+      "title": "Comment ça marche",
+      "free": "Toutes les formations sont gratuites, la leçon 1 est ouverte à tous.",
+      "quiz": "Chaque leçon se valide par un QCM corrigé par le serveur (seuil 70 %).",
+      "unlock": "La leçon suivante se débloque quand la précédente est validée.",
+      "progress": "Connecté, ta progression est sauvegardée sur tous tes appareils."
+    },
+    "empty": "Aucune formation publiée pour le moment — ça arrive très vite !",
+    "notFound": "Cours introuvable ou non publié.",
+    "back": "Toutes les formations",
+    "lessonsCount": "{{count}} leçon(s)",
+    "completed": "terminé",
+    "start": "Commencer",
+    "continue": "Continuer",
+    "review": "Revoir",
+    "lesson": "Leçon",
+    "prev": "Précédente",
+    "next": "Suivante",
+    "done": "Terminée",
+    "markDone": "✓ Leçon terminée — continuer",
+    "markUndone": "Marquer comme non terminée",
+    "admin": {
+      "create": "Nouveau cours",
+      "edit": "Modifier le cours",
+      "description": "Description (catalogue, 600 car. max)",
+      "outcomes": "Ce que l'élève saura faire (un acquis par ligne, 10 max)",
+      "level": "Niveau",
+      "lessons": "Leçons",
+      "addLesson": "Ajouter une leçon",
+      "empty": "Aucun cours pour le moment.",
+      "confirmDelete": "Supprimer définitivement le cours « {{title}} » et les progressions associées ?"
+    },
+    "locked": "Verrouillée — validez la leçon précédente",
+    "guestGate": "La première leçon est en accès libre. Créez un compte gratuit pour débloquer la suite et suivre votre progression.",
+    "quiz": {
+      "title": "QCM de validation",
+      "hint": "Réussissez ce QCM (70 % minimum) pour valider la leçon et débloquer la suivante.",
+      "submit": "Valider mes réponses",
+      "score": "Score : {{score}} %",
+      "passed": "Bravo, leçon validée ! La suivante est débloquée.",
+      "failed": "Pas encore — relisez la leçon et retentez le QCM (70 % requis).",
+      "retry": "Retenter le QCM",
+      "correct": "Bonne réponse",
+      "wrong": "Mauvaise réponse",
+      "loginGate": "Connectez-vous pour passer le QCM et enregistrer votre progression."
+    }
+  },
+  "booking": {
+    "eyebrow": "Trouver des dates",
+    "title": "DJ Booking",
+    "desc": "Les établissements publient leurs dates, les DJs candidatent avec leur profil. Sans intermédiaire opaque.",
+    "search": "Rechercher une offre…",
+    "allLevels": "Tous niveaux",
+    "levels": {
+      "beginner": "Débutant accepté",
+      "confirmed": "Confirmé",
+      "pro": "Professionnel"
+    },
+    "empty": "Aucune offre ouverte pour le moment — revenez bientôt.",
+    "notFound": "Offre introuvable.",
+    "back": "Toutes les offres",
+    "gig": "Offre",
+    "date": "Date",
+    "levelLabel": "Niveau recherché",
+    "budget": "Budget",
+    "indicative": "(indicatif)",
+    "gearProvided": "Matériel fourni",
+    "transport": "Transport",
+    "accommodation": "Hébergement",
+    "open": "Ouverte",
+    "closed": "Fermée",
+    "applyTitle": "Candidater",
+    "applyHint": "Complétez votre profil pro (photo, bio, démos) avant de candidater : c'est lui que l'établissement consultera.",
+    "applyMessage": "Présentez-vous : expérience, style, pourquoi cette date vous correspond…",
+    "proposedRate": "Cachet proposé (€, optionnel)",
+    "apply": "Envoyer ma candidature",
+    "withdraw": "Retirer",
+    "loginGate": "Connectez-vous pour candidater.",
+    "appStatus": {
+      "pending": "En attente",
+      "accepted": "Acceptée ✓",
+      "rejected": "Refusée",
+      "withdrawn": "Retirée"
+    },
+    "pro": {
+      "headerLink": "Mes offres",
+      "title": "Mes offres de prestations",
+      "create": "Publier une offre",
+      "publish": "Publier l'offre",
+      "pickVenue": "Choisir l'établissement…",
+      "titlePh": "ex. DJ résident samedi soir — house/afro",
+      "hours": "Heures",
+      "descriptionPh": "Contexte, ambiance attendue, horaires précis, conditions…",
+      "noVenue": "Créez d'abord une fiche établissement :",
+      "empty": "Aucune offre publiée — votre première date n'attend que vous.",
+      "pending": "en attente",
+      "viewApps": "Candidatures",
+      "hide": "Replier",
+      "noApps": "Aucune candidature pour le moment.",
+      "viewProfile": "Voir le profil →",
+      "close": "Fermer l'offre",
+      "reopen": "Rouvrir"
+    }
+  },
+  "profile": {
+    "tabs": {
+      "account": "Compte",
+      "pro": "Profil pro",
+      "applications": "Mes candidatures"
+    },
+    "displayName": "Nom affiché",
+    "changePhoto": "Changer la photo",
+    "viewPublic": "Voir mon profil public",
+    "proHint": "Plus votre profil est complet, plus vos candidatures sont crédibles. Tout est facultatif, tout compte.",
+    "artistName": "Nom d'artiste",
+    "bio": "Biographie",
+    "experienceYears": "Années d'expérience",
+    "activityZone": "Zone d'activité",
+    "activityZonePh": "ex. Nouméa et grand Sud, déplacements Pacifique",
+    "styles": "Styles musicaux (séparés par des virgules)",
+    "gear": "Matériel maîtrisé",
+    "availability": "Disponibilités",
+    "availabilityPh": "ex. vendredis et samedis soir, vacances scolaires",
+    "rate": "Tarif indicatif",
+    "ratePh": "ex. à partir de 250 €",
+    "demoMixes": "Mixes de démonstration (un lien par ligne)",
+    "videos": "Vidéos (un lien par ligne)",
+    "references": "Références professionnelles",
+    "referencesPh": "ex. résident au Club X 2024-2026, festival Y 2025…",
+    "willTravel": "Disponible pour les déplacements internationaux",
+    "isPublic": "Profil public — visible par les établissements (requis pour que vos candidatures montrent votre profil)",
+    "noApplications": "Aucune candidature pour le moment — parcourez les offres DJ Booking !",
+    "publicNotFound": "Profil introuvable ou privé.",
+    "publicExperience": "{{count}} ans d'expérience",
+    "travels": "Mobilité internationale",
+    "socials": "Réseaux"
+  },
+  "payment": {
+    "title": "Paiement",
+    "noRef": "Référence de paiement manquante.",
+    "sandbox": "Mode test (sandbox) — aucun débit réel",
+    "waiting": "En attente de la confirmation du paiement… Cette page se met à jour automatiquement.",
+    "success": "Paiement confirmé ! Votre abonnement est actif. 🎉",
+    "status": {
+      "failed": "Paiement refusé.",
+      "expired": "Le lien de paiement a expiré.",
+      "cancelled": "Paiement annulé."
+    },
+    "activeUntil": "Abonnement actif jusqu'au {{date}}.",
+    "subscribe": "S'abonner (test)",
+    "current": "Abonnement actif ✓"
+  },
+  "discovery": {
+    "eyebrow": "Trouver des armes de set",
+    "title": "Music Discovery",
+    "desc": "L'annuaire des téléchargements proposés par les artistes et producteurs : remixes, acapellas, samples, record pools.",
+    "types": {
+      "remix_pack": "Pack de remixes",
+      "mashup": "Mashup",
+      "bootleg": "Bootleg",
+      "acapella": "Acapella",
+      "scratch_tool": "Scratch tool",
+      "sample_pack": "Sample pack",
+      "riser": "Risers & impacts",
+      "record_pool": "Record pool",
+      "promo": "Promotion"
+    },
+    "search": "Rechercher (titre, artiste, style)…",
+    "empty": "L'annuaire se remplit — les premières ressources arrivent bientôt.",
+    "free": "Gratuit",
+    "official": "Lien officiel",
+    "disclaimer": "DeckLab référence uniquement des téléchargements officiellement proposés par leurs ayants droit. Un lien mort ou non officiel ? Signalez-le.",
+    "admin": {
+      "create": "Ajouter une ressource",
+      "artist": "Artiste / producteur",
+      "url": "Lien officiel (https://…)",
+      "hint": "Référencez uniquement des liens officiels (page artiste, Bandcamp, label…) — jamais de rehost non autorisé (CLAUDE.md §4.6).",
+      "empty": "Aucune ressource pour le moment.",
+      "confirmDelete": "Supprimer « {{title}} » ?"
+    },
+    "follow": "Suivre",
+    "unfollow": "Ne plus suivre",
+    "following": "Suivi ✓"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Tout marquer lu",
+    "empty": "Aucune notification pour le moment."
+  },
+  "messages": {
+    "title": "Messagerie",
+    "empty": "Aucune conversation — contactez un candidat depuis vos offres, ou attendez qu'un établissement vous écrive.",
+    "pick": "Sélectionnez une conversation.",
+    "placeholder": "Votre message…",
+    "send": "Envoyer",
+    "contact": "Contacter"
+  },
+  "notfound": {
+    "text": "Cette piste n'existe pas — le morceau a changé de bac.",
+    "home": "Retour à l'accueil"
+  }
+}

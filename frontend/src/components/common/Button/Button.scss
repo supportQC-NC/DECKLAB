@@ -1,0 +1,51 @@
+@use "../../../styles/variables" as *;
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: $font-body;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 13px 26px;
+  border-radius: $radius;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  transition: transform $transition, box-shadow $transition,
+    background $transition, color $transition;
+
+  &--primary {
+    background: $violet;
+    color: #fff;
+    box-shadow: $glow-violet, inset 0 0 12px rgba(255, 255, 255, 0.12);
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 36px rgba(162, 75, 255, 0.75),
+        inset 0 0 12px rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  &--secondary {
+    background: transparent;
+    color: $magenta;
+    border-color: $magenta;
+    box-shadow: $glow-magenta;
+
+    &:hover {
+      background: rgba(232, 121, 249, 0.1);
+    }
+  }
+
+  &--ghost {
+    background: transparent;
+    color: $muted;
+    padding-inline: 14px;
+
+    &:hover {
+      color: $magenta;
+    }
+  }
+}
