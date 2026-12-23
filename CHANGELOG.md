@@ -24,6 +24,134 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-23 — Page /pricing, paiement annuel, devise localisée, offres personnalisables, polish accueil (DEC-072)
+
+- **Phase concernée** : PHASE 4 — retours du propriétaire sur l'accueil et les offres (« teaser à partir de … XPF », « découvrir les plans », annuel avec mois offerts, DJ/clubs séparés, « type awwwards », devise selon la localisation, créer d'autres plans depuis l'admin).
+- **Fonctionnalités ajoutées** :
+  - **Page `/pricing`** : bascule Mensuel/Annuel (badge « jusqu'à X mois offerts »), sections séparées DJs (#dj) / Établissements (#pro), sélecteur de devise XPF/€/$ (détection par fuseau horaire : Nouméa → XPF, Europe → EUR, sinon USD ; choix mémorisé), sous-ligne honnête « débité X XPF » quand la devise affichée n'est pas le XPF, essai gratuit + code promo déplacés ici. Tous les liens (header, hero, upsells, e-mails de relance) pointent vers /pricing.
+  - **Paiement annuel** : `yearlyFreeMonths` par offre (0-3, défaut 2, éditable en admin), prix annuel calculé serveur (mensuel × (12 − n)), `billing` sur le paiement, abonnement +365 j à l'encaissement.
+  - **Teaser accueil** : deux blocs DJ / Établissements (« à partir de … /mois » en devise locale, « offre gratuite incluse », mois offerts), boutons « En savoir plus », CTA « Découvrir les offres », lien texte vers le détail ; disclaimer réécrit (débit en XPF, parité fixe).
+  - **Admin offres** : création d'offres personnalisées (clé libre, public dj/venue, noms/accroches/fonctionnalités bilingues, tarif, mois offerts), suppression des offres personnalisées (protégée : jamais les 6 de base ni une offre avec abonnés actifs), champ « mois offerts » sur l'éditeur existant.
+  - **Polish « awwwards »** : composant `Reveal` (IntersectionObserver maison, `prefers-reduced-motion` respecté) appliqué aux sections de l'accueil et aux cartes de /pricing.
+- **Fichiers concernés** : backend : models/{Plan,Payment}Model.js, controllers/{payment,plan}Controller.js, routes/adminRoutes.js, services/subscriptionService.js ; frontend : screens/pricing/* (nouveau), screens/HomeScreen/sections/PricingSection.* (réécrit en teaser), components/common/Reveal/Reveal.jsx (nouveau), index.scss (.dl-reveal), constants.js (devises), screens/admin/AdminPlansScreen.jsx, slices/plansApiSlice.js, Header, Hero, Dreams/Showcase/Trial (Reveal), locales FR/EN.
+- **Tests réalisés** : builds de production OK ; vérifié en navigateur — /pricing (mensuel XPF, annuel 993 XPF/mois équiv. + « facturé 11 921 XPF/an » + 2 mois offerts, sélecteur $ USD → « $10.79, débité 1 192 XPF »), teaser accueil avec les 2 blocs + boutons.
+- **Problèmes restant à résoudre** : taux EUR→USD indicatif codé (1,08) — à rendre configurable si besoin ; quotas des offres personnalisées à définir via l'objet quotas (éditeur admin minimal).
+
+## 2026-12-23 — Refonte « vendeuse » de l'accueil + essai gratuit unique par e-mail (DEC-071)
+
+- **Phase concernée** : PHASE 4 — demande du propriétaire (« trop one-page… il faut faire rêver », essai 10 jours, un seul par e-mail).
+- **Fonctionnalités ajoutées** :
+  - **Accueil refondu** : hero émotionnel (« Du bedroom au main stage », halos animés `prefers-reduced-motion` respecté, marquee de styles musicaux, CTA « Essayer X jours — tout débloqué » avec la durée lue depuis la config serveur) ; section « Ce que DeckLab change pour toi » (3 promesses : apprendre / jouer / rayonner) ; vitrine compacte des 7 modules (ordre CLAUDE.md §11 conservé, badges « à venir » maintenus) ; section essai mise en scène (grand chiffre, 3 garanties honnêtes) ; sections établissements/offres/newsletter/CTA conservées. Aucun chiffre inventé.
+  - **Essai unique PAR E-MAIL à vie** : registre `TrialEmail` (hachage SHA-256 de l'e-mail normalisé — minuscules + alias « +tag » retiré — jamais l'adresse en clair), alimenté à l'activation et conservé à la suppression de compte RGPD ; `trialService.js` centralise config (trial.days, défaut 10 — 0 pour désactiver — et trial.plan) et activation ; `startTrial` et `getTrialInfo` rebranchés dessus.
+  - **Essai à l'inscription** : case mise en avant sur /register (pré-cochée via `?trial=1`, comptes DJ), intention `trialRequested` stockée, **activation à la vérification de l'e-mail** (message de confirmation adapté) ; refus silencieux → compte gratuit si l'adresse a déjà servi. Expiration J+10 par le pipeline existant (rappels J-7/J-1, bascule gratuit, e-mail).
+- **Fichiers concernés** : backend : models/TrialEmailModel.js + services/trialService.js (nouveaux), models/UserModel.js (trialRequested), controllers/userController.js (register + verifyEmail), controllers/paymentController.js, controllers/accountSecurityController.js (registre à la suppression) ; frontend : screens/HomeScreen/HomeScreen.jsx + sections/Hero.jsx/.scss (réécrits), sections/DreamsSection.*, ShowcaseSection.*, TrialSection.* (nouveaux), screens/auth/RegisterScreen.jsx + AuthForm.scss, locales FR/EN (landing.*, auth.register.trial*).
+- **Tests réalisés** : build de production OK ; syntaxe backend vérifiée (node --check).
+- **Problèmes restant à résoudre** : débit différé par carte à J+10 **non livré** — MobuPay ne fait pas d'empreinte de carte. Dépendance à valider : `stripe` (backend, `npm install stripe` + clés) pour SetupIntent/débit off-session. L'essai reste sans carte en attendant.
+
+## 2026-12-23 — Lot IDEA-040 → 046 : recherche globale, onboarding, agenda, crews, Wrapped, marketplace, polish (DEC-070)
+
+- **Phase concernée** : PHASE 4 — validation « fait tout ca » du propriétaire sur IDEA-040 → 046 (IDEA-032 → 039 restent À étudier).
+- **Fonctionnalités ajoutées** :
+  - **Recherche globale Ctrl+K** : palette header (débounce 250 ms, navigation clavier, groupes par type), endpoint `GET /api/search` (cours, articles, DJs publics, établissements, offres) + outils matchés côté client.
+  - **Onboarding gamifié** : checklist 6 étapes sur données réelles (avatar, profil, leçon, ami, publication, profil public), +50 XP et badge « bien_arrive » à 100 % (unique), affichée profil + communauté, masquée une fois finie.
+  - **Agenda DJ `/calendar`** : grille mensuelle maison (lundi en tête), dates acceptées + offres de ses lieux (pro), indisponibilités au clic (200 max), export iCal sans dépendance (`/api/gigs/calendar/export.ics`).
+  - **Crews** : collectifs 10 membres max (création payante, 1 crew par personne, demandes validées par le fondateur, départ du fondateur = dissolution), onglet Communauté dédié, **candidature de groupe** aux offres (case au formulaire, badge + membres visibles côté pro).
+  - **DeckLab Wrapped `/wrapped`** : rétrospective annuelle sur données réelles (XP, leçons, dates, soirées + demandes, votes concours, publications + j'aime, amis, série) en cartes Néon Club, partage Web Share / copie.
+  - **Marketplace occasion `/market`** : annonces matériel (9 catégories, 4 états, 4 photos, 1 active en gratuit), filtres, contact vendeur via messagerie (ouvert à tout connecté), vendu/suppression, signalement.
+  - **Pack polish** : codes de secours 2FA (8 × usage unique, affichés une fois, acceptés au login, régénérables) ; code-splitting React.lazy de TOUTES les routes ; favoris + récents des outils ; « Reprendre où j'en étais » + notes par leçon (Academy) ; « Discuter » ouvre la conversation directement ; jauge de complétion du profil pro ; exports CSV admin (utilisateurs/abonnés/paiements, BOM + point-virgule) + sparklines SVG 8 semaines (inscriptions/revenus) ; recherches d'offres sauvegardées avec alertes (5 max).
+- **Fichiers concernés** : backend : routes/searchRoutes.js, models/{ListingModel,CrewModel,TrialEmailModel}.js, controllers/{marketController,crewController,exportController}.js (nouveaux) ; controllers/{accountSecurity,user,booking,academy,admin,message}Controller.js, models/{User,Progress,Application}Model.js, routes/{user,gig,gamify,admin,market,crew}Routes.js, middleware/uploadMiddleware.js ; frontend : index.js (lazy), components/common/GlobalSearch/*, components/gamify/OnboardingChecklist.*, components/Admin/Sparkline.jsx, screens/{calendar,market,wrapped}/* (nouveaux), screens/{community/CommunityScreen,booking/BookingScreen,booking/GigScreen,pro/ProGigsScreen,academy/*,tools/ToolsScreen,auth/ProfileScreen,admin/AdminDashboardScreen}.jsx, slices (booking, community, apiSlice tags), locales FR/EN.
+- **Tests réalisés** : builds de production OK à chaque palier ; syntaxe backend node --check ; locales JSON validées.
+- **Problèmes restant à résoudre** : descopés à revalider — erreurs backend bilingues, presets d'outils serveur, PDF de candidature, dispos datées publiques du profil, export image du Wrapped.
+
+## 2026-12-23 — Carte Mapbox Standard 3D « dusk » + refonte du profil DJ public (DEC-068, DEC-069)
+
+- **Phase concernée** : PHASE 4 — retours du propriétaire (la 3D demandée était le style Standard en dusk, pas l'extrusion maison ; « le profil public c'est pourri »).
+- **Modifications** :
+  - **DJ Map** (DEC-068) : style **Mapbox Standard** avec `lightPreset: "dusk"` — bâtiments 3D volumétriques natifs, monuments, lampadaires allumés, ciel crépusculaire violet (raccord charte). Couche d'extrusion maison supprimée ; clusters/points dans le slot `top` avec halo émissif ; bascule 3D pilotant inclinaison + `show3dObjects`.
+  - **Profil DJ public** (DEC-069) : refonte complète — hero immersif teinté par l'accent du DJ (bannière des plans payants en fond), grand avatar lumineux, badge PRO, accroche, stats réelles (niveau/XP, badges, cours, ancienneté), 2 colonnes (bio + mixes en lecteurs intégrés dont le premier auto-ouvert + vidéos + références | infos booking iconées + réseaux), boutons Ajouter en ami et EPK dans le hero. Nouveau DjProfile.scss dédié.
+  - Correctifs : lien de mix démo de DJ Nova remplacé par un lien d'illustration jouable (seeder + base) ; libellé « Mixes de démonstration » propre sur le profil public.
+- **Fichiers concernés** : frontend : screens/map/MapScreen.jsx, screens/booking/DjProfileScreen.jsx (réécrit) + DjProfile.scss (nouveau), locales FR/EN (djprofile.*) ; backend : scripts/seedDemo.js.
+- **Tests réalisés** : builds de production OK ; vérifié en navigateur — clic sur « Le Néon Club » → vol vers Paris en 3D Standard dusk (bâtiments volumétriques, Seine, lumières), marqueur magenta lumineux, bouton Itinéraire ; profil DJ Nova : hero cyan personnalisé, stats, lecteur YouTube jouable, colonne booking.
+- **Problèmes restant à résoudre** : aucun connu. 8 idées innovantes consignées (IDEA-032 → 039, À étudier) en réponse à la demande de propositions.
+
+## 2026-12-23 — Communauté v2 pleine largeur + e-mails pro charte Néon Club (DEC-066, DEC-067)
+
+- **Phase concernée** : PHASE 4 — retours du propriétaire (largeur perdue sur /community, « vraiment réseau social complet », « beaux mails pro charte » avec modèles et émojis).
+- **Fonctionnalités ajoutées** :
+  - **Communauté v2** (DEC-066) : mise en page PLEINE LARGEUR 3 colonnes (carte profil + quota/badge payant + liens | composer + filtres + fil | demandes reçues en un clic + suggestions d'amis par XP) ; **commentaires** (bulles, suppression, repli >2, notification à l'auteur, 200 max) ; **photos dans les publications** (upload 4 Mo avec prévisualisation, chemin validé serveur) ; **lecteur de mix intégré dans le fil** (liens SoundCloud/Mixcloud/YouTube joués sur place) ; **filtres du fil** Tout/Amis/Public/Mes publications (serveur) ; **suggestions d'amis**.
+  - **E-mails pro** (DEC-067) : gabarit unique charte Néon Club (`emailLayout.js` — wordmark, barre néon dégradée, carte sombre, bouton violet, compatible clients mail) appliqué à TOUS les e-mails automatiques + campagnes ; e-mail de bienvenue newsletter redessiné (bug `<\h2>` EN corrigé) ; **4 modèles de campagne** (Annonce, Nouveautés, Promo, Événement — header/footer automatiques) ; **palette d'émojis** dans l'éditeur ; zone d'édition aux couleurs du gabarit (WYSIWYG) ; éditeur acceptant l'injection d'un modèle sans perdre le curseur ; pied de désinscription inséré avant `</body>`.
+  - Correctif : libellés de niveaux de l'annuaire via gamify.levels traduits.
+- **Fichiers concernés** : backend : utils/emailLayout.js (nouveau), utils/emailTemplates.js, controllers/newsletterController.js, models/PostModel.js (image+comments), controllers/communityController.js (+upload/commentaires/filtres/suggestions), routes/communityRoutes.js, middleware/uploadMiddleware.js (uploadPostImage) ; frontend : screens/community/* (refonte), components/Admin/RichEmailEditor.jsx/.scss (gabarit sombre, émojis, synchro externe), screens/admin/AdminNewsletterScreen.jsx (modèles), slices/communityApiSlice.js, locales FR/EN.
+- **Tests réalisés** : builds de production OK ; vérifié en navigateur (compte démo DJ Nova) : layout 3 colonnes avec demande de Kev acceptable à droite, filtres, bouton PHOTO, **commentaire publié depuis l'interface et affiché en bulle** (+ via API) ; **aperçu visuel du nouveau gabarit e-mail** rendu (wordmark, barre néon, carte, bouton, désinscription) ; TOTP/QR non impactés.
+- **Problèmes restant à résoudre** : repartage/mentions/hashtags reportés (v3) ; envoyer une campagne de test réelle depuis l'admin pour valider le rendu dans Gmail/Outlook.
+
+## 2026-12-23 — Réseau social DJ, concours avec lecteur intégré, loader platine, section newsletter accueil, démo complète (DEC-064, DEC-065)
+
+- **Phase concernée** : PHASE 4 — demandes du propriétaire (« tout doit être fonctionnel », données d'exemple, loader platine, section newsletter, réseau social).
+- **Fonctionnalités ajoutées** :
+  - **Réseau social DJ** (DEC-065, IDEA-030) : /community (icône header + lien footer, badge « à venir » retiré) — amis (demandes/acceptation/retrait, bouton sur les profils, notifications), fil avec visibilité « amis uniquement » (partage privé) ou publique, likes, sondages 2-4 options avec barres de résultats, suppression. **Freemium serveur** : gratuit = 2 publications/semaine (quota affiché), sondages et ouverture de discussion amis réservés aux comptes payants (abonnement actif ou rôle pro/équipe) ; la messagerie accepte désormais les conversations entre amis sans offre (initiateur payant requis), booking inchangé.
+  - **Concours** (DEC-064, IDEA-031) : lecteur de mix INTÉGRÉ (SoundCloud/Mixcloud/YouTube, widget chargé au clic, lien externe en secours) sur les participations et les démos des profils DJ.
+  - **Loader « platine CDJ »** : jog wheel en rotation (CSS pur, reduced-motion géré) remplaçant le loader waveform partout + substitué aux chargements texte de 7 écrans.
+  - **Newsletter** : section dédiée sur la page d'accueil (en plus du footer) ; l'e-mail de bienvenue automatique existait déjà (DEC-042) — vérifié.
+  - **Base de démonstration étendue** (`npm run demo:seed`, doc `docs/COMPTES-DEMO.md`) : + comptes kevin (gratuit, pour tester les limites) et modo (modérateur), abonnements dj_pro/dj_plus/academy sur les DJs démo avec personnalisation de page (accents cyan/rose + accroches), concours [DÉMO] en VOTE (3 participations, 5 votes), 4 amitiés (dont une demande en attente vers le compte superadmin), 4 publications dont 1 sondage voté, 2 abonnés newsletter ; purge demo:destroy étendue.
+  - Correctif : niveaux de l'annuaire DJs affichés via les libellés gamify traduits (plus de clés brutes « OPENING_ACT »).
+- **Fichiers concernés** : backend : FriendshipModel + PostModel (nouveaux), communityController + communityRoutes (nouveaux), messageController (conversations amis), server.js, scripts/seedDemo.js (étendu) ; frontend : screens/community/ (nouveau), components/common/MixEmbed/ (nouveau), WaveLoader (réécrit en platine), sections/NewsletterSection (nouveau), ContestScreen, DjProfileScreen (bouton ami + lecteurs démos), DjDirectoryScreen, Header, Footer, HomeScreen, slices (communityApiSlice nouveau, apiSlice tags), locales FR/EN, 7 écrans passés au loader platine ; docs/COMPTES-DEMO.md (nouveau).
+- **Tests réalisés** : builds de production OK ; vérifié en navigateur connecté au compte démo DJ Nova — fil communauté (posts publics/amis, likes), sondage avec barres (3 votes), concours en phase de vote avec lecteur YouTube intégré JOUÉ sur place et vote enregistré (pouce rempli), annuaire avec badge PRO et accents personnalisés, section newsletter de l'accueil, loader platine rendu.
+- **Problèmes restant à résoudre** : commentaires sous publications et partage de fichiers reportés (v2) ; les liens des participations démo sont des contenus tiers d'illustration (remplacer par de vrais mixes pour une démo client).
+
+## 2026-12-23 — Sept chantiers majeurs : annuaire DJ, RGPD/sécurité, facturation, Academy v3, bilingue, Map v2, SEO, temps réel (DEC-056 à DEC-063)
+
+- **Phase concernée** : PHASE 4 — validation explicite du propriétaire (« fait les 7 » + annuaire DJ ; mise en ligne IDEA-022 reportée). Aucune dépendance npm ajoutée.
+- **Fonctionnalités ajoutées** :
+  - **Annuaire DJ** (DEC-056) : page publique `/djs` (recherche nom/pays/style, lien header), cartes personnalisées ; accroche + couleur d'accent + bannière réservées aux plans DJ Plus/Pro (contrôle serveur, section « Personnalisation de ma page » du profil), badge PRO, classement au mérite (XP).
+  - **RGPD & sécurité** (DEC-057) : onglet Sécurité du profil — 2FA TOTP maison (validée RFC 6238, QR maison étendu v5), sessions révocables (jti + migration douce), alerte e-mail nouvel appareil, export JSON de toutes les données, suppression de compte avec anonymisation (paiements conservés anonymisés).
+  - **Abonnements** (DEC-058) : e-mails de relance J-7/J-1 + e-mail d'expiration, factures numérotées `FA-AAAA-xxxxx` + écran imprimable `/invoice/:ref` + liste dans le profil, codes promo (CRUD admin dans Offres, consommés à l'encaissement), essai gratuit configurable (`trial.days`/`trial.plan`), champ promo + bouton essai sur la section Offres.
+  - **Academy v3** (DEC-059) : vidéos de leçons (upload privé streamé via l'API ou YouTube/Vimeo) avec reprise de lecture, certificats imprimables à QR de vérification publique, parcours guidés (section catalogue + CRUD admin).
+  - **Bilingue** (DEC-060) : contenu des cours et articles traduisible (`translations.en`), servi selon la langue avec repli FR ; bouton admin « 🌍 EN » (brouillon IA à relire).
+  - **DJ Map v2** (DEC-061) : import OpenStreetMap admin (prévisualisation/sélection/déduplication, attribution ODbL), « Proposer un lieu » communautaire (3/jour, modération notifiée), « Autour de moi », bouton Itinéraire.
+  - **SEO** (DEC-062) : métadonnées dynamiques injectées par Express en production (OG/description par route depuis la base), sitemap.xml, robots.txt, titres d'onglet SPA.
+  - **Temps réel** (DEC-063) : SSE sans dépendance — Live Requests instantanées (public, écran de salle, hôte, cabine) et badge de notifications ; polling conservé en secours (30-120 s).
+- **Fichiers concernés** : backend : 8 modèles modifiés/créés (User, Payment, Course, Progress, Article, Venue, Party + PromoCode, LearningPath), 7 services créés (totp, translateService, osmImportService, seoService, realtimeService, accountSecurityController, + subscriptionService enrichi), contrôleurs user/payment/academy/blog/venue/party enrichis, routes correspondantes, server.js (SEO + SSE + /uploads/videos privé) ; frontend : écrans DjDirectory, Invoice, Certificate, VerifyCertificate créés, Profile (onglet Sécurité + personnalisation + paiements), Pricing (promo/essai), Lesson (vidéo), Academy (parcours), Map (proposer/autour de moi), VenuePanel (itinéraire), admin (Offres→promos, Cours→vidéos/parcours/EN, Articles→EN, Établissements→import OSM), hooks usePageTitle/useSse, générateur QR v5, slices et locales FR/EN.
+- **Tests réalisés** : builds de production après CHAQUE chantier (7 builds, tous sans erreur) ; TOTP validé contre les vecteurs RFC 6238 ; QR v5 validé structurellement ; vérifié en navigateur : annuaire /djs (3 profils), onglet Sécurité (session migrée listée, QR 2FA affiché, session du propriétaire PRÉSERVÉE par la migration douce) ; SSE vérifié de bout en bout (flux 200 text/event-stream ; demande POSTée par l'API apparue sur la page publique en ~3 s, polling à 30 s).
+- **Problèmes restant à résoudre** : notifications push Web (nécessitent la dépendance `web-push` — à valider) ; prélèvement récurrent automatique impossible avec MobuPay (cycle de relances en place) ; traductions EN des 7 cours à générer depuis l'admin (bouton 🌍 EN) puis relire ; `legal.seller` (coordonnées de facturation) à renseigner dans Paramètres ; demande de test « One More Time » laissée dans la soirée démo BQGA44.
+
+## 2026-12-23 — Live Requests : écran de salle, QR en cabine, exclusions d'appareils, anti-spam renforcé (DEC-055)
+
+- **Phase concernée** : PHASE 4 (Live Requests — DEC-044/045) — demandes du propriétaire.
+- **Fonctionnalités ajoutées** :
+  - **Écran de salle** `/p/CODE/screen` : page publique plein écran à diffuser sur les écrans du club — QR géant, code, top 8 des demandes en direct, Wake Lock, bouton plein écran. Boutons d'accès depuis l'écran hôte et le mode cabine (nouvel onglet).
+  - **QR en mode cabine** à côté du code public.
+  - **Exclusion d'appareils** côté hôte : bouton 🚫 sur chaque demande → choix 15 min / 1 h / définitif ; les demandes en attente du banni sont retirées ; liste « Appareils exclus » avec réintégration en un clic.
+  - **Le banni le voit dès le scan** : bandeau rouge explicite sur sa page (« exclu jusqu'à HH:MM » ou définitif), formulaire masqué, votes désactivés ; refus 403 côté serveur sur demande/vote.
+  - **Anti-spam renforcé** : max 3 demandes en attente par appareil + 60 s minimum entre deux demandes (en plus du rate limit IP et de la fusion des doublons en vote).
+- **Fichiers concernés** : backend : models/PartyModel.js (bans), controllers/partyController.js (activeBan, cooldown, plafond par jeton, banClient/unbanClient), routes/partyRoutes.js ; frontend : screens/party/PartyDisplayScreen.jsx (nouveau), PartyScreen.jsx (bandeau banni), PartyHostScreen.jsx (ban/déban + écran de salle), BoothScreen.jsx (QR + lien), Party.scss, Booth.scss, slices/partyApiSlice.js, index.js (route /p/:code/screen), locales FR/EN (party.banned, party.display, party.host.ban*).
+- **Tests réalisés** : vérifié en navigateur de bout en bout — écran de salle affiché (QR géant + top), demande créée côté public, exclusion 15 min côté hôte (demande retirée, appareil listé « Exclu jusqu'à 12:12 »), page publique du banni affichant le bandeau rouge avec l'heure de fin, réintégration rendant le formulaire ; `npm run build` sans erreur.
+- **Problèmes restant à résoudre** : aucun connu. Le ban est par appareil (jeton local) : un utilisateur qui efface ses données de navigation obtient un nouveau jeton — le rate limit IP et le cooldown restent alors les garde-fous.
+
+## 2026-12-23 — QR code Live Requests (générateur maison), contraste global des pastilles, DJ Map 3D + recentrage (DEC-053, DEC-054)
+
+- **Phase concernée** : PHASE 4 — bugs signalés par le propriétaire + demande carte 3D.
+- **Fonctionnalités ajoutées** :
+  - **QR code fonctionnel** sur l'écran hôte Live Requests : générateur QR 100 % maison sans dépendance (`utils/qrcode.js`, version 4 / EC L / masque 0, ≤ 78 octets) + composant réutilisable `QrCode` (SVG, carte blanche, zone de silence). Le QR encode le lien public `…/p/CODE`.
+  - **DJ Map 3D** : couche de bâtiments extrudés (hauteurs OpenStreetMap) violet sombre, visible dès le zoom 15 ; bouton « 3D » sur la carte pour basculer inclinaison (55°) et bâtiments ; `antialias` activé.
+  - **Recentrage** : clic sur un marqueur ou un établissement de la liste → `flyTo` animé vers le lieu (zoom ≈ 15,8, caméra inclinée en mode 3D).
+- **Corrections** :
+  - La carte était **détruite et recréée à chaque changement d'URL** (`setSearchParams` instable dans les dépendances de l'effet d'initialisation) : tout recentrage était annulé et la carte revenait à la vue monde. Corrigé par une ref stable.
+  - **Contraste des pastilles hors admin** : base `.dl-pill` éclaircie (texte clair, fond teinté), chips des cartes DJ Tools, badges Academy et pills affichées sur les visuels de cours (fond opaque).
+- **Fichiers concernés** : frontend : utils/qrcode.js (nouveau), components/common/QrCode/ (nouveau), screens/party/PartyHostScreen.jsx, screens/map/MapScreen.jsx + .scss, components/Admin/AdminLayout.scss, screens/tools/Tools.scss, screens/academy/Academy.scss, locales FR/EN (party.host.qrLabel, map.toggle3d).
+- **Tests réalisés** : vecteurs de test QR validés sous Node (bits de format BCH `0x77C4`, vecteur Reed-Solomon de référence, structure de matrice) ; vérifié en navigateur : QR affiché sur /party (soirée BQGA44), clic liste → vol vers Paris avec immeubles 3D et marqueur visible, bascule 3D → retour à plat ; `npm run build` sans erreur ; aucune erreur console.
+- **Problèmes restant à résoudre** : faire scanner le QR avec un téléphone réel pour confirmation finale (mathématiques validées par vecteurs de référence, pas encore par un scan physique).
+
+## 2026-12-23 — Correctif admin Concours : statut illisible (pastilles sans contraste)
+
+- **Phase concernée** : PHASE 4 (admin Concours — DEC-050) — bug signalé par le propriétaire.
+- **Corrections** :
+  - Les 4 statuts s'affichaient comme des pastilles cliquables collées et sans contraste : impossible de distinguer l'état actif (« ouvert et clos en même temps »). Remplacées par un **badge d'état coloré net** (Brouillon gris, Ouvert vert, Vote violet, Clos rouge) + un **menu déroulant explicite** « changer le statut », avec **confirmation avant la clôture** (désignation du vainqueur).
+  - Contraste des pastilles renforcé globalement : fonds teintés ajoutés aux variantes ok/off, nouvelles variantes warn (jaune) et violet.
+- **Fichiers concernés** : frontend : screens/admin/AdminContestsScreen.jsx, components/Admin/AdminLayout.scss (pastilles + .dl-status-cell), locales FR/EN (changeStatus, confirmClose).
+- **Tests réalisés** : vérifié en navigateur — passage Brouillon → Ouvert via le menu, badge vert « OUVERT » affiché, concours visible sur la page publique /contest avec son thème markdown rendu.
+- **Problèmes restant à résoudre** : aucun connu.
+
 ## 2026-12-23 — Refonte de l'administration : éditeur de newsletter visuel, dashboard global, navigation groupée (DEC-052)
 
 - **Phase concernée** : PHASE 3/4 (back-office — demande du propriétaire : une admin utilisable sans savoir coder).

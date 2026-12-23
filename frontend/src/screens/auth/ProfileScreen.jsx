@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import {
   useUpdateProfileMutation,
   useUploadAvatarMutation,
+  useUploadCoverMutation,
 } from "../../slices/usersApiSlice";
 import {
   useGetMyApplicationsQuery,
@@ -20,6 +21,9 @@ import { useImproveBioMutation } from "../../slices/aiApiSlice";
 import Button from "../../components/common/Button/Button";
 import CreditsPanel from "../../components/credits/CreditsPanel";
 import GamifyPanel from "../../components/gamify/GamifyPanel";
+import SecurityPanel from "../../components/security/SecurityPanel";
+import PaymentsPanel from "../../components/payments/PaymentsPanel";
+import OnboardingChecklist from "../../components/gamify/OnboardingChecklist";
 import "./AuthForm.scss";
 import "./Profile.scss";
 
@@ -33,7 +37,10 @@ const ProfileScreen = () => {
   const { data: applications } = useGetMyApplicationsQuery();
   const [withdraw] = useWithdrawApplicationMutation();
 
-  const [tab, setTab] = useState("account");
+  // Onglet initial pilotable par l'URL (?tab=pro — liens de l'onboarding).
+  const [tab, setTab] = useState(
+    () => new URLSearchParams(window.location.search).get("tab") || "account"
+  );
   const p = userInfo?.profile || {};
 
   // ----- Compte -----
@@ -70,8 +77,16 @@ const ProfileScreen = () => {
       website: p.socials?.website || "",
     },
     willTravel: Boolean(p.willTravel),
+    // Personnalisation de page (IDEA-029) — plans payants
+    headline: p.headline || "",
+    accentColor: p.accentColor || "",
   });
   const [isPublic, setIsPublic] = useState(Boolean(userInfo?.isProfilePublic));
+  const [uploadCover, { isLoading: uploadingCover }] = useUploadCoverMutation();
+  // Personnalisation réservée aux plans payants DJ (contrôlé aussi côté serveur).
+  const hasPaidPlan =
+    userInfo?.subscription?.status === "active" &&
+    ["dj_plus", "dj_pro"].includes(userInfo?.subscription?.plan);
 
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
@@ -136,6 +151,7 @@ const ProfileScreen = () => {
     { key: "account", label: t("profile.tabs.account") },
     { key: "pro", label: t("profile.tabs.pro") },
     { key: "applications", label: t("profile.tabs.applications") },
+    { key: "security", label: t("profile.tabs.security") },
   ];
 
   return (
@@ -233,8 +249,10 @@ const ProfileScreen = () => {
       {/* ===== Progression gamifiée (DEC-048) + Crédits IA (DEC-037) ===== */}
       {tab === "account" && (
         <div style={{ marginTop: 26, display: "grid", gap: 20 }}>
+          <OnboardingChecklist />
           <GamifyPanel />
           <CreditsPanel />
+          <PaymentsPanel />
         </div>
       )}
 
@@ -242,6 +260,45 @@ const ProfileScreen = () => {
       {tab === "pro" && (
         <form onSubmit={submitPro} className="dl-admin-form">
           <p className="dl-tool__hint">{t("profile.proHint")}</p>
+
+          {/* ===== Jauge de complétion (IDEA-046) ===== */}
+          {(() => {
+            const checks = [
+              { key: "avatar", done: Boolean(userInfo?.avatar) },
+              { key: "artistName", done: Boolean(pro.artistName) },
+              { key: "bio", done: Boolean(pro.bio) },
+              { key: "location", done: Boolean(pro.country && pro.city) },
+              { key: "styles", done: Boolean(pro.musicStyles.trim()) },
+              { key: "gear", done: Boolean(pro.gear) },
+              { key: "rate", done: Boolean(pro.rateIndicative) },
+              { key: "demos", done: Boolean(pro.demoMixes.trim()) },
+              {
+                key: "socials",
+                done: Object.values(pro.socials).some(Boolean),
+              },
+              { key: "public", done: isPublic },
+            ];
+            const done = checks.filter((c) => c.done).length;
+            const pct = Math.round((done / checks.length) * 100);
+            const missing = checks.filter((c) => !c.done).slice(0, 3);
+            return (
+              <div className="dl-profile__completion">
+                <div className="dl-profile__completion-head">
+                  <strong>{t("profile.completion.title")}</strong>
+                  <span>{pct}%</span>
+                </div>
+                <div className="dl-progress">
+                  <div className="dl-progress__bar" style={{ width: `${pct}%` }} />
+                </div>
+                {missing.length > 0 && (
+                  <p className="dl-tool__hint">
+                    {t("profile.completion.next")}{" "}
+                    {missing.map((m) => t(`profile.completion.fields.${m.key}`)).join(" · ")}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
           <div className="dl-admin-form__row">
             <div className="dl-tool__field">
@@ -353,6 +410,63 @@ const ProfileScreen = () => {
             <textarea rows={2} value={pro.references} onChange={setProField("references")} placeholder={t("profile.referencesPh")} />
           </div>
 
+          {/* ===== Personnalisation de ma page (IDEA-029) ===== */}
+          <div className="dl-profile__customize">
+            <h3>
+              ✨ {t("profile.customize.title")}
+              {!hasPaidPlan && (
+                <Link to="/offres" className="dl-pill dl-pill--violet">
+                  {t("profile.customize.locked")}
+                </Link>
+              )}
+            </h3>
+            <p className="dl-tool__hint">{t("profile.customize.hint")}</p>
+            <div className="dl-admin-form__row">
+              <div className="dl-tool__field">
+                <label>{t("profile.customize.headline")}</label>
+                <input
+                  type="text"
+                  maxLength={120}
+                  value={pro.headline}
+                  onChange={setProField("headline")}
+                  placeholder={t("profile.customize.headlinePh")}
+                  disabled={!hasPaidPlan}
+                />
+              </div>
+              <div className="dl-tool__field" style={{ maxWidth: 160 }}>
+                <label>{t("profile.customize.accent")}</label>
+                <input
+                  type="color"
+                  value={pro.accentColor || "#a24bff"}
+                  onChange={setProField("accentColor")}
+                  disabled={!hasPaidPlan}
+                  style={{ height: 44, padding: 4, cursor: hasPaidPlan ? "pointer" : "not-allowed" }}
+                />
+              </div>
+              <div className="dl-tool__field">
+                <label>{t("profile.customize.cover")}</label>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={!hasPaidPlan || uploadingCover}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const fd = new FormData();
+                    fd.append("image", file);
+                    try {
+                      const updated = await uploadCover(fd).unwrap();
+                      dispatch(setCredentials(updated));
+                      toast(t("auth.profile.saved"));
+                    } catch (err) {
+                      setError(err?.data?.message || t("auth.errors.generic"));
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
           <label className="dl-profile__toggle">
             <input type="checkbox" checked={pro.willTravel} onChange={setProField("willTravel")} />
             <span>{t("profile.willTravel")}</span>
@@ -424,6 +538,9 @@ const ProfileScreen = () => {
           )}
         </div>
       )}
+
+      {/* ===== Onglet Sécurité (IDEA-028) ===== */}
+      {tab === "security" && <SecurityPanel />}
     </div>
   );
 };

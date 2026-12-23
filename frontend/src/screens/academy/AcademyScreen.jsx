@@ -22,8 +22,10 @@ import {
   useGetCoursesQuery,
   useGetMyProgressQuery,
   useGetAcademyStatsQuery,
+  useGetPathsQuery,
 } from "../../slices/academyApiSlice";
 import SectionTitle from "../../components/common/SectionTitle/SectionTitle";
+import usePageTitle from "../../hooks/usePageTitle";
 import "./Academy.scss";
 
 const LEVELS = [
@@ -40,11 +42,14 @@ const AcademyScreen = () => {
   const { t, i18n } = useTranslation();
   const { userInfo } = useSelector((state) => state.auth);
   const [level, setLevel] = useState("");
-  const { data: courses, isLoading } = useGetCoursesQuery({ level });
+  const lang = i18n.resolvedLanguage === "en" ? "en" : "";
+  const { data: courses, isLoading } = useGetCoursesQuery({ level, lang });
   const { data: stats } = useGetAcademyStatsQuery();
   const { data: progressList } = useGetMyProgressQuery(undefined, {
     skip: !userInfo,
   });
+  const { data: paths } = useGetPathsQuery(); // parcours guidés (IDEA-025)
+  usePageTitle("DJ Academy");
 
   const progressFor = (course) => {
     const progress = progressList?.find((p) => p.course === course._id);
@@ -105,6 +110,77 @@ const AcademyScreen = () => {
           </div>
         ))}
       </div>
+
+      {/* ===== Reprendre où j'en étais (IDEA-046) ===== */}
+      {(() => {
+        if (!userInfo || !progressList?.length || !courses?.length) return null;
+        const byId = new Map(courses.map((c) => [String(c._id), c]));
+        const current = [...progressList]
+          .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+          .find((p) => {
+            const course = byId.get(String(p.course));
+            return course && p.completedLessons.length < course.lessons.length;
+          });
+        if (!current) return null;
+        const course = byId.get(String(current.course));
+        const nextIndex = course.lessons.findIndex(
+          (_, i) => !current.completedLessons.includes(i)
+        );
+        return (
+          <Link
+            to={`/academy/${course.slug}/${Math.max(0, nextIndex)}`}
+            className="dl-academy__resume"
+          >
+            <span className="dl-academy__resume-label">
+              ▶ {t("academy.resume")}
+            </span>
+            <strong>{course.title}</strong>
+            <span className="dl-academy__meta">
+              {t("academy.lesson")} {Math.max(0, nextIndex) + 1}/{course.lessons.length} ·{" "}
+              {Math.round((current.completedLessons.length / course.lessons.length) * 100)}%
+            </span>
+          </Link>
+        );
+      })()}
+
+      {/* ===== Parcours guidés (IDEA-025) ===== */}
+      {paths && paths.length > 0 && (
+        <div className="dl-academy__tracks">
+          <h2 className="dl-academy__tracks-title">
+            <RiCompass3Line aria-hidden="true" /> {t("academy.paths.title")}
+          </h2>
+          <div className="dl-academy__tracks-grid">
+            {paths.map((path) => (
+              <article key={path._id} className="dl-academy__track">
+                <header>
+                  <strong>{path.title}</strong>
+                  <span className="dl-pill">{t(`academy.levels.${path.level}`)}</span>
+                </header>
+                {path.description && <p>{path.description}</p>}
+                <ol>
+                  {path.courses.map((course) => (
+                    <li key={course._id} className={course.completed ? "is-done" : ""}>
+                      <Link to={`/academy/${course.slug}`}>
+                        {course.completed ? "✓ " : ""}
+                        {course.title}
+                      </Link>
+                      <em>{course.lessonCount} {t("certificate.lessons")}</em>
+                    </li>
+                  ))}
+                </ol>
+                {userInfo && (
+                  <span className="dl-academy__meta">
+                    {t("academy.paths.progress", {
+                      done: path.completedCourses,
+                      total: path.courses.length,
+                    })}
+                  </span>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ===== Filtres de niveau en cartes-radio ===== */}
       <div className="dl-academy__goals" role="radiogroup" aria-label={t("academy.filterLabel")}>

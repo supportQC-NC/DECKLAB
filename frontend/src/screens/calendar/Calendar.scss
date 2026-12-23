@@ -1,0 +1,186 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Agenda du DJ (IDEA-042) — grille mensuelle maison.
+.dl-cal {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  display: grid;
+  gap: 16px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+
+    h1 {
+      @include display(1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    strong {
+      min-width: 160px;
+      text-align: center;
+      text-transform: capitalize;
+      color: $text;
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-size: 1.2rem;
+      cursor: pointer;
+
+      &:hover {
+        border-color: $violet-electric;
+      }
+    }
+
+    .dl-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  &__weekday {
+    @include label-mono;
+    font-size: 0.6rem;
+    color: $magenta;
+    text-align: center;
+    padding: 6px 0;
+  }
+
+  &__cell {
+    min-height: 86px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 8px;
+    display: grid;
+    gap: 4px;
+    align-content: start;
+    text-align: left;
+    font-family: $font-body;
+    cursor: pointer;
+    transition: border-color $transition;
+
+    &:hover {
+      border-color: rgba(162, 75, 255, 0.5);
+    }
+
+    &.is-empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    &.is-today {
+      border-color: $violet-electric;
+      box-shadow: inset 0 0 0 1px $violet-electric;
+    }
+
+    &.is-off {
+      background: rgba(255, 90, 130, 0.07);
+    }
+
+    &.has-events {
+      cursor: default;
+    }
+  }
+
+  &__daynum {
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    color: $muted;
+  }
+
+  &__event {
+    font-style: normal;
+    font-size: 0.68rem;
+    line-height: 1.3;
+    color: $text;
+    background: rgba(139, 47, 245, 0.3);
+    border-left: 2px solid $violet-electric;
+    border-radius: 4px;
+    padding: 3px 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    &--proGig {
+      background: rgba(70, 220, 150, 0.18);
+      border-left-color: #46dc96;
+    }
+  }
+
+  &__off {
+    font-style: normal;
+    font-size: 0.64rem;
+    color: #ff8aa8;
+  }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: $muted;
+    font-size: 0.82rem;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+  }
+
+  &__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+
+    &--booking {
+      background: $violet-electric;
+    }
+
+    &--proGig {
+      background: #46dc96;
+    }
+
+    &--off {
+      background: #ff8aa8;
+    }
+  }
+}

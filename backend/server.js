@@ -2,6 +2,7 @@
 import "./loadEnv.js"; // ⬅️ DOIT rester la toute première ligne (charge dotenv avant tout)
 import "./config/dnsFix.js"; // Résolveurs DNS publics — requis pour les requêtes SRV de mongodb+srv
 import path from "path";
+import fs from "fs";
 import express from "express";
 import compression from "compression";
 import cookieParser from "cookie-parser";
@@ -10,6 +11,7 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import { startSubscriptionScheduler } from "./services/subscriptionService.js";
+import { metaForPath, injectMeta, buildSitemap } from "./services/seoService.js";
 
 // Import des routes
 import healthRoutes from "./routes/healthRoutes.js";
@@ -35,6 +37,10 @@ import newsletterRoutes from "./routes/newsletterRoutes.js";
 import partyRoutes from "./routes/partyRoutes.js";
 import gamifyRoutes from "./routes/gamifyRoutes.js";
 import contestRoutes from "./routes/contestRoutes.js";
+import communityRoutes from "./routes/communityRoutes.js";
+import searchRoutes from "./routes/searchRoutes.js";
+import marketRoutes from "./routes/marketRoutes.js";
+import crewRoutes from "./routes/crewRoutes.js";
 import { startStemService } from "./services/stemService.js";
 import { startLifecycleScheduler } from "./services/lifecycleService.js";
 
@@ -44,7 +50,13 @@ connectDB();
 
 const app = express();
 
-app.use(compression());
+// Compression — sauf pour les flux SSE (IDEA-021), que le tampon casserait.
+app.use(
+  compression({
+    filter: (req, res) =>
+      req.path.endsWith("/stream") ? false : compression.filter(req, res),
+  })
+);
 app.use(
   express.json({
     // Corps brut conservé pour vérifier la signature des webhooks MobuPay
@@ -87,6 +99,10 @@ app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/party", partyRoutes);
 app.use("/api/gamify", gamifyRoutes);
 app.use("/api/contests", contestRoutes);
+app.use("/api/community", communityRoutes);
+app.use("/api/search", searchRoutes);
+app.use("/api/market", marketRoutes);
+app.use("/api/crews", crewRoutes);
 
 // Fichiers uploadés (photos établissements, etc.)
 const __dirname = path.resolve();
@@ -99,14 +115,55 @@ app.use("/uploads/stems", (req, res) =>
 app.use("/uploads/reviews", (req, res) =>
   res.status(403).json({ message: "Accès direct interdit" })
 );
+// Les vidéos de leçons sont premium (IDEA-025) : servies uniquement via
+// /api/academy/video/… après contrôle d'accès au cours.
+app.use("/uploads/videos", (req, res) =>
+  res.status(403).json({ message: "Accès direct interdit" })
+);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-// En production, Express sert le build du frontend
-if (process.env.NODE_ENV === "production") {
-  app.use(express.static(path.join(__dirname, "frontend", "build")));
-  app.get(/^(?!\/api|\/uploads).*/, (req, res) =>
-    res.sendFile(path.resolve(__dirname, "frontend", "build", "index.html"))
+// ===== SEO (IDEA-024) : robots.txt + sitemap.xml générés depuis la base =====
+const publicOrigin = () =>
+  process.env.CLIENT_URL || process.env.PUBLIC_SERVER_URL || "http://localhost:3000";
+
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(
+    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /profile\nSitemap: ${publicOrigin()}/sitemap.xml\n`
   );
+});
+
+app.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    res.type("application/xml").send(await buildSitemap(publicOrigin()));
+  } catch (error) {
+    next(error);
+  }
+});
+
+// En production, Express sert le build du frontend avec métadonnées dynamiques
+// (IDEA-024) : titre, description et Open Graph injectés selon la route — les
+// robots et les aperçus de partage voient de vraies pages.
+if (process.env.NODE_ENV === "production") {
+  const indexPath = path.resolve(__dirname, "frontend", "build", "index.html");
+  let indexHtml = "";
+  try {
+    indexHtml = fs.readFileSync(indexPath, "utf8");
+  } catch {
+    console.error("[seo] build/index.html introuvable — lancez le build frontend");
+  }
+
+  app.use(express.static(path.join(__dirname, "frontend", "build"), { index: false }));
+  app.get(/^(?!\/api|\/uploads).*/, async (req, res) => {
+    if (!indexHtml) return res.sendFile(indexPath);
+    try {
+      const meta = await metaForPath(req.path);
+      return res
+        .type("html")
+        .send(injectMeta(indexHtml, meta, `${publicOrigin()}${req.originalUrl}`));
+    } catch {
+      return res.type("html").send(indexHtml);
+    }
+  });
 } else {
   app.get("/", (req, res) => {
     res.send("DeckLab API is running...");

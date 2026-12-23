@@ -25,13 +25,20 @@ const LoginScreen = () => {
   const [error, setError] = useState(null);
   const [notVerified, setNotVerified] = useState(false);
   const [resent, setResent] = useState(false);
+  // Double authentification (IDEA-028) : le serveur demande un code TOTP.
+  const [totpRequired, setTotpRequired] = useState(false);
+  const [totp, setTotp] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
     setError(null);
     setNotVerified(false);
     try {
-      const user = await login({ email, password }).unwrap();
+      const user = await login({ email, password, totp: totp || undefined }).unwrap();
+      if (user?.code === "TOTP_REQUIRED") {
+        setTotpRequired(true);
+        return;
+      }
       dispatch(setCredentials(user));
       toast(`Bon retour, ${user.profile?.artistName || user.name} !`);
       navigate("/profile");
@@ -82,6 +89,25 @@ const LoginScreen = () => {
               autoComplete="current-password"
             />
           </div>
+
+          {totpRequired && (
+            <div className="dl-auth__field">
+              <label htmlFor="login-totp">{t("auth.login.totp")}</label>
+              <input
+                id="login-totp"
+                type="text"
+                maxLength={9}
+                value={totp}
+                onChange={(e) => setTotp(e.target.value)}
+                placeholder="123456"
+                autoFocus
+                style={{ letterSpacing: "0.3em", fontFamily: "monospace" }}
+              />
+              <p className="dl-auth__desc" style={{ marginTop: 6 }}>
+                {t("auth.login.totpBackupHint")}
+              </p>
+            </div>
+          )}
 
           {error && <p className="dl-auth__error">{error}</p>}
 

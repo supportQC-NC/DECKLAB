@@ -12,6 +12,8 @@ const applicationSchema = new mongoose.Schema(
       maxlength: 1500,
     },
     proposedRate: { type: Number, min: 0 }, // EUR, optionnel
+    // Candidature de GROUPE (IDEA-043) : le crew postule ensemble.
+    crew: { type: mongoose.Schema.Types.ObjectId, ref: "Crew" },
     status: {
       type: String,
       enum: ["pending", "accepted", "rejected", "withdrawn"],

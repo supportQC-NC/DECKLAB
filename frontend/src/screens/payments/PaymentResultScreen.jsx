@@ -2,6 +2,7 @@
 // (DEC-027). Interroge le statut jusqu'à confirmation par le webhook.
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import { useGetPaymentStatusQuery } from "../../slices/paymentsApiSlice";
 import "../auth/AuthForm.scss";
 
@@ -24,7 +25,7 @@ const PaymentResultScreen = () => {
         <h1 className="dl-auth__title">{t("payment.title")}</h1>
 
         {!reference && <p className="dl-admin-page__error">{t("payment.noRef")}</p>}
-        {isLoading && <p className="dl-auth__desc">{t("admin.loading")}</p>}
+        {isLoading && <WaveLoader />}
 
         {data && (
           <>
@@ -53,7 +54,7 @@ const PaymentResultScreen = () => {
 
         <div className="dl-auth__links">
           <Link to="/profile">{t("auth.header.profile")}</Link>
-          <Link to="/#pricing">{t("nav.pricing")}</Link>
+          <Link to="/pricing">{t("nav.pricing")}</Link>
         </div>
       </div>
     </div>

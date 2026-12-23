@@ -12,8 +12,11 @@ import {
   RiLogoutBoxRLine,
   RiNotification3Line,
   RiChat3Line,
+  RiGroupLine,
 } from "react-icons/ri";
 import { useGetNotificationsQuery } from "../../../slices/notificationsApiSlice";
+import useSse from "../../../hooks/useSse";
+import GlobalSearch from "../../common/GlobalSearch/GlobalSearch";
 import { useLogoutMutation } from "../../../slices/usersApiSlice";
 import { clearCredentials } from "../../../slices/authSlice";
 import LanguageSwitcher from "../../common/LanguageSwitcher/LanguageSwitcher";
@@ -26,8 +29,9 @@ const NAV_LINKS = [
   { to: "/tools", key: "nav.tools" },
   { to: "/map", key: "nav.map" },
   { to: "/booking", key: "nav.booking" },
+  { to: "/djs", key: "nav.djs" },
   { href: "/#pros", key: "nav.pros" },
-  { href: "/#pricing", key: "nav.pricing" },
+  { to: "/pricing", key: "nav.pricing" },
 ];
 
 const Header = () => {
@@ -36,10 +40,12 @@ const Header = () => {
   const dispatch = useDispatch();
   const { userInfo } = useSelector((state) => state.auth);
   const [logoutApi] = useLogoutMutation();
-  const { data: notifData } = useGetNotificationsQuery(undefined, {
+  // Temps réel SSE (IDEA-021) : badge mis à jour dès qu'une notification arrive.
+  const { data: notifData, refetch: refetchNotifs } = useGetNotificationsQuery(undefined, {
     skip: !userInfo,
-    pollingInterval: 30000,
+    pollingInterval: 120000,
   });
+  useSse("/api/notifications/stream", refetchNotifs, Boolean(userInfo));
   const unread = notifData?.unread || 0;
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
@@ -65,6 +71,9 @@ const Header = () => {
       </Link>
       <Link to="/messages" className="dl-bell" aria-label="Messages" onClick={close}>
         <RiChat3Line />
+      </Link>
+      <Link to="/community" className="dl-bell" aria-label={t("community.title")} onClick={close}>
+        <RiGroupLine />
       </Link>
       {isAdmin && (
         <Button variant="ghost" to="/admin" onClick={close}>
@@ -135,6 +144,7 @@ const Header = () => {
         </nav>
 
         <div className="dl-header__actions">
+          <GlobalSearch />
           <LanguageSwitcher />
           {userActions}
         </div>

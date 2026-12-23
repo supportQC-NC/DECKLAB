@@ -426,6 +426,170 @@ const uploadVenuePhoto = asyncHandler(async (req, res) => {
   res.status(201).json({ path: `/uploads/venues/${req.file.filename}` });
 });
 
+// ============================== DJ MAP v2 (IDEA-027) ==============================
+
+// @desc    Proposer un lieu (tout utilisateur connecté) — fiche non vérifiée,
+//          modération a posteriori (signalement/suppression admin).
+// @route   POST /api/venues/suggest
+// @access  Privé (tous rôles)
+const suggestVenue = asyncHandler(async (req, res) => {
+  // Anti-abus : 3 propositions par utilisateur et par 24 h.
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const recent = await Venue.countDocuments({
+    createdBy: req.user._id,
+    source: "community",
+    createdAt: { $gt: dayAgo },
+  });
+  if (recent >= 3) {
+    res.status(429);
+    throw new Error("Limite atteinte : 3 propositions de lieux par jour");
+  }
+
+  const name = String(req.body.name || "").trim().slice(0, 120);
+  const city = String(req.body.city || "").trim().slice(0, 80);
+  const country = String(req.body.country || "").trim().slice(0, 80);
+  const type = VENUE_TYPES.includes(req.body.type) ? req.body.type : "bar";
+  if (name.length < 2 || !city || !country) {
+    res.status(400);
+    throw new Error("Nom, ville et pays sont requis");
+  }
+
+  // Doublon évident : même nom (insensible à la casse) dans la même ville.
+  const rx = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i");
+  if (await Venue.exists({ name: rx, city: new RegExp(`^${city}$`, "i") })) {
+    res.status(409);
+    throw new Error("Ce lieu semble déjà référencé — cherchez-le sur la carte");
+  }
+
+  const located = await geocodeAddress({
+    address: String(req.body.address || ""),
+    city,
+    country,
+  });
+  if (!located) {
+    res.status(400);
+    throw new Error("Adresse introuvable — précisez la ville et le pays");
+  }
+
+  const venue = await Venue.create({
+    name,
+    type,
+    city,
+    country,
+    address: String(req.body.address || "").trim().slice(0, 200),
+    website: String(req.body.website || "").trim().slice(0, 200),
+    location: { type: "Point", coordinates: [located.longitude, located.latitude] },
+    verificationStatus: "unverified",
+    source: "community",
+    createdBy: req.user._id,
+  });
+
+  // Les admins sont prévenus pour modération.
+  const admins = await (await import("../models/UserModel.js")).default
+    .find({ role: { $in: ["admin", "superadmin"] } })
+    .select("_id");
+  const { notify } = await import("../services/notificationService.js");
+  for (const admin of admins) {
+    await notify(admin._id, {
+      type: "moderation",
+      title: `📍 Lieu proposé par la communauté : ${venue.name} (${venue.city}) — à vérifier`,
+      link: "/admin/venues",
+    });
+  }
+  res.status(201).json({ venue: { _id: venue._id, name: venue.name } });
+});
+
+// @desc    Prévisualiser les lieux OpenStreetMap autour d'une ville (admin)
+// @route   POST /api/admin/venues/osm/preview
+// @access  Admin
+const osmPreview = asyncHandler(async (req, res) => {
+  const city = String(req.body.city || "").trim();
+  const country = String(req.body.country || "").trim();
+  if (!city) {
+    res.status(400);
+    throw new Error("Indiquez une ville");
+  }
+  const located = await geocodeAddress({ city, country });
+  if (!located) {
+    res.status(400);
+    throw new Error("Ville introuvable");
+  }
+  const { fetchOsmVenues } = await import("../services/osmImportService.js");
+  const items = await fetchOsmVenues({
+    latitude: located.latitude,
+    longitude: located.longitude,
+    radius: Math.min(20000, Number(req.body.radius) || 6000),
+  });
+  // Marque ceux déjà importés (sourceId connu).
+  const existing = await Venue.find({
+    sourceId: { $in: items.map((i) => i.sourceId) },
+  }).distinct("sourceId");
+  const existingSet = new Set(existing);
+  res.json({
+    city,
+    country,
+    items: items.map((item) => ({
+      ...item,
+      alreadyImported: existingSet.has(item.sourceId),
+    })),
+  });
+});
+
+// @desc    Importer une sélection de lieux OSM (admin) — fiches non vérifiées,
+//          attribution ODbL portée sur chaque fiche.
+// @route   POST /api/admin/venues/osm/import
+// @access  Admin
+const osmImport = asyncHandler(async (req, res) => {
+  const { OSM_ATTRIBUTION } = await import("../services/osmImportService.js");
+  const city = String(req.body.city || "").trim().slice(0, 80);
+  const country = String(req.body.country || "").trim().slice(0, 80);
+  const items = Array.isArray(req.body.items) ? req.body.items.slice(0, 200) : [];
+  if (!city || !country || items.length === 0) {
+    res.status(400);
+    throw new Error("Ville, pays et sélection de lieux requis");
+  }
+
+  let created = 0;
+  let skipped = 0;
+  for (const item of items) {
+    const sourceId = String(item.sourceId || "");
+    if (!/^(node|way|relation)\/\d+$/.test(sourceId)) continue;
+    if (await Venue.exists({ sourceId })) {
+      skipped += 1;
+      continue;
+    }
+    const type = VENUE_TYPES.includes(item.type) ? item.type : "bar";
+    const longitude = Number(item.longitude);
+    const latitude = Number(item.latitude);
+    if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) continue;
+    try {
+      await Venue.create({
+        name: String(item.name || "").trim().slice(0, 120),
+        type,
+        city: String(item.city || "").trim().slice(0, 80) || city,
+        country,
+        address: String(item.address || "").trim().slice(0, 200),
+        website: String(item.website || "").trim().slice(0, 200),
+        contactPhone: String(item.phone || "").trim().slice(0, 40),
+        description: OSM_ATTRIBUTION,
+        location: { type: "Point", coordinates: [longitude, latitude] },
+        verificationStatus: "unverified",
+        source: "osm",
+        sourceId,
+        createdBy: req.user._id,
+      });
+      created += 1;
+    } catch {
+      skipped += 1;
+    }
+  }
+
+  await logAdminAction(req.user, "venue.osmImport", {
+    details: { city, country, created, skipped },
+  });
+  res.status(201).json({ created, skipped });
+});
+
 export {
   getMapConfig,
   getPublicMapVenues,
@@ -444,4 +608,7 @@ export {
   getAdminClaims,
   handleClaim,
   uploadVenuePhoto,
+  suggestVenue,
+  osmPreview,
+  osmImport,
 };

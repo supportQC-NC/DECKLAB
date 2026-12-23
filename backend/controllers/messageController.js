@@ -17,32 +17,68 @@ const hasBookingLink = async (userA, userB, gigId) => {
   return Boolean(application);
 };
 
-// @desc    Ouvrir (ou retrouver) une conversation
-// @route   POST /api/messages/start  { userId, gigId }
+// @desc    Ouvrir (ou retrouver) une conversation. Deux contextes :
+//          - booking (gigId) : établissement ↔ candidat (DEC-028) ;
+//          - amis (sans gigId — IDEA-030) : entre amis ACCEPTÉS, l'initiateur
+//            doit avoir un compte payant (règle du propriétaire). Répondre
+//            dans une conversation existante reste ouvert à tous.
+// @route   POST /api/messages/start  { userId, gigId? }
 // @access  Privé
 const startConversation = asyncHandler(async (req, res) => {
   const { userId, gigId } = req.body;
-  if (!userId || !gigId) {
+  if (!userId) {
     res.status(400);
-    throw new Error("Destinataire et offre requis");
+    throw new Error("Destinataire requis");
   }
   if (String(userId) === String(req.user._id)) {
     res.status(400);
     throw new Error("Conversation avec vous-même impossible");
   }
-  if (!(await hasBookingLink(req.user._id, userId, gigId))) {
-    res.status(403);
-    throw new Error("La messagerie s'ouvre entre l'établissement d'une offre et ses candidats");
+
+  const { listingId } = req.body;
+  if (gigId) {
+    if (!(await hasBookingLink(req.user._id, userId, gigId))) {
+      res.status(403);
+      throw new Error("La messagerie s'ouvre entre l'établissement d'une offre et ses candidats");
+    }
+  } else if (listingId) {
+    // Contact marketplace (IDEA-045) : acheteur → vendeur d'une annonce active,
+    // ouvert à tout connecté (mise en relation, pas de paiement géré).
+    const { default: Listing } = await import("../models/ListingModel.js");
+    const listing = await Listing.findOne({ _id: listingId, seller: userId });
+    if (!listing) {
+      res.status(404);
+      throw new Error("Annonce introuvable");
+    }
+  } else {
+    // Discussion entre amis (IDEA-030) : amitié acceptée + compte payant.
+    const { hasPaidCommunity } = await import("./communityController.js");
+    if (!hasPaidCommunity(req.user)) {
+      res.status(403);
+      throw new Error("Démarrer une discussion est réservé aux comptes payants — voir les offres");
+    }
+    const { default: Friendship } = await import("../models/FriendshipModel.js");
+    const friends = await Friendship.exists({
+      status: "accepted",
+      $or: [
+        { requester: req.user._id, recipient: userId },
+        { requester: userId, recipient: req.user._id },
+      ],
+    });
+    if (!friends) {
+      res.status(403);
+      throw new Error("Vous devez d'abord être amis pour discuter");
+    }
   }
 
   let conversation = await Conversation.findOne({
-    gig: gigId,
+    gig: gigId || null,
     participants: { $all: [req.user._id, userId] },
   });
   if (!conversation) {
     conversation = await Conversation.create({
       participants: [req.user._id, userId],
-      gig: gigId,
+      gig: gigId || undefined,
     });
   }
   res.status(201).json(conversation);

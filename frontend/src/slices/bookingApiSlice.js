@@ -18,10 +18,10 @@ export const bookingApiSlice = apiSlice.injectEndpoints({
       providesTags: ["Gigs"],
     }),
     applyToGig: builder.mutation({
-      query: ({ id, message, proposedRate }) => ({
+      query: ({ id, message, proposedRate, crewId }) => ({
         url: `${GIGS_URL}/${id}/apply`,
         method: "POST",
-        body: { message, proposedRate },
+        body: { message, proposedRate, crewId },
       }),
       invalidatesTags: ["MyApplications", "GigApplications"],
     }),

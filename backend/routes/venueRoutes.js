@@ -13,6 +13,7 @@ import {
   claimVenue,
   getMyClaims,
   uploadVenuePhoto,
+  suggestVenue,
 } from "../controllers/venueController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import { uploadVenueImage } from "../middleware/uploadMiddleware.js";
@@ -33,6 +34,9 @@ router.get("/public/config", getMapConfig);
 router.get("/public/map", getPublicMapVenues);
 router.post("/public/geocode", mapGeocodeLimiter, publicGeocode);
 router.get("/public/:id", getPublicVenue);
+
+// Proposition communautaire (IDEA-027) : tout utilisateur connecté, 3/jour.
+router.post("/suggest", protect, suggestVenue);
 
 // Espace pro (DEC-018) : comptes pro + admins.
 router.use(protect, authorize("pro", "admin", "superadmin"));

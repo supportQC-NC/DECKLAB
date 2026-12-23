@@ -3,10 +3,12 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import {
   useGetGigDetailQuery,
   useApplyToGigMutation,
 } from "../../slices/bookingApiSlice";
+import { useGetCrewsQuery } from "../../slices/communityApiSlice";
 import Button from "../../components/common/Button/Button";
 import "../academy/Academy.scss";
 import "../blog/Blog.scss";
@@ -22,10 +24,15 @@ const GigScreen = () => {
 
   const [message, setMessage] = useState("");
   const [proposedRate, setProposedRate] = useState("");
+  const [withCrew, setWithCrew] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [failure, setFailure] = useState(null);
 
-  if (isLoading) return <div className="dl-gig container">{t("admin.loading")}</div>;
+  // Candidature de GROUPE (IDEA-043) : proposer le crew du DJ s'il en a un.
+  const { data: myCrews } = useGetCrewsQuery(true, { skip: !userInfo });
+  const myCrew = (myCrews || []).find((crew) => crew.isMember || crew.isOwner);
+
+  if (isLoading) return <div className="dl-gig container"><WaveLoader /></div>;
   if (error || !gig) {
     return (
       <div className="dl-gig container">
@@ -43,6 +50,7 @@ const GigScreen = () => {
         id: gig._id,
         message,
         proposedRate: proposedRate || undefined,
+        crewId: withCrew && myCrew ? myCrew._id : undefined,
       }).unwrap();
       setFeedback(res.message);
     } catch (err) {
@@ -125,6 +133,16 @@ const GigScreen = () => {
                   />
                 </div>
               </div>
+              {myCrew && (
+                <label className="dl-checkbox" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <input
+                    type="checkbox"
+                    checked={withCrew}
+                    onChange={(e) => setWithCrew(e.target.checked)}
+                  />
+                  {t("crews.applyWith", { name: myCrew.name, count: myCrew.members.length })}
+                </label>
+              )}
               {failure && <p className="dl-admin-page__error">{failure}</p>}
               <div>
                 <Button variant="primary" type="submit" disabled={applying}>

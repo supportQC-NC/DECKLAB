@@ -1,0 +1,93 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.dl-trial {
+  padding: 40px 0 72px;
+
+  &__inner {
+    display: grid;
+    gap: 34px;
+    align-items: center;
+    padding: 44px 34px;
+    border-radius: 24px;
+    background: radial-gradient(
+        640px 320px at 85% 20%,
+        rgba(139, 47, 245, 0.3),
+        transparent 65%
+      ),
+      $surface-2;
+    border: 1px solid rgba(162, 75, 255, 0.35);
+
+    @include md {
+      grid-template-columns: 1.5fr 1fr;
+      padding: 54px 58px;
+    }
+  }
+
+  &__eyebrow {
+    @include label-mono;
+    color: $magenta;
+  }
+
+  &__content {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+
+    h2 {
+      @include display(clamp(1.6rem, 3.2vw, 2.4rem));
+    }
+
+    p {
+      color: $muted;
+      max-width: 54ch;
+      line-height: 1.7;
+    }
+
+    ul {
+      display: grid;
+      gap: 8px;
+      list-style: none;
+      padding: 0;
+
+      li {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: $text;
+
+        svg {
+          color: $violet-electric;
+          flex-shrink: 0;
+        }
+      }
+    }
+  }
+
+  &__visual {
+    display: none;
+
+    @include md {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 4px;
+    }
+  }
+
+  &__days {
+    font-family: $font-display;
+    font-size: clamp(5rem, 9vw, 8rem);
+    line-height: 1;
+    background: linear-gradient(120deg, $violet-electric, $magenta);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 34px rgba(162, 75, 255, 0.5));
+  }
+
+  &__daysLabel {
+    @include label-mono;
+    color: $muted;
+  }
+}

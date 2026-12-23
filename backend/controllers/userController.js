@@ -19,6 +19,7 @@ const publicProfile = (user) => ({
   isProfilePublic: user.isProfilePublic,
   profile: user.profile,
   subscription: user.subscription,
+  twoFactorEnabled: Boolean(user.twoFactor?.enabled),
 });
 
 // Champs simples du profil enrichi modifiables par l'utilisateur (DEC-026).
@@ -26,6 +27,31 @@ const PROFILE_FIELDS = [
   "artistName", "bio", "country", "city", "activityZone", "gear",
   "availability", "rateIndicative", "references",
 ];
+
+// ===== Personnalisation de page DJ (IDEA-029) =====
+// Les plans PAYANTS DJ (pas l'abonnement Academy, dédié à l'apprentissage)
+// débloquent la personnalisation de la page publique.
+const CUSTOMIZE_PLANS = ["dj_plus", "dj_pro"];
+const paidDjPlan = (user) =>
+  user?.subscription?.status === "active" &&
+  CUSTOMIZE_PLANS.includes(user.subscription?.plan) &&
+  (!user.subscription.until || new Date(user.subscription.until) > new Date())
+    ? user.subscription.plan
+    : null;
+
+// Personnalisation renvoyée publiquement UNIQUEMENT tant que le plan est actif.
+const publicCustomization = (user) => {
+  const plan = paidDjPlan(user);
+  if (!plan) return { plan: null };
+  return {
+    plan,
+    headline: user.profile?.headline || "",
+    accentColor: user.profile?.accentColor || "",
+    cover: user.profile?.cover || "",
+  };
+};
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const sendVerificationEmail = async (user) => {
   const rawToken = user.getEmailVerificationToken();
@@ -60,11 +86,15 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new Error("Un compte existe déjà avec cette adresse e-mail");
   }
 
+  // Essai gratuit demandé à l'inscription (refonte accueil) : simple intention
+  // ici — l'activation réelle a lieu à la vérification de l'e-mail, et le
+  // service vérifie que l'adresse n'a JAMAIS eu d'essai (registre durable).
   const user = await User.create({
     name,
     email,
     password,
     role: role || "dj",
+    trialRequested: Boolean(req.body.withTrial),
     preferences: { language: language === "en" ? "en" : "fr" },
   });
 
@@ -112,7 +142,26 @@ const verifyEmail = asyncHandler(async (req, res) => {
   user.emailVerificationExpire = undefined;
   await user.save({ validateBeforeSave: false });
 
-  res.json({ message: "Adresse e-mail vérifiée. Vous pouvez vous connecter." });
+  // Essai demandé à l'inscription : activation maintenant que l'adresse est
+  // vérifiée (une seule fois par e-mail — l'échec n'empêche pas la vérification).
+  let trial = null;
+  if (user.trialRequested && !user.trialUsed) {
+    try {
+      const { activateTrial } = await import("../services/trialService.js");
+      trial = await activateTrial(user);
+      const { resetMonthlyToPlan } = await import("../services/creditService.js");
+      await resetMonthlyToPlan(user._id);
+    } catch {
+      trial = null; // e-mail déjà servi ou essai désactivé : compte gratuit.
+    }
+  }
+
+  res.json({
+    message: trial
+      ? `Adresse e-mail vérifiée — votre essai gratuit de ${trial.days} jours est activé !`
+      : "Adresse e-mail vérifiée. Vous pouvez vous connecter.",
+    trial: trial ? { days: trial.days, plan: trial.plan, until: trial.until } : undefined,
+  });
 });
 
 // @desc    Renvoi de l'e-mail de vérification
@@ -136,10 +185,10 @@ const resendVerification = asyncHandler(async (req, res) => {
 // @route   POST /api/users/login
 // @access  Public
 const loginUser = asyncHandler(async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password, totp } = req.body;
   const user = await User.findOne({
     email: String(email || "").toLowerCase(),
-  }).select("+password");
+  }).select("+password +twoFactor.secret +knownDevices");
 
   if (!user || !(await user.matchPassword(password || ""))) {
     res.status(401);
@@ -158,7 +207,54 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new Error("Ce compte a été désactivé. Contactez le support.");
   }
 
-  generateToken(res, user._id);
+  // Double authentification (IDEA-028) : le mot de passe seul ne suffit plus.
+  // Accepte le code TOTP à 6 chiffres OU un code de secours (XXXX-XXXX).
+  if (user.twoFactor?.enabled) {
+    if (!totp) {
+      return res.status(200).json({ code: "TOTP_REQUIRED" });
+    }
+    const { verifyTotp } = await import("../utils/totp.js");
+    let valid = verifyTotp(user.twoFactor.secret, totp);
+    if (!valid) {
+      const withCodes = await User.findById(user._id).select("+twoFactor.backupCodes");
+      const { consumeBackupCode } = await import("./accountSecurityController.js");
+      valid = await consumeBackupCode(withCodes, totp);
+    }
+    if (!valid) {
+      res.status(401);
+      throw new Error("Code de double authentification invalide");
+    }
+  }
+
+  // Session révocable (IDEA-028) : jti stocké en base, 10 sessions max.
+  const jti = crypto.randomUUID();
+  const userAgent = String(req.headers["user-agent"] || "").slice(0, 200);
+  const ip = String(req.ip || "").slice(0, 60);
+  user.sessions = [
+    ...(user.sessions || []).slice(-9),
+    { jti, ip, userAgent, createdAt: new Date(), lastSeenAt: new Date() },
+  ];
+
+  // Alerte « nouvel appareil » : empreinte du navigateur jamais vue.
+  const deviceHash = crypto.createHash("sha256").update(userAgent).digest("hex");
+  const isNewDevice =
+    (user.knownDevices || []).length > 0 && !user.knownDevices.includes(deviceHash);
+  if (!user.knownDevices?.includes(deviceHash)) {
+    user.knownDevices = [...(user.knownDevices || []).slice(-19), deviceHash];
+  }
+  await user.save({ validateBeforeSave: false });
+
+  if (isNewDevice) {
+    const { subject, html } = buildEmail("loginAlert", user.preferences?.language, {
+      name: user.name,
+      date: new Date().toLocaleString("fr-FR"),
+      userAgent,
+      url: `${clientUrl()}/profile`,
+    });
+    sendEmail({ to: user.email, subject, html }).catch(() => {});
+  }
+
+  generateToken(res, user._id, jti);
   res.json(publicProfile(user));
 });
 
@@ -166,6 +262,22 @@ const loginUser = asyncHandler(async (req, res) => {
 // @route   POST /api/users/logout
 // @access  Public
 const logoutUser = asyncHandler(async (req, res) => {
+  // Retire la session correspondante de la liste (IDEA-028).
+  try {
+    const token = req.cookies?.jwt;
+    if (token) {
+      const { default: jwt } = await import("jsonwebtoken");
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      if (decoded?.jti) {
+        await User.updateOne(
+          { _id: decoded.userId },
+          { $pull: { sessions: { jti: decoded.jti } } }
+        );
+      }
+    }
+  } catch {
+    // jeton déjà invalide : rien à retirer
+  }
   res.cookie("jwt", "", { httpOnly: true, expires: new Date(0) });
   res.json({ message: "Déconnecté" });
 });
@@ -230,6 +342,14 @@ const updateUserProfile = asyncHandler(async (req, res) => {
         website: String(profile.socials.website || "").trim(),
       };
     }
+    // Personnalisation (IDEA-029) : appliquée seulement avec un plan payant
+    // actif — l'effacement (valeur vide) reste toujours possible.
+    const hasPaid = Boolean(paidDjPlan(user));
+    ["headline", "accentColor"].forEach((f) => {
+      if (profile[f] === undefined) return;
+      const value = String(profile[f]).trim();
+      if (!value || hasPaid) user.profile[f] = value;
+    });
   }
 
   if (password) {
@@ -325,6 +445,74 @@ const updateAvatar = asyncHandler(async (req, res) => {
   res.json(publicProfile(user));
 });
 
+// @desc    Bannière de la page DJ (plans payants uniquement)
+// @route   POST /api/users/profile/cover
+// @access  Privé (DJ Plus / DJ Pro)
+const updateCover = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    res.status(400);
+    throw new Error("Aucun fichier reçu");
+  }
+  const user = await User.findById(req.user._id);
+  if (!paidDjPlan(user)) {
+    res.status(403);
+    throw new Error("La bannière personnalisée est réservée aux abonnements DJ Plus et DJ Pro");
+  }
+  user.profile = user.profile || {};
+  user.profile.cover = `/uploads/covers/${req.file.filename}`;
+  await user.save({ validateBeforeSave: false });
+  res.json(publicProfile(user));
+});
+
+// @desc    Annuaire public des DJs (IDEA-029) — profils rendus publics
+// @route   GET /api/users/djs?search=&country=&style=&page=
+// @access  Public
+const getDjDirectory = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const pageSize = 24;
+  const filter = { isProfilePublic: true, isActive: { $ne: false } };
+
+  const search = String(req.query.search || "").trim().slice(0, 80);
+  if (search) {
+    const rx = new RegExp(escapeRegex(search), "i");
+    filter.$or = [{ name: rx }, { "profile.artistName": rx }];
+  }
+  const country = String(req.query.country || "").trim().slice(0, 60);
+  if (country) filter["profile.country"] = new RegExp(escapeRegex(country), "i");
+  const style = String(req.query.style || "").trim().slice(0, 40);
+  if (style) filter["profile.musicStyles"] = new RegExp(escapeRegex(style), "i");
+
+  const [total, users] = await Promise.all([
+    User.countDocuments(filter),
+    // Classement au MÉRITE (XP d'activité), jamais au paiement (CLAUDE.md §8).
+    User.find(filter)
+      .select("name avatar profile subscription gamify createdAt")
+      .sort({ "gamify.xp": -1, createdAt: 1 })
+      .skip((page - 1) * pageSize)
+      .limit(pageSize),
+  ]);
+
+  const { levelFor } = await import("../services/gamifyService.js");
+  res.json({
+    page,
+    pages: Math.max(1, Math.ceil(total / pageSize)),
+    total,
+    djs: users.map((user) => ({
+      _id: user._id,
+      name: user.name,
+      avatar: user.avatar,
+      artistName: user.profile?.artistName || "",
+      country: user.profile?.country || "",
+      city: user.profile?.city || "",
+      musicStyles: (user.profile?.musicStyles || []).slice(0, 4),
+      experienceYears: user.profile?.experienceYears || 0,
+      willTravel: Boolean(user.profile?.willTravel),
+      level: levelFor(user.gamify?.xp || 0).key,
+      ...publicCustomization(user),
+    })),
+  });
+});
+
 // @desc    Profil DJ public (consultable si l'utilisateur l'a rendu public)
 // @route   GET /api/users/dj/:id
 // @access  Public
@@ -333,7 +521,7 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
     _id: req.params.id,
     isProfilePublic: true,
     isActive: { $ne: false },
-  }).select("name avatar role profile createdAt gamify");
+  }).select("name avatar role profile createdAt gamify subscription");
   if (!user) {
     res.status(404);
     throw new Error("Profil introuvable ou privé");
@@ -360,6 +548,7 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
     avatar: user.avatar,
     role: user.role,
     profile: user.profile,
+    customization: publicCustomization(user), // IDEA-029 (plan actif requis)
     createdAt: user.createdAt,
     stats: {
       xp: user.gamify?.xp || 0,
@@ -372,6 +561,8 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
 
 export {
   updateAvatar,
+  updateCover,
+  getDjDirectory,
   getPublicDjProfile,
   registerUser,
   verifyEmail,

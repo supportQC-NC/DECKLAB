@@ -16,6 +16,7 @@ import {
   RiUserReceivedLine,
 } from "react-icons/ri";
 import { useGetAdminStatsQuery } from "../../slices/adminApiSlice";
+import Sparkline from "../../components/Admin/Sparkline";
 
 const AdminDashboardScreen = () => {
   const { t } = useTranslation();
@@ -104,6 +105,41 @@ const AdminDashboardScreen = () => {
 
       {data && (
         <>
+          {/* ===== Tendances 8 semaines + exports CSV (IDEA-046) ===== */}
+          {data.series && (
+            <div className="dl-stat-grid" style={{ marginBottom: 14 }}>
+              <div className="dl-stat">
+                <span className="dl-stat__label">{t("admin.dash.signupsTrend")}</span>
+                <Sparkline data={data.series.signups} color="#a24bff" />
+                <span className="dl-stat__sub">
+                  {data.series.signups.reduce((a, b) => a + b, 0)} / 8 {t("admin.dash.weeks")}
+                </span>
+              </div>
+              <div className="dl-stat">
+                <span className="dl-stat__label">{t("admin.dash.revenueTrend")}</span>
+                <Sparkline data={data.series.revenue} color="#46dc96" />
+                <span className="dl-stat__sub">
+                  {data.series.revenue.reduce((a, b) => a + b, 0).toFixed(2)} € / 8{" "}
+                  {t("admin.dash.weeks")}
+                </span>
+              </div>
+              <div className="dl-stat">
+                <span className="dl-stat__label">{t("admin.dash.exports")}</span>
+                <div style={{ display: "grid", gap: 6, justifyItems: "start" }}>
+                  <a className="dl-pill" href="/api/admin/export/users.csv" download>
+                    ⬇ {t("admin.dash.exportUsers")}
+                  </a>
+                  <a className="dl-pill" href="/api/admin/export/subscribers.csv" download>
+                    ⬇ {t("admin.dash.exportSubscribers")}
+                  </a>
+                  <a className="dl-pill" href="/api/admin/export/payments.csv" download>
+                    ⬇ {t("admin.dash.exportPayments")}
+                  </a>
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="dl-stat-grid">
             {kpis.map((kpi, index) => {
               const content = (

@@ -462,6 +462,50 @@ Dépend de : traitements audio (hors premières phases).
 | Mentions légales, CGU, CGV : modèles seedés, éditables dans Paramètres, pages /legal/:doc + footer (DEC-043) — à compléter et faire valider juridiquement | À valider |
 | Bandeau cookies informatif à la première visite (cookies essentiels uniquement) (DEC-043) | À valider |
 
+### Transverse — Sept grands chantiers (livrés le 2026-12-23, à valider — DEC-056 → DEC-063)
+
+Validés explicitement par le propriétaire (« fait les 7 » + annuaire DJ). La mise en
+production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app solide ».
+
+| Fonctionnalité | Statut |
+|---|---|
+| Annuaire DJ /djs + personnalisation de page par plans payants (accroche, couleur, bannière, badge PRO) (DEC-056, IDEA-029) | À valider |
+| RGPD & sécurité : 2FA TOTP, sessions révocables, alertes de connexion, export RGPD, suppression de compte (DEC-057, IDEA-028) | À valider |
+| Abonnements : relances J-7/J-1, factures numérotées imprimables, codes promo admin, essai gratuit configurable (DEC-058, IDEA-023) | À valider |
+| Academy v3 : vidéos de leçons protégées avec reprise, certificats vérifiables par QR, parcours guidés (DEC-059, IDEA-025) | À valider |
+| Contenu bilingue : cours et articles traduisibles, brouillons IA à relire, repli FR (DEC-060, IDEA-026) | À valider |
+| DJ Map v2 : import OpenStreetMap admin (attribution ODbL), propositions communautaires, autour de moi, itinéraire (DEC-061, IDEA-027) | À valider |
+| SEO : métadonnées dynamiques serveur (prod), sitemap.xml, robots.txt, titres d'onglet (DEC-062, IDEA-024) | À valider |
+| Temps réel SSE : Live Requests et notifications instantanées, polling en secours (DEC-063, IDEA-021) — push Web reporté (dépendance web-push à valider) | À valider |
+
+### Transverse — Communauté, concours fonctionnel et démo (livrés le 2026-12-23, à valider — DEC-064/065)
+
+| Fonctionnalité | Statut |
+|---|---|
+| Réseau social DJ /community : amis, fil privé/public, sondages, likes — freemium serveur (2 publications/semaine gratuit, sondages et discussion payants) (DEC-065, IDEA-030) | À valider |
+| Messagerie étendue aux amis (initiateur payant) — booking inchangé (DEC-065) | À valider |
+| Lecteur de mix intégré SoundCloud/Mixcloud/YouTube (concours + profils) (DEC-064, IDEA-031) | À valider |
+| Loader « platine CDJ » global (DEC-064) | À valider |
+| Section newsletter dédiée sur l'accueil (bienvenue automatique déjà en place) (DEC-064) | À valider |
+| Base de démo étendue : 7 comptes tous rôles/paliers, concours en vote, communauté peuplée (docs/COMPTES-DEMO.md) (DEC-064) | À valider |
+| Communauté v2 : pleine largeur 3 colonnes, commentaires, photos, lecteur dans le fil, filtres, suggestions (DEC-066) | À valider |
+| E-mails pro charte Néon Club (tous les automatiques + campagnes), 4 modèles de campagne, émojis dans l'éditeur (DEC-067) | À valider |
+| DJ Map en Mapbox Standard 3D, éclairage « dusk », slots + marqueurs émissifs (DEC-068) | À valider |
+| Refonte du profil DJ public : hero personnalisé, stats, lecteurs intégrés, colonne booking (DEC-069) | À valider |
+| Recherche globale Ctrl+K : palette header + endpoint /api/search (IDEA-040, DEC-070) | À valider |
+| Onboarding gamifié : checklist 6 étapes, badge + 50 XP (IDEA-041, DEC-070) | À valider |
+| Agenda DJ /calendar : mois, indisponibilités, export iCal (IDEA-042, DEC-070) | À valider |
+| Crews : collectifs, onglet communauté, candidature de groupe (IDEA-043, DEC-070) | À valider |
+| DeckLab Wrapped /wrapped : rétrospective annuelle partageable (IDEA-044, DEC-070) | À valider |
+| Marketplace occasion /market : annonces matériel + contact messagerie (IDEA-045, DEC-070) | À valider |
+| Pack polish : 2FA codes secours, code-splitting, favoris outils, reprise + notes Academy, discuter direct, jauge profil, CSV + graphes admin, alertes recherches booking (IDEA-046, DEC-070) | À valider |
+| Refonte accueil « vendeuse » : hero émotionnel, promesses, vitrine modules, section essai (DEC-071) | À valider |
+| Essai gratuit 10 jours unique par e-mail : registre haché, activation à la vérification (DEC-071) | À valider |
+| Débit différé par carte à J+10 (nécessite Stripe — dépendance à valider) (DEC-071 pt 4) | Reporté |
+| Page /pricing : bascule annuel (mois offerts), DJ/établissements séparés, devise par localisation XPF/€/$ (DEC-072) | À valider |
+| Teaser offres sur l'accueil : « à partir de … », En savoir plus, Découvrir les offres (DEC-072) | À valider |
+| Admin : création/suppression d'offres personnalisées + mois offerts par offre (DEC-072) | À valider |
+
 ### Transverse — Internationalisation
 
 | Fonctionnalité | Priorité |

@@ -10,6 +10,7 @@ import { apiSlice } from "../../slices/apiSlice";
 import SectionTitle from "../../components/common/SectionTitle/SectionTitle";
 import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import Button from "../../components/common/Button/Button";
+import MixEmbed from "../../components/common/MixEmbed/MixEmbed";
 import "./Contest.scss";
 
 const contestApi = apiSlice.injectEndpoints({
@@ -172,9 +173,9 @@ const ContestScreen = () => {
                     )}
                   </strong>
                   {entry.description && <p>{entry.description}</p>}
-                  <a href={entry.mixUrl} target="_blank" rel="noreferrer noopener">
-                    {t("contest.listen")}
-                  </a>
+                  {/* Lecteur intégré : le mix se joue sur place (SoundCloud,
+                      Mixcloud, YouTube) — lien externe en secours. */}
+                  <MixEmbed url={entry.mixUrl} />
                 </div>
                 {contest.status === "voting" && (
                   <button

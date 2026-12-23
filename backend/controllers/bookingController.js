@@ -89,11 +89,24 @@ const applyToGig = asyncHandler(async (req, res) => {
     throw new Error("Vous avez déjà une candidature en attente sur cette offre");
   }
 
+  // Candidature de GROUPE (IDEA-043) : le DJ doit être membre du crew déclaré.
+  let crewId;
+  if (req.body.crewId) {
+    const { default: Crew } = await import("../models/CrewModel.js");
+    const crew = await Crew.findOne({ _id: req.body.crewId, members: req.user._id });
+    if (!crew) {
+      res.status(403);
+      throw new Error("Vous n'êtes pas membre de ce crew");
+    }
+    crewId = crew._id;
+  }
+
   const application = await Application.create({
     gig: gig._id,
     dj: req.user._id,
     message: req.body.message,
     proposedRate: req.body.proposedRate ? Number(req.body.proposedRate) : undefined,
+    crew: crewId,
   });
 
   res.status(201).json({
@@ -174,8 +187,78 @@ const createGig = asyncHandler(async (req, res) => {
 
   // Matching (DEC-046) : alerte les DJs pertinents en arrière-plan.
   if (gig.status === "open") alertMatchingDjs(gig, venue);
+  // Recherches sauvegardées (IDEA-046) : alerte aussi leurs auteurs.
+  if (gig.status === "open") alertSavedSearches(gig, venue).catch(() => {});
 
   res.status(201).json(gig);
+});
+
+// Alerte les utilisateurs dont une recherche sauvegardée correspond à la
+// nouvelle offre (texte dans le titre, style, niveau) — IDEA-046.
+const alertSavedSearches = async (gig, venue) => {
+  const { default: User } = await import("../models/UserModel.js");
+  const { notify } = await import("../services/notificationService.js");
+  const users = await User.find({
+    "savedGigSearches.0": { $exists: true },
+    isActive: { $ne: false },
+  })
+    .select("savedGigSearches")
+    .limit(2000);
+  const title = gig.title.toLowerCase();
+  const styles = (gig.musicStyles || []).map((s) => s.toLowerCase());
+  for (const user of users) {
+    const matches = user.savedGigSearches.some((saved) => {
+      const searchOk = !saved.search || title.includes(saved.search.toLowerCase());
+      const styleOk =
+        !saved.style || styles.some((s) => s.includes(saved.style.toLowerCase()));
+      const levelOk = !saved.level || saved.level === gig.level;
+      return searchOk && styleOk && levelOk;
+    });
+    if (matches) {
+      await notify(user._id, {
+        type: "gig",
+        title: `🔔 Nouvelle offre correspondant à votre recherche : ${gig.title} (${venue.city})`,
+        link: `/booking/${gig._id}`,
+      });
+    }
+  }
+};
+
+// @desc    Mes recherches sauvegardées / en sauvegarder une / en retirer une
+// @route   GET|POST /api/gigs/searches, DELETE /api/gigs/searches/:index
+// @access  Privé
+const getSavedSearches = asyncHandler(async (req, res) => {
+  const user = await User_({ req });
+  res.json(user.savedGigSearches || []);
+});
+
+// Petit helper local : recharge l'utilisateur avec ses recherches.
+const User_ = async ({ req }) => {
+  const { default: User } = await import("../models/UserModel.js");
+  return User.findById(req.user._id).select("savedGigSearches");
+};
+
+const saveSearch = asyncHandler(async (req, res) => {
+  const user = await User_({ req });
+  if ((user.savedGigSearches || []).length >= 5) {
+    res.status(400);
+    throw new Error("5 recherches sauvegardées maximum — retirez-en une d'abord");
+  }
+  user.savedGigSearches.push({
+    search: String(req.body.search || "").trim().slice(0, 80),
+    style: String(req.body.style || "").trim().slice(0, 40),
+    level: String(req.body.level || "").trim().slice(0, 20),
+  });
+  await user.save({ validateBeforeSave: false });
+  res.status(201).json(user.savedGigSearches);
+});
+
+const deleteSearch = asyncHandler(async (req, res) => {
+  const user = await User_({ req });
+  const index = Number(req.params.index);
+  user.savedGigSearches = (user.savedGigSearches || []).filter((_, i) => i !== index);
+  await user.save({ validateBeforeSave: false });
+  res.json(user.savedGigSearches);
 });
 
 // @desc    DJs suggérés pour une de mes offres (matching — DEC-046)
@@ -247,6 +330,11 @@ const getGigApplications = asyncHandler(async (req, res) => {
   }
   const applications = await Application.find({ gig: gig._id })
     .populate("dj", "name avatar isProfilePublic profile")
+    .populate({
+      path: "crew",
+      select: "name members",
+      populate: { path: "members", select: "name profile.artistName" },
+    })
     .sort({ createdAt: -1 });
   res.json(applications);
 });
@@ -316,7 +404,119 @@ const deleteGig = asyncHandler(async (req, res) => {
   res.json({ message: "Offre supprimée" });
 });
 
+// ============================== AGENDA (IDEA-042) ==============================
+
+// Prestations à afficher : candidatures ACCEPTÉES du DJ + offres de mes
+// établissements (pro). Retourne aussi mes jours indisponibles.
+const myCalendarEvents = async (user) => {
+  const { default: User } = await import("../models/UserModel.js");
+  const events = [];
+
+  const applications = await Application.find({ dj: user._id, status: "accepted" })
+    .populate({ path: "gig", populate: { path: "venue", select: "name city" } });
+  for (const application of applications) {
+    const gig = application.gig;
+    if (!gig) continue;
+    events.push({
+      id: String(application._id),
+      date: gig.date,
+      startTime: gig.startTime || "",
+      durationHours: gig.durationHours || 0,
+      title: gig.title,
+      place: [gig.venue?.name, gig.venue?.city].filter(Boolean).join(" — "),
+      kind: "booking",
+    });
+  }
+
+  if (["pro", "admin", "superadmin"].includes(user.role)) {
+    const gigs = await Gig.find({ createdBy: user._id, date: { $gte: new Date(Date.now() - 7 * 86400000) } })
+      .populate("venue", "name city");
+    for (const gig of gigs) {
+      events.push({
+        id: String(gig._id),
+        date: gig.date,
+        startTime: gig.startTime || "",
+        durationHours: gig.durationHours || 0,
+        title: gig.title,
+        place: [gig.venue?.name, gig.venue?.city].filter(Boolean).join(" — "),
+        kind: "proGig",
+      });
+    }
+  }
+
+  const freshUser = await User.findById(user._id).select("unavailableDates");
+  return { events, unavailableDates: freshUser?.unavailableDates || [] };
+};
+
+// @desc    Mon agenda : prestations confirmées + indisponibilités
+// @route   GET /api/gigs/calendar/mine
+// @access  Privé
+const getMyCalendar = asyncHandler(async (req, res) => {
+  res.json(await myCalendarEvents(req.user));
+});
+
+// @desc    Basculer une indisponibilité ("AAAA-MM-JJ")
+// @route   PUT /api/gigs/calendar/unavailable
+// @access  Privé
+const toggleUnavailable = asyncHandler(async (req, res) => {
+  const date = String(req.body.date || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    res.status(400);
+    throw new Error("Date invalide (AAAA-MM-JJ)");
+  }
+  const { default: User } = await import("../models/UserModel.js");
+  const user = await User.findById(req.user._id).select("unavailableDates");
+  const exists = user.unavailableDates.includes(date);
+  await User.updateOne(
+    { _id: user._id },
+    exists
+      ? { $pull: { unavailableDates: date } }
+      : { $push: { unavailableDates: { $each: [date], $slice: -200 } } }
+  );
+  res.json({ date, unavailable: !exists });
+});
+
+// @desc    Export iCal de mes prestations (abonnement Google/Apple Calendar)
+// @route   GET /api/gigs/calendar/export.ics
+// @access  Privé
+const exportCalendar = asyncHandler(async (req, res) => {
+  const { events } = await myCalendarEvents(req.user);
+  const stamp = (date) =>
+    new Date(date).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  const icsEscape = (value) => String(value || "").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+
+  const vevents = events
+    .map((event) => {
+      const start = new Date(event.date);
+      if (event.startTime) {
+        const [h, m] = event.startTime.split(":").map(Number);
+        start.setHours(h || 0, m || 0, 0, 0);
+      }
+      const end = new Date(start.getTime() + (event.durationHours || 2) * 3600000);
+      return [
+        "BEGIN:VEVENT",
+        `UID:${event.id}@decklab`,
+        `DTSTAMP:${stamp(new Date())}`,
+        `DTSTART:${stamp(start)}`,
+        `DTEND:${stamp(end)}`,
+        `SUMMARY:${icsEscape(`🎧 ${event.title}`)}`,
+        `LOCATION:${icsEscape(event.place)}`,
+        "END:VEVENT",
+      ].join("\r\n");
+    })
+    .join("\r\n");
+
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Content-Disposition", 'attachment; filename="decklab-agenda.ics"');
+  res.send(
+    ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DeckLab//Agenda//FR", vevents, "END:VCALENDAR"].join("\r\n")
+  );
+});
+
 export {
+  getMyCalendar,
+  toggleUnavailable,
+  exportCalendar,
   getGigs,
   getGig,
   applyToGig,
@@ -330,4 +530,7 @@ export {
   handleApplication,
   getAdminGigs,
   deleteGig,
+  getSavedSearches,
+  saveSearch,
+  deleteSearch,
 };

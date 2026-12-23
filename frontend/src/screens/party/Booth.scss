@@ -151,6 +151,26 @@
     }
   }
 
+  // QR scannable depuis la cabine + accès à l'écran de salle (DEC-055).
+  &__qr-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  &__qr-side {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
   &__queue {
     display: grid;
     gap: 8px;

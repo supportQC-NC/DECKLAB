@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import {
   useGetArticlesQuery,
   useGetBlogCategoriesQuery,
@@ -15,7 +16,11 @@ const BlogScreen = () => {
   const [page, setPage] = useState(1);
   const [category, setCategory] = useState("");
 
-  const { data, isLoading } = useGetArticlesQuery({ page, category });
+  const { data, isLoading } = useGetArticlesQuery({
+    page,
+    category,
+    lang: lang === "en" ? "en" : "",
+  });
   const { data: categories } = useGetBlogCategoriesQuery();
 
   const catName = (c) => (lang === "en" ? c.nameEn : c.nameFr);
@@ -56,7 +61,7 @@ const BlogScreen = () => {
         </div>
       )}
 
-      {isLoading && <p className="dl-blog__empty">{t("admin.loading")}</p>}
+      {isLoading && <WaveLoader />}
 
       {data && data.articles.length === 0 && (
         <p className="dl-blog__empty">{t("blog.empty")}</p>

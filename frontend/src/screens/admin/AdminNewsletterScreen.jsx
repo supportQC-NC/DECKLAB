@@ -27,6 +27,59 @@ const extraApi = apiSlice.injectEndpoints({
 });
 const { useGetCampaignsQuery, useSendNewsletterTestMutation } = extraApi;
 
+// ===== Modèles de campagne prêts à l'emploi =====
+// Le header (logo + barre néon) et le footer (baseline + désinscription) sont
+// TOUJOURS ajoutés automatiquement — ces modèles ne contiennent que le corps.
+const CTA = (label) =>
+  `<p style="text-align:center;margin:22px 0;"><a href="https://" style="display:inline-block;background:#8b2ff5;color:#ffffff;font-weight:bold;text-decoration:none;padding:14px 34px;border-radius:12px;">${label}</a></p>`;
+
+const CAMPAIGN_TEMPLATES = [
+  {
+    key: "announcement",
+    emoji: "📣",
+    html:
+      `<h2>📣 Votre annonce ici</h2>` +
+      `<p>Un paragraphe qui explique la nouveauté en deux ou trois phrases. Allez à l'essentiel : qu'est-ce qui change, et qu'est-ce que ça apporte à vos lecteurs ?</p>` +
+      CTA("Découvrir") +
+      `<p style="color:#8d84a8;font-size:13px;">PS : un petit mot plus personnel en fin d'e-mail fonctionne toujours bien.</p>`,
+  },
+  {
+    key: "digest",
+    emoji: "🗞️",
+    html:
+      `<h2>🗞️ Les nouveautés du mois</h2>` +
+      `<p>Petit tour de ce qui a bougé sur DeckLab ce mois-ci :</p>` +
+      `<h3 style="color:#f4effb;margin:18px 0 6px;">🎓 Côté formations</h3>` +
+      `<p>Décrivez le nouveau cours ou la mise à jour.</p>` +
+      `<h3 style="color:#f4effb;margin:18px 0 6px;">🛠️ Côté outils</h3>` +
+      `<p>Décrivez le nouvel outil.</p>` +
+      `<h3 style="color:#f4effb;margin:18px 0 6px;">🏆 Concours du mois</h3>` +
+      `<p>Thème, dates, comment participer.</p>` +
+      `<hr/>` +
+      CTA("Tout voir sur DeckLab"),
+  },
+  {
+    key: "promo",
+    emoji: "🎁",
+    html:
+      `<h2 style="text-align:center;">🎁 Offre spéciale</h2>` +
+      `<p style="text-align:center;">Décrivez l'offre en une phrase percutante.</p>` +
+      `<p style="text-align:center;background:#171129;border:1px dashed #a24bff;border-radius:12px;padding:16px;font-size:18px;"><strong style="color:#e879f9;letter-spacing:2px;">CODE : PROMO20</strong><br/><span style="font-size:13px;color:#8d84a8;">-20 % sur votre premier mois</span></p>` +
+      CTA("J'en profite") +
+      `<p style="text-align:center;color:#8d84a8;font-size:12px;">Offre valable jusqu'au JJ/MM. Conditions sur le site.</p>`,
+  },
+  {
+    key: "event",
+    emoji: "🗓️",
+    html:
+      `<h2>🗓️ Nom de l'événement</h2>` +
+      `<p><strong>📍 Lieu</strong> — <strong>🕘 Date et heure</strong></p>` +
+      `<p>Présentez l'événement : line-up, ambiance, pourquoi il ne faut pas le rater.</p>` +
+      `<ul><li>Point fort n°1</li><li>Point fort n°2</li><li>Point fort n°3</li></ul>` +
+      CTA("Je participe"),
+  },
+];
+
 const AdminNewsletterScreen = () => {
   const { t, i18n } = useTranslation();
   const [tab, setTab] = useState("campaign");
@@ -123,6 +176,30 @@ const AdminNewsletterScreen = () => {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
             />
+          </div>
+
+          {/* ===== Modèles : header/footer automatiques, corps prérempli ===== */}
+          <div className="dl-tool__field">
+            <label>{t("newsletter.templates.title")}</label>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {CAMPAIGN_TEMPLATES.map((template) => (
+                <button
+                  key={template.key}
+                  type="button"
+                  className="dl-pill"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    if (html.length > 20 && !window.confirm(t("newsletter.templates.confirmReplace"))) {
+                      return;
+                    }
+                    setHtml(template.html);
+                  }}
+                >
+                  {template.emoji} {t(`newsletter.templates.${template.key}`)}
+                </button>
+              ))}
+            </div>
+            <p className="dl-tool__hint">{t("newsletter.templates.hint")}</p>
           </div>
 
           <RichEmailEditor value={html} onChange={setHtml} />

@@ -86,6 +86,58 @@
     font-size: 0.9rem;
   }
 
+  &__toolbar .dl-pill {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  // Proposition communautaire de lieu (IDEA-027).
+  &__suggest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px $container-pad;
+    background: $surface-2;
+    border-bottom: 1px solid $line-soft;
+
+    input,
+    select {
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button[type="submit"] {
+      font-family: $font-body;
+      font-weight: 700;
+      color: #fff;
+      background: $violet;
+      border: none;
+      border-radius: $radius;
+      padding: 9px 18px;
+      cursor: pointer;
+    }
+  }
+
+  &__suggest-notice {
+    font-size: 0.85rem;
+    color: #9af0c8;
+
+    &.is-error {
+      color: #ff8aa8;
+    }
+  }
+
   // ===== Corps : liste + carte =====
   &__body {
     position: relative;
@@ -180,6 +232,36 @@
   &__canvas {
     position: absolute;
     inset: 0;
+  }
+
+  // Bascule 3D (DEC-054) : bouton superposé à la carte, sous les contrôles Mapbox.
+  &__3d-btn {
+    position: absolute;
+    top: 110px;
+    right: 10px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    border-radius: $radius;
+    border: 1px solid $line;
+    background: $surface;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background $transition, color $transition, box-shadow $transition;
+
+    &:hover {
+      color: $text;
+    }
+
+    &.is-on {
+      background: $violet;
+      border-color: $violet-electric;
+      color: #fff;
+      box-shadow: $glow-violet-soft;
+    }
   }
 }
 

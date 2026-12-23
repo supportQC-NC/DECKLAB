@@ -23,22 +23,34 @@ import {
 } from "react-icons/ri";
 import "./RichEmailEditor.scss";
 
-// Gabarit e-mail DeckLab : fond clair (délivrabilité), accent violet,
-// tableau HTML (compatibilité clients mail). Le lien de désinscription est
-// ajouté automatiquement par le serveur pour chaque abonné.
+// Gabarit e-mail DeckLab (charte Néon Club — même design que les e-mails
+// automatiques côté serveur : utils/emailLayout.js) : fond #06040B, wordmark,
+// barre néon, carte #0D0917, tableaux HTML (compatibilité clients mail).
+// Le lien de désinscription est ajouté automatiquement par le serveur.
 export const wrapEmailHtml = (inner) => `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"></head>
-<body style="margin:0;padding:0;background:#f3f0f9;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f0f9;padding:24px 12px;">
-  <tr><td align="center">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#06040B;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#06040B" style="background:#06040B;">
+  <tr><td align="center" style="padding:28px 12px;">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;">
-      <tr><td style="padding:0 8px 14px;font-family:Arial,Helvetica,sans-serif;">
-        <span style="font-size:20px;font-weight:bold;color:#1c1326;letter-spacing:1px;">DECK<span style="color:#8b2ff5;">LAB</span></span>
+      <tr><td align="center" style="padding:0 8px 16px;font-family:Arial,Helvetica,sans-serif;">
+        <span style="font-size:26px;font-weight:bold;letter-spacing:4px;color:#F4EFFB;">DECK<span style="color:#A24BFF;">LAB</span></span>
       </td></tr>
-      <tr><td style="background:#ffffff;border-radius:14px;border:1px solid #e6dff2;padding:28px 26px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.65;color:#241b31;">
-        ${inner}
+      <tr><td style="padding:0 8px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td height="4" width="34%" bgcolor="#8B2FF5" style="font-size:0;line-height:0;">&nbsp;</td>
+          <td height="4" width="33%" bgcolor="#A24BFF" style="font-size:0;line-height:0;">&nbsp;</td>
+          <td height="4" width="33%" bgcolor="#E879F9" style="font-size:0;line-height:0;">&nbsp;</td>
+        </tr></table>
       </td></tr>
-      <tr><td style="padding:16px 8px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#8a7fa0;">
+      <tr><td style="padding:16px 8px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0D0917" style="background:#0D0917;border:1px solid #3a2a5c;border-radius:16px;">
+          <tr><td style="padding:30px 28px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.7;color:#CAC2E0;">
+            ${inner}
+          </td></tr>
+        </table>
+      </td></tr>
+      <tr><td align="center" style="padding:20px 10px 6px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#8d84a8;">
         DeckLab — la plateforme internationale des DJs et des lieux qui les font jouer.
       </td></tr>
     </table>
@@ -53,6 +65,7 @@ const RichEmailEditor = ({ value, onChange }) => {
   const { t } = useTranslation();
   const editorRef = useRef(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [showEmojis, setShowEmojis] = useState(false);
 
   // Contenu posé UNE fois (et au retour d'aperçu) : lier innerHTML à chaque
   // rendu ferait sauter le curseur à chaque frappe.
@@ -62,6 +75,15 @@ const RichEmailEditor = ({ value, onChange }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showPreview]);
+
+  // Changement EXTERNE de valeur (ex. choix d'un modèle de campagne) : on met
+  // à jour l'éditeur seulement s'il n'a pas le focus — jamais pendant la frappe.
+  useEffect(() => {
+    const el = editorRef.current;
+    if (el && document.activeElement !== el && el.innerHTML !== (value || "")) {
+      el.innerHTML = value || "";
+    }
+  }, [value]);
 
   const emit = () => onChange(editorRef.current?.innerHTML || "");
 
@@ -125,6 +147,13 @@ const RichEmailEditor = ({ value, onChange }) => {
     { icon: RiFormatClear, title: t("newsletter.editor.clear"), run: () => exec("removeFormat") },
   ];
 
+  // Palette d'émojis (insertion au curseur, zéro dépendance).
+  const EMOJIS = [
+    "🎧", "🎶", "🎵", "🔥", "🚀", "✨", "💜", "🏆", "🎛️", "📀",
+    "🎚️", "🔊", "🥳", "😎", "👏", "🙌", "💡", "📣", "🗓️", "🎁",
+    "⭐", "⚡", "🌍", "❤️", "👉", "✅", "⏰", "🎉",
+  ];
+
   return (
     <div className="dl-remail">
       <div className="dl-remail__toolbar" role="toolbar">
@@ -147,12 +176,38 @@ const RichEmailEditor = ({ value, onChange }) => {
         )}
         <button
           type="button"
+          title={t("newsletter.editor.emoji")}
+          aria-label={t("newsletter.editor.emoji")}
+          className={showEmojis ? "is-accent" : ""}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setShowEmojis((s) => !s)}
+        >
+          <span aria-hidden="true">😀</span>
+        </button>
+        <button
+          type="button"
           className={`dl-remail__preview-toggle${showPreview ? " is-on" : ""}`}
           onClick={() => setShowPreview((s) => !s)}
         >
           {showPreview ? t("newsletter.editor.editMode") : t("newsletter.editor.preview")}
         </button>
       </div>
+
+      {/* ===== Palette d'émojis ===== */}
+      {showEmojis && !showPreview && (
+        <div className="dl-remail__emojis" role="listbox" aria-label={t("newsletter.editor.emoji")}>
+          {EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              type="button"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => exec("insertText", emoji)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      )}
 
       {!showPreview ? (
         <div

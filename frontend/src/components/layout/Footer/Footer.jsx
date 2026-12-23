@@ -22,10 +22,7 @@ const Footer = () => {
     { href: "/#booking", label: t("modules.booking.title") },
   ];
 
-  const soonLinks = [
-    { label: t("footer.community") },
-    { label: t("footer.equipment") },
-  ];
+  const soonLinks = [{ label: t("footer.equipment") }];
 
   const submitNewsletter = async (e) => {
     e.preventDefault();
@@ -94,6 +91,8 @@ const Footer = () => {
           <Link to="/blog">{t("footer.blog")}</Link>
           <Link to="/mix-analyzer">{t("footer.mixanalyzer")}</Link>
           <Link to="/contest">{t("footer.contest")}</Link>
+          <Link to="/community">{t("footer.community")}</Link>
+          <Link to="/market">{t("footer.market")}</Link>
           {soonLinks.map(({ label }) => (
             <span key={label} className="dl-footer__soon-item">
               {label} <SoonBadge />

@@ -1,0 +1,97 @@
+// Wrapped.scss — rétrospective annuelle (IDEA-044), charte « Néon Club ».
+@use "../../styles/variables" as *;
+
+.dl-wrapped {
+  padding: 48px 0 72px;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 36px;
+
+    h1 {
+      font-family: $font-display;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      background: linear-gradient(100deg, #a24bff, #e879f9 60%, #2fd4f5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin: 6px 0 10px;
+    }
+
+    p {
+      color: $muted;
+    }
+  }
+
+  &__year {
+    font-family: $font-mono;
+    color: $violet-electric;
+    letter-spacing: 0.35em;
+    font-size: 0.9rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.16);
+    border-radius: 18px;
+    padding: 26px 18px;
+    text-align: center;
+    display: grid;
+    gap: 6px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+
+    &.is-violet:hover { border-color: rgba(162, 75, 255, 0.55); }
+    &.is-magenta:hover { border-color: rgba(232, 121, 249, 0.55); }
+    &.is-cyan:hover { border-color: rgba(47, 212, 245, 0.55); }
+  }
+
+  &__emoji {
+    font-size: 1.7rem;
+  }
+
+  &__value {
+    font-family: $font-display;
+    font-size: 2.4rem;
+    color: $text;
+
+    .is-violet & { color: $violet-electric; }
+    .is-magenta & { color: #e879f9; }
+    .is-cyan & { color: #2fd4f5; }
+  }
+
+  &__label {
+    color: $text;
+    font-weight: 600;
+  }
+
+  &__sub {
+    color: $muted;
+    font-size: 0.82rem;
+  }
+
+  &__badges {
+    text-align: center;
+    color: $muted;
+    margin-top: 26px;
+
+    strong { color: $violet-electric; }
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+  }
+}

@@ -27,6 +27,44 @@ const isGrandfathered = (completed) =>
 const hasFullCourseAccess = (user, completed) =>
   hasAcademyPlan(user) || isGrandfathered(completed);
 
+// Applique la traduction EN si demandée et disponible (IDEA-026) —
+// repli champ par champ sur le FR ; l'ordre des options de QCM doit être
+// identique à la base (correctIndex partagé), sinon repli complet du quiz.
+const localizeCourse = (course, lang) => {
+  const en = lang === "en" ? course.translations?.en : null;
+  if (!en?.title) return course;
+  const lessons = (course.lessons || []).map((lesson, i) => {
+    const translated = en.lessons?.[i];
+    if (!translated) return lesson;
+    const quiz = (lesson.quiz || []).map((q, j) => {
+      const tq = translated.quiz?.[j];
+      return tq &&
+        Array.isArray(tq.options) &&
+        tq.options.length === (q.options || []).length
+        ? {
+            ...q,
+            question: tq.question || q.question,
+            options: tq.options,
+            explanation: tq.explanation ?? q.explanation,
+          }
+        : q;
+    });
+    return {
+      ...lesson,
+      title: translated.title || lesson.title,
+      content: translated.content || lesson.content,
+      quiz,
+    };
+  });
+  return {
+    ...course,
+    title: en.title,
+    description: en.description || course.description,
+    outcomes: en.outcomes?.length ? en.outcomes : course.outcomes,
+    lessons,
+  };
+};
+
 // ============================== PUBLIC ==============================
 
 // @desc    Catalogue des cours publiés (filtre niveau)
@@ -36,15 +74,18 @@ const getCourses = asyncHandler(async (req, res) => {
   const filter = { status: "published" };
   if (COURSE_LEVELS.includes(req.query.level)) filter.level = req.query.level;
 
-  const courses = await Course.find(filter)
+  const rawCourses = await Course.find(filter)
     .select("-lessons.content")
     .sort({ publishedAt: -1 })
     .lean();
+  const courses = rawCourses.map((course) =>
+    localizeCourse(course, req.query.lang)
+  );
 
   // Catalogue allégé (DEC-035) : titres/durées + MÉTA de quiz (compte) — le
   // contenu des quiz (et donc les bonnes réponses) ne transite JAMAIS ici.
   res.json(
-    courses.map((course) => ({
+    courses.map(({ translations, ...course }) => ({
       ...course,
       quizCount: course.lessons.reduce(
         (sum, lesson) => sum + (lesson.quiz || []).length,
@@ -110,22 +151,30 @@ const getAcademyStats = asyncHandler(async (req, res) => {
 // @route   GET /api/academy/:slug
 // @access  Public (auth optionnelle)
 const getCourseBySlug = asyncHandler(async (req, res) => {
-  const course = await Course.findOne({
+  const rawCourse = await Course.findOne({
     slug: req.params.slug,
     status: "published",
   }).lean();
-  if (!course) {
+  if (!rawCourse) {
     res.status(404);
     throw new Error("Cours introuvable");
   }
+  // Langue demandée par le client (IDEA-026) — repli FR.
+  const course = localizeCourse(rawCourse, req.query.lang);
 
   let completed = [];
+  let videoPositions = {};
+  let notes = {};
   if (req.user) {
     const progress = await Progress.findOne({
       user: req.user._id,
       course: course._id,
     });
     completed = progress?.completedLessons || [];
+    videoPositions = progress?.videoPositions
+      ? Object.fromEntries(progress.videoPositions)
+      : {};
+    notes = progress?.notes ? Object.fromEntries(progress.notes) : {};
   }
   const done = new Set(completed);
   const fullAccess = hasFullCourseAccess(req.user, completed);
@@ -138,11 +187,22 @@ const getCourseBySlug = asyncHandler(async (req, res) => {
     const sequentialOk =
       index === 0 || (req.user && (done.has(index) || done.has(index - 1)));
     const unlocked = Boolean(sequentialOk) && !premiumLocked;
+    // Vidéo (IDEA-025) : fichier privé → flux API ; lien externe → intégration.
+    let video;
+    if (unlocked && lesson.videoUrl) {
+      video = lesson.videoUrl.startsWith("/uploads/videos/")
+        ? { kind: "file", src: `/api/academy/video/${course.slug}/${index}` }
+        : { kind: "embed", src: lesson.videoUrl };
+    }
     return {
       title: lesson.title,
       duration: lesson.duration,
       hasQuiz: (lesson.quiz || []).length > 0,
       questionCount: (lesson.quiz || []).length,
+      hasVideo: Boolean(lesson.videoUrl),
+      video,
+      videoPosition: Number(videoPositions[String(index)]) || 0,
+      note: notes[String(index)] || "",
       unlocked,
       premiumLocked,
       completed: done.has(index),
@@ -323,6 +383,7 @@ const applyCourseBody = (course, body) => {
       title: String(lesson.title || "").trim(),
       duration: Number(lesson.duration) || 10,
       content: String(lesson.content || ""),
+      videoUrl: String(lesson.videoUrl || "").trim(), // IDEA-025
       quiz: Array.isArray(lesson.quiz)
         ? lesson.quiz.map((q) => ({
             question: String(q.question || "").trim(),
@@ -417,10 +478,269 @@ const deleteCourse = asyncHandler(async (req, res) => {
   res.json({ message: "Cours supprimé" });
 });
 
+// ============================== VIDÉO (IDEA-025) ==============================
+
+// @desc    Flux vidéo d'une leçon (contrôle d'accès identique au contenu).
+//          res.sendFile gère les requêtes Range (lecture/avance dans le player).
+// @route   GET /api/academy/video/:slug/:index
+// @access  Privé
+const streamLessonVideo = asyncHandler(async (req, res) => {
+  const course = await Course.findOne({ slug: req.params.slug, status: "published" });
+  const index = Number(req.params.index);
+  const lesson = course?.lessons?.[index];
+  if (!lesson || !lesson.videoUrl?.startsWith("/uploads/videos/")) {
+    res.status(404);
+    throw new Error("Vidéo introuvable");
+  }
+  const progress = await Progress.findOne({ user: req.user._id, course: course._id });
+  const completed = progress?.completedLessons || [];
+  if (index >= FREE_LESSONS && !hasFullCourseAccess(req.user, completed)) {
+    res.status(403);
+    throw new Error("Cette vidéo est réservée aux abonnés Academy");
+  }
+  const path = await import("path");
+  const filePath = path.join(path.resolve(), lesson.videoUrl);
+  res.sendFile(filePath);
+});
+
+// @desc    Mémoriser la position de lecture (reprise — IDEA-025)
+// @route   PUT /api/academy/:slug/position/:index
+// @access  Privé
+const saveVideoPosition = asyncHandler(async (req, res) => {
+  const course = await Course.findOne({ slug: req.params.slug, status: "published" });
+  if (!course) {
+    res.status(404);
+    throw new Error("Cours introuvable");
+  }
+  const seconds = Math.max(0, Math.min(36000, Number(req.body.seconds) || 0));
+  await Progress.updateOne(
+    { user: req.user._id, course: course._id },
+    { $set: { [`videoPositions.${Number(req.params.index) || 0}`]: seconds } },
+    { upsert: true }
+  );
+  res.json({ saved: true });
+});
+
+// @desc    Mes notes personnelles sur une leçon (IDEA-046) — privées
+// @route   PUT /api/academy/:slug/notes/:index
+// @access  Privé
+const saveLessonNote = asyncHandler(async (req, res) => {
+  const course = await Course.findOne({ slug: req.params.slug, status: "published" });
+  if (!course) {
+    res.status(404);
+    throw new Error("Cours introuvable");
+  }
+  const text = String(req.body.text || "").slice(0, 3000);
+  await Progress.updateOne(
+    { user: req.user._id, course: course._id },
+    { $set: { [`notes.${Number(req.params.index) || 0}`]: text } },
+    { upsert: true }
+  );
+  res.json({ saved: true });
+});
+
+// @desc    Uploader une vidéo de leçon (admin) — renvoie le chemin à coller
+// @route   POST /api/admin/academy/videos
+// @access  Admin
+const uploadVideo = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    res.status(400);
+    throw new Error("Aucun fichier reçu");
+  }
+  res.status(201).json({ videoUrl: `/uploads/videos/${req.file.filename}` });
+});
+
+// ============================== CERTIFICATS (IDEA-025) ==============================
+
+// @desc    Mon certificat pour un cours TERMINÉ (créé à la première demande)
+// @route   GET /api/academy/certificate/:slug
+// @access  Privé
+const getCertificate = asyncHandler(async (req, res) => {
+  const course = await Course.findOne({ slug: req.params.slug, status: "published" });
+  if (!course) {
+    res.status(404);
+    throw new Error("Cours introuvable");
+  }
+  const progress = await Progress.findOne({ user: req.user._id, course: course._id });
+  const completedCount = new Set(progress?.completedLessons || []).size;
+  if (completedCount < course.lessons.length) {
+    res.status(403);
+    throw new Error("Terminez toutes les leçons pour obtenir le certificat");
+  }
+  if (!progress.certificateId) {
+    const crypto = await import("crypto");
+    progress.certificateId = crypto.randomBytes(8).toString("hex");
+    progress.certifiedAt = new Date();
+    await progress.save();
+  }
+  res.json({
+    certificateId: progress.certificateId,
+    certifiedAt: progress.certifiedAt,
+    studentName: req.user.profile?.artistName || req.user.name,
+    courseTitle: course.title,
+    courseLevel: course.level,
+    lessonCount: course.lessons.length,
+    minutes: course.lessons.reduce((sum, lesson) => sum + (lesson.duration || 0), 0),
+  });
+});
+
+// @desc    Vérification publique d'un certificat (QR / lien)
+// @route   GET /api/academy/certificate/verify/:certId
+// @access  Public
+const verifyCertificate = asyncHandler(async (req, res) => {
+  const progress = await Progress.findOne({
+    certificateId: String(req.params.certId),
+  }).populate("user", "name profile.artistName");
+  const course = progress && (await Course.findById(progress.course).select("title level"));
+  if (!progress || !course) {
+    res.status(404);
+    throw new Error("Certificat introuvable — il peut avoir été révoqué");
+  }
+  res.json({
+    valid: true,
+    certificateId: progress.certificateId,
+    certifiedAt: progress.certifiedAt,
+    studentName: progress.user?.profile?.artistName || progress.user?.name || "Élève",
+    courseTitle: course.title,
+    courseLevel: course.level,
+  });
+});
+
+// ============================== PARCOURS (IDEA-025) ==============================
+
+// @desc    Parcours guidés publiés (+ progression si connecté)
+// @route   GET /api/academy/paths/list
+// @access  Public (auth optionnelle)
+const getPaths = asyncHandler(async (req, res) => {
+  const { default: LearningPath } = await import("../models/LearningPathModel.js");
+  const paths = await LearningPath.find({ status: "published" })
+    .populate("courses", "title slug level coverImage lessons status")
+    .sort({ createdAt: 1 })
+    .lean();
+
+  let progressByCourse = new Map();
+  if (req.user) {
+    const progressList = await Progress.find({ user: req.user._id });
+    progressByCourse = new Map(
+      progressList.map((p) => [String(p.course), new Set(p.completedLessons).size])
+    );
+  }
+
+  res.json(
+    paths.map((path) => {
+      const courses = (path.courses || []).filter((c) => c && c.status === "published");
+      const done = courses.filter(
+        (c) => (progressByCourse.get(String(c._id)) || 0) >= c.lessons.length
+      ).length;
+      return {
+        _id: path._id,
+        title: path.title,
+        slug: path.slug,
+        description: path.description,
+        level: path.level,
+        courses: courses.map((c) => ({
+          _id: c._id,
+          title: c.title,
+          slug: c.slug,
+          level: c.level,
+          coverImage: c.coverImage,
+          lessonCount: c.lessons.length,
+          completed:
+            (progressByCourse.get(String(c._id)) || 0) >= c.lessons.length,
+        })),
+        completedCourses: done,
+      };
+    })
+  );
+});
+
+// @desc    CRUD des parcours (admin)
+// @route   GET|POST /api/admin/academy/paths, PUT|DELETE /api/admin/academy/paths/:id
+// @access  Admin
+const getAdminPaths = asyncHandler(async (req, res) => {
+  const { default: LearningPath } = await import("../models/LearningPathModel.js");
+  res.json(
+    await LearningPath.find().populate("courses", "title slug").sort({ createdAt: 1 })
+  );
+});
+
+const applyPathBody = (path, body) => {
+  ["title", "slug", "description"].forEach((f) => {
+    if (body[f] !== undefined) path[f] = body[f];
+  });
+  if (COURSE_LEVELS.includes(body.level)) path.level = body.level;
+  if (Array.isArray(body.courses)) path.courses = body.courses;
+  if (["draft", "published"].includes(body.status)) path.status = body.status;
+};
+
+const createPath = asyncHandler(async (req, res) => {
+  const { default: LearningPath } = await import("../models/LearningPathModel.js");
+  const path = new LearningPath({ createdBy: req.user._id });
+  applyPathBody(path, req.body);
+  await path.save();
+  res.status(201).json(path);
+});
+
+const updatePath = asyncHandler(async (req, res) => {
+  const { default: LearningPath } = await import("../models/LearningPathModel.js");
+  const path = await LearningPath.findById(req.params.id);
+  if (!path) {
+    res.status(404);
+    throw new Error("Parcours introuvable");
+  }
+  applyPathBody(path, req.body);
+  await path.save();
+  res.json(path);
+});
+
+const deletePath = asyncHandler(async (req, res) => {
+  const { default: LearningPath } = await import("../models/LearningPathModel.js");
+  await LearningPath.deleteOne({ _id: req.params.id });
+  res.json({ message: "Parcours supprimé" });
+});
+
+// @desc    Générer la traduction anglaise d'un cours (brouillon IA — IDEA-026)
+// @route   POST /api/admin/academy/:id/translate
+// @access  Admin
+const translateCourseAdmin = asyncHandler(async (req, res) => {
+  const course = await Course.findById(req.params.id);
+  if (!course) {
+    res.status(404);
+    throw new Error("Cours introuvable");
+  }
+  const { translateCourse } = await import("../services/translateService.js");
+  const result = await translateCourse(course);
+  course.translations = {
+    en: {
+      title: String(result.title).slice(0, 160),
+      description: String(result.description || "").slice(0, 600),
+      outcomes: (result.outcomes || []).map((o) => String(o).slice(0, 160)).slice(0, 10),
+      lessons: result.lessons.map((lesson) => ({
+        title: String(lesson.title || "").slice(0, 160),
+        content: String(lesson.content || ""),
+        quiz: (lesson.quiz || []).map((q) => ({
+          question: String(q.question || ""),
+          options: (q.options || []).map(String),
+          explanation: String(q.explanation || ""),
+        })),
+      })),
+      translatedAt: new Date(),
+    },
+  };
+  await course.save();
+  await logAdminAction(req.user, "course.translate", {
+    targetType: "Course",
+    targetId: course._id,
+    details: { title: course.title },
+  });
+  res.json(course);
+});
+
 export {
   getCourses,
   getAcademyStats,
   getCourseBySlug,
+  translateCourseAdmin,
   submitQuiz,
   getMyProgress,
   toggleLesson,
@@ -429,4 +749,15 @@ export {
   createCourse,
   updateCourse,
   deleteCourse,
+  streamLessonVideo,
+  saveVideoPosition,
+  saveLessonNote,
+  uploadVideo,
+  getCertificate,
+  verifyCertificate,
+  getPaths,
+  getAdminPaths,
+  createPath,
+  updatePath,
+  deletePath,
 };

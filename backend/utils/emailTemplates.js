@@ -1,23 +1,10 @@
-// Gabarits d'e-mails FR/EN (vérification d'adresse, réinitialisation).
-// La langue vient des préférences utilisateur (fr par défaut — DEC-014).
+// Gabarits d'e-mails FR/EN (vérification d'adresse, réinitialisation,
+// alertes, relances…). La langue vient des préférences utilisateur (fr par
+// défaut — DEC-014). Le gabarit visuel pro (charte Néon Club) est partagé
+// avec la newsletter : utils/emailLayout.js.
+import { emailShell, emailButton } from "./emailLayout.js";
 
-const LAYOUT = (content) => `
-  <div style="background:#06040B;padding:32px 16px;font-family:Arial,Helvetica,sans-serif">
-    <div style="max-width:520px;margin:0 auto;background:#0D0917;border:1px solid #3a2a5c;border-radius:14px;padding:32px">
-      <div style="font-size:22px;font-weight:bold;letter-spacing:1px;color:#F4EFFB;margin-bottom:24px">
-        DECK<span style="color:#A24BFF">LAB</span>
-      </div>
-      ${content}
-      <p style="color:#8d84a8;font-size:12px;margin-top:28px">
-        DeckLab — plateforme internationale pour DJs.
-      </p>
-    </div>
-  </div>`;
-
-const BUTTON = (url, label) => `
-  <a href="${url}" style="display:inline-block;background:#8B2FF5;color:#ffffff;
-     font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:10px;
-     margin:18px 0">${label}</a>`;
+const BUTTON = (url, label) => emailButton(url, label);
 
 const TEXTS = {
   verify: {
@@ -72,9 +59,86 @@ const TEXTS = {
         this email — your password stays unchanged.</p>`,
     },
   },
+  // Alerte de connexion depuis un nouvel appareil (IDEA-028).
+  loginAlert: {
+    fr: {
+      subject: "DeckLab — Nouvelle connexion à votre compte",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Bonjour ${name},</p>
+        <p style="color:#CAC2E0">Une connexion à votre compte DeckLab vient
+        d'avoir lieu depuis un appareil inhabituel :</p>
+        <p style="color:#F4EFFB;font-size:13px;background:#171129;border-radius:8px;padding:12px">
+          ${extra.date || ""}<br/>${extra.userAgent || ""}</p>
+        <p style="color:#CAC2E0">C'était vous ? Tout va bien, ignorez cet e-mail.</p>
+        <p style="color:#CAC2E0">Ce n'était pas vous ? Changez votre mot de passe
+        immédiatement et déconnectez les sessions inconnues :</p>
+        ${BUTTON(url, "Sécuriser mon compte")}`,
+    },
+    en: {
+      subject: "DeckLab — New sign-in to your account",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Hi ${name},</p>
+        <p style="color:#CAC2E0">Your DeckLab account was just signed in to
+        from an unusual device:</p>
+        <p style="color:#F4EFFB;font-size:13px;background:#171129;border-radius:8px;padding:12px">
+          ${extra.date || ""}<br/>${extra.userAgent || ""}</p>
+        <p style="color:#CAC2E0">Was it you? All good — ignore this email.</p>
+        <p style="color:#CAC2E0">Wasn't you? Change your password now and
+        sign out unknown sessions:</p>
+        ${BUTTON(url, "Secure my account")}`,
+    },
+  },
+  // Relance avant échéance d'abonnement (IDEA-023) — extra: { days, plan }.
+  renewal: {
+    fr: {
+      subject: "DeckLab — Votre abonnement expire bientôt",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Bonjour ${name},</p>
+        <p style="color:#CAC2E0">Votre abonnement <strong style="color:#F4EFFB">${extra.plan || ""}</strong>
+        expire dans <strong style="color:#F4EFFB">${extra.days} jour${extra.days > 1 ? "s" : ""}</strong>.
+        Renouvelez-le pour conserver vos formations, crédits IA et avantages :</p>
+        ${BUTTON(url, "Renouveler mon abonnement")}
+        <p style="color:#8d84a8;font-size:13px">Sans renouvellement, votre compte
+        repassera automatiquement en offre gratuite — vos données restent conservées.</p>`,
+    },
+    en: {
+      subject: "DeckLab — Your subscription expires soon",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Hi ${name},</p>
+        <p style="color:#CAC2E0">Your <strong style="color:#F4EFFB">${extra.plan || ""}</strong>
+        subscription expires in <strong style="color:#F4EFFB">${extra.days} day${extra.days > 1 ? "s" : ""}</strong>.
+        Renew to keep your courses, AI credits and perks:</p>
+        ${BUTTON(url, "Renew my subscription")}
+        <p style="color:#8d84a8;font-size:13px">Without renewal your account
+        automatically returns to the free plan — your data is kept.</p>`,
+    },
+  },
+  subExpired: {
+    fr: {
+      subject: "DeckLab — Votre abonnement a expiré",
+      body: (name, url) => `
+        <p style="color:#CAC2E0">Bonjour ${name},</p>
+        <p style="color:#CAC2E0">Votre abonnement DeckLab a expiré : votre compte
+        est repassé en offre gratuite. Vos données et votre progression sont
+        conservées — réabonnez-vous quand vous voulez :</p>
+        ${BUTTON(url, "Me réabonner")}`,
+    },
+    en: {
+      subject: "DeckLab — Your subscription has expired",
+      body: (name, url) => `
+        <p style="color:#CAC2E0">Hi ${name},</p>
+        <p style="color:#CAC2E0">Your DeckLab subscription has expired: your
+        account is back on the free plan. Your data and progress are kept —
+        resubscribe anytime:</p>
+        ${BUTTON(url, "Resubscribe")}`,
+    },
+  },
 };
 
-export const buildEmail = (type, lang, { name, url }) => {
+export const buildEmail = (type, lang, params) => {
   const t = TEXTS[type][lang === "en" ? "en" : "fr"];
-  return { subject: t.subject, html: LAYOUT(t.body(name, url)) };
+  return {
+    subject: t.subject,
+    html: emailShell(t.body(params.name, params.url, params), { lang }),
+  };
 };

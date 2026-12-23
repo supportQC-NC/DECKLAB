@@ -3,6 +3,7 @@
 // programme en timeline verticale (validé / débloqué / verrouillé),
 // encart « comment ça marche ».
 import { Link, useParams } from "react-router-dom";
+import usePageTitle from "../../hooks/usePageTitle";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import {
@@ -24,7 +25,11 @@ const CourseScreen = () => {
   const { t, i18n } = useTranslation();
   const { slug } = useParams();
   const { userInfo } = useSelector((state) => state.auth);
-  const { data: course, isLoading, error } = useGetCourseQuery(slug);
+  const { data: course, isLoading, error } = useGetCourseQuery({
+    slug,
+    lang: i18n.resolvedLanguage === "en" ? "en" : "",
+  });
+  usePageTitle(course?.title);
 
   if (isLoading) {
     return (
@@ -100,6 +105,12 @@ const CourseScreen = () => {
               <span className="dl-academy__meta">
                 {done.size}/{course.lessons.length} — {pct}% {t("academy.completed")}
               </span>
+              {/* Certificat de fin de cours (IDEA-025) */}
+              {pct === 100 && (
+                <Link to={`/certificate/${course.slug}`} className="dl-pill dl-pill--ok">
+                  🎓 {t("certificate.get")}
+                </Link>
+              )}
             </div>
           )}
 
@@ -115,7 +126,7 @@ const CourseScreen = () => {
                 : t("academy.continue")}
             </Button>
             {course.fullAccess === false && (
-              <Button variant="secondary" to="/#pricing">
+              <Button variant="secondary" to="/pricing">
                 {t("academy.unlockAll")}
               </Button>
             )}

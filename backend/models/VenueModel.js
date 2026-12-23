@@ -81,12 +81,17 @@ const venueSchema = new mongoose.Schema(
     isPublished: { type: Boolean, default: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // pro contrôlant la fiche
+    // Provenance (IDEA-027) : import de source ouverte autorisée (attribution
+    // obligatoire — ODbL pour OpenStreetMap) ou proposition communautaire.
+    source: { type: String, enum: ["manual", "osm", "community"], default: "manual" },
+    sourceId: String, // ex. "node/123456" — évite les doublons de ré-import
   },
   { timestamps: true }
 );
 
 venueSchema.index({ location: "2dsphere" });
 venueSchema.index({ name: "text", city: "text" });
+venueSchema.index({ sourceId: 1 }, { sparse: true });
 
 const Venue = mongoose.model("Venue", venueSchema);
 export default Venue;

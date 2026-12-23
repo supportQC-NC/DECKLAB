@@ -33,6 +33,13 @@ const {
 } = adminContestApi;
 
 const STATUSES = ["draft", "open", "voting", "closed"];
+// Couleur NETTE par statut : on voit l'état d'un coup d'œil.
+const STATUS_PILL = {
+  draft: "",
+  open: "dl-pill--ok",
+  voting: "dl-pill--violet",
+  closed: "dl-pill--off",
+};
 
 const AdminContestsScreen = () => {
   const { t } = useTranslation();
@@ -114,17 +121,33 @@ const AdminContestsScreen = () => {
                   <td>{contest.title}</td>
                   <td>{contest.entryCount}</td>
                   <td>
-                    {STATUSES.map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        className={`dl-pill${contest.status === status ? " dl-pill--ok" : ""}`}
-                        style={{ marginRight: 4 }}
-                        onClick={() => updateContest({ id: contest._id, status })}
+                    <div className="dl-status-cell">
+                      <span className={`dl-pill ${STATUS_PILL[contest.status]}`}>
+                        {t(`contest.admin.statuses.${contest.status}`)}
+                      </span>
+                      <select
+                        value={contest.status}
+                        aria-label={t("contest.admin.changeStatus")}
+                        onChange={(e) => {
+                          const status = e.target.value;
+                          if (status === contest.status) return;
+                          if (
+                            status === "closed" &&
+                            !window.confirm(t("contest.admin.confirmClose"))
+                          ) {
+                            e.target.value = contest.status;
+                            return;
+                          }
+                          updateContest({ id: contest._id, status });
+                        }}
                       >
-                        {t(`contest.admin.statuses.${status}`)}
-                      </button>
-                    ))}
+                        {STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {t(`contest.admin.statuses.${status}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </td>
                 </tr>
               ))}

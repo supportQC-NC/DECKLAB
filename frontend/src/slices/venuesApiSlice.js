@@ -102,6 +102,25 @@ export const venuesApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["AdminClaims", "AdminVenues", "MyVenues", "AdminLogs"],
     }),
+    // ===== DJ Map v2 (IDEA-027) =====
+    suggestVenue: builder.mutation({
+      query: (data) => ({ url: "/api/venues/suggest", method: "POST", body: data }),
+    }),
+    osmPreview: builder.mutation({
+      query: (data) => ({
+        url: `${ADMIN_URL}/venues/osm/preview`,
+        method: "POST",
+        body: data,
+      }),
+    }),
+    osmImport: builder.mutation({
+      query: (data) => ({
+        url: `${ADMIN_URL}/venues/osm/import`,
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["AdminVenues"],
+    }),
   }),
 });
 
@@ -123,4 +142,7 @@ export const {
   useDeleteVenueMutation,
   useGetAdminClaimsQuery,
   useHandleClaimMutation,
+  useSuggestVenueMutation,
+  useOsmPreviewMutation,
+  useOsmImportMutation,
 } = venuesApiSlice;

@@ -1,36 +1,73 @@
-// screens/HomeScreen/sections/PricingSection.jsx — Section 10 : formules.
-// Dynamique depuis la configuration admin (DEC-019) — une seule source de
-// vérité. Pas de tarifs : non définis à ce jour (CLAUDE.md §9).
-import { useState } from "react";
-import { useSelector } from "react-redux";
+// screens/HomeScreen/sections/PricingSection.jsx — Section 10 : TEASER des
+// offres (demande propriétaire) : deux blocs bien séparés DJ / Établissements,
+// « à partir de … XPF / mois », mention annuel avec mois offerts, boutons
+// « En savoir plus » et « Découvrir les offres » vers /pricing.
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RiCheckLine } from "react-icons/ri";
-import { useGetPlansQuery } from "../../../slices/plansApiSlice";
-import { useCheckoutMutation } from "../../../slices/paymentsApiSlice";
+import WaveLoader from "../../../components/common/WaveLoader/WaveLoader";
 import Button from "../../../components/common/Button/Button";
+import Reveal from "../../../components/common/Reveal/Reveal";
 import SectionTitle from "../../../components/common/SectionTitle/SectionTitle";
-import SoonBadge from "../../../components/common/SoonBadge/SoonBadge";
+import { useGetPlansQuery } from "../../../slices/plansApiSlice";
+import { detectCurrency, formatPrice } from "../../../constants";
 import "./PricingSection.scss";
 
 const PricingSection = () => {
-  const { t, i18n } = useTranslation();
-  const lang = (i18n.resolvedLanguage || "fr").slice(0, 2);
+  const { t } = useTranslation();
   const { data: plans, isLoading } = useGetPlansQuery();
-  const { userInfo } = useSelector((state) => state.auth);
-  const [checkout, { isLoading: paying }] = useCheckoutMutation();
-  const [payError, setPayError] = useState(null);
+  // Devise selon la localisation (NC → XPF, Europe → EUR, reste → USD).
+  const currency = useMemo(detectCurrency, []);
 
-  const subscribe = async (plan) => {
-    setPayError(null);
-    try {
-      const res = await checkout({ plan: plan.key }).unwrap();
-      window.location.href = res.checkoutUrl;
-    } catch (err) {
-      setPayError(err?.data?.message || t("auth.errors.generic"));
-    }
-  };
+  const teaser = useMemo(() => {
+    const list = plans || [];
+    const byAudience = (audience) => {
+      const paid = list.filter(
+        (plan) => plan.audience === audience && plan.priceMonthly > 0
+      );
+      const minEur = paid.length
+        ? Math.min(...paid.map((plan) => plan.priceMonthly))
+        : null;
+      const freeMonths = paid.length
+        ? Math.max(...paid.map((plan) => plan.yearlyFreeMonths ?? 2))
+        : 0;
+      const hasFree = list.some(
+        (plan) => plan.audience === audience && !plan.priceMonthly
+      );
+      return { minEur, freeMonths, hasFree, count: list.filter((p) => p.audience === audience).length };
+    };
+    return { dj: byAudience("dj"), venue: byAudience("venue") };
+  }, [plans]);
 
-  const pick = (plan, fr, en) => (lang === "en" ? plan[en] || plan[fr] : plan[fr]);
+  const renderGroup = (groupKey, group, anchor, delay) => (
+    <Reveal delay={delay}>
+      <article className={`dl-pricing__teaser is-${groupKey}`}>
+        <span className="dl-pricing__teaser-icon" aria-hidden="true">
+          {groupKey === "dj" ? "🎧" : "🏟️"}
+        </span>
+        <h3>{t(`pricing.teaser.${groupKey}Title`)}</h3>
+        <p>{t(`pricing.teaser.${groupKey}Text`)}</p>
+
+        {group.hasFree && <span className="dl-pricing__teaser-free">{t("pricing.teaser.freeIncluded")}</span>}
+
+        {group.minEur != null && (
+          <p className="dl-pricing__teaser-price">
+            {t("pricing.teaser.from")} <strong>{formatPrice(group.minEur, currency)}</strong>{" "}
+            / {t("pricing.perMonth")}
+          </p>
+        )}
+        {group.freeMonths > 0 && (
+          <p className="dl-pricing__teaser-yearly">
+            🎁 {t("pricing.teaser.yearly", { count: group.freeMonths })}
+          </p>
+        )}
+
+        <Button variant="secondary" to={`/pricing#${anchor}`}>
+          {t("pricing.teaser.more")}
+        </Button>
+      </article>
+    </Reveal>
+  );
 
   return (
     <section id="pricing" className="dl-pricing">
@@ -38,65 +75,33 @@ const PricingSection = () => {
         <SectionTitle
           eyebrow={t("pricing.eyebrow")}
           title={t("pricing.title")}
-          desc={t("pricing.desc")}
+          desc={t("pricing.teaser.desc")}
           align="center"
         />
 
-        {isLoading && <p className="dl-pricing__disclaimer">{t("admin.loading")}</p>}
+        {isLoading && <WaveLoader />}
 
         {plans && plans.length > 0 && (
-          <div className="dl-pricing__grid">
-            {plans.map((plan) => (
-              <article
-                key={plan.key}
-                className={`dl-pricing__card${
-                  plan.isFeatured ? " dl-pricing__card--featured" : ""
-                }`}
-              >
-                <h3>{pick(plan, "nameFr", "nameEn")}</h3>
-                <p className="dl-pricing__for">{pick(plan, "taglineFr", "taglineEn")}</p>
-                <p className="dl-pricing__price">
-                  {plan.priceMonthly ? (
-                    <>
-                      {plan.priceMonthly.toFixed(2).replace(".00", "")} €
-                      <span> / {t("pricing.perMonth")}</span>
-                    </>
-                  ) : (
-                    t("pricing.free")
-                  )}
-                </p>
-                <ul>
-                  {(lang === "en" && plan.featuresEn?.length
-                    ? plan.featuresEn
-                    : plan.featuresFr
-                  ).map((feature) => (
-                    <li key={feature}>
-                      <RiCheckLine aria-hidden="true" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-                {userInfo && plan.priceMonthly > 0 ? (
-                  <Button
-                    variant={plan.isFeatured ? "primary" : "secondary"}
-                    onClick={() => subscribe(plan)}
-                    disabled={paying}
-                  >
-                    {userInfo.subscription?.status === "active" &&
-                    userInfo.subscription?.plan === plan.key
-                      ? t("payment.current")
-                      : t("payment.subscribe")}
-                  </Button>
-                ) : (
-                  <SoonBadge />
-                )}
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="dl-pricing__teasers">
+              {renderGroup("dj", teaser.dj, "dj", 0)}
+              {renderGroup("venue", teaser.venue, "pro", 120)}
+            </div>
+
+            <Reveal delay={200}>
+              <div className="dl-pricing__cta">
+                <Button variant="primary" to="/pricing">
+                  {t("pricing.teaser.discover")}
+                </Button>
+              </div>
+            </Reveal>
+          </>
         )}
 
-        {payError && <p className="dl-admin-page__error" style={{ maxWidth: 560, margin: "18px auto 0" }}>{payError}</p>}
-        <p className="dl-pricing__disclaimer">{t("pricing.disclaimer")}</p>
+        <p className="dl-pricing__disclaimer">
+          {t("pricing.disclaimer")}{" "}
+          <Link to="/pricing">{t("pricing.teaser.allDetails")} →</Link>
+        </p>
       </div>
     </section>
   );

@@ -8,9 +8,9 @@ export const blogApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     // ===== Public =====
     getArticles: builder.query({
-      query: ({ page = 1, category = "" } = {}) => ({
+      query: ({ page = 1, category = "", lang = "" } = {}) => ({
         url: BLOG_URL,
-        params: { page, category },
+        params: { page, category, lang },
       }),
       providesTags: ["Articles"],
     }),
@@ -18,8 +18,12 @@ export const blogApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: `${BLOG_URL}/categories` }),
       providesTags: ["Categories"],
     }),
+    // Accepte un slug seul (FR) ou { slug, lang } — traduction (IDEA-026).
     getArticle: builder.query({
-      query: (slug) => ({ url: `${BLOG_URL}/${slug}` }),
+      query: (arg) => {
+        const { slug, lang = "" } = typeof arg === "string" ? { slug: arg } : arg;
+        return { url: `${BLOG_URL}/${slug}`, params: { lang } };
+      },
     }),
 
     // ===== Admin =====
@@ -52,6 +56,13 @@ export const blogApiSlice = apiSlice.injectEndpoints({
         method: "DELETE",
       }),
       invalidatesTags: ["AdminArticles", "Articles", "AdminLogs"],
+    }),
+    translateArticle: builder.mutation({
+      query: (id) => ({
+        url: `${ADMIN_BLOG_URL}/articles/${id}/translate`,
+        method: "POST",
+      }),
+      invalidatesTags: ["AdminArticles", "Articles"],
     }),
     uploadBlogImage: builder.mutation({
       query: (formData) => ({
@@ -86,6 +97,7 @@ export const {
   useCreateArticleMutation,
   useUpdateArticleMutation,
   useDeleteArticleMutation,
+  useTranslateArticleMutation,
   useUploadBlogImageMutation,
   useCreateCategoryMutation,
   useDeleteCategoryMutation,

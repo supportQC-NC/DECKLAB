@@ -168,13 +168,14 @@
 
   &__chip {
     font-family: $font-mono;
-    font-size: 0.58rem;
-    letter-spacing: 0.14em;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    padding: 4px 9px;
+    padding: 4px 10px;
     border-radius: 99px;
-    border: 1px solid $line-soft;
-    color: $muted;
+    border: 1px solid $line;
+    color: $text;
+    background: rgba(255, 255, 255, 0.05);
 
     &--ai {
       color: $magenta;
@@ -703,5 +704,32 @@
   50% {
     color: $violet-electric;
     text-shadow: $glow-violet;
+  }
+}
+
+// ===== Étoile de favori sur les cartes d'outils (IDEA-046) =====
+.dl-tools__card {
+  position: relative;
+}
+
+.dl-tools__fav {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #8d84a8;
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 2;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.2);
+    color: #facc15;
+  }
+
+  &.is-on {
+    color: #facc15;
   }
 }

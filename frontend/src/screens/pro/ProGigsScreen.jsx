@@ -235,6 +235,14 @@ const ProGigsScreen = () => {
                         {t("booking.proposedRate")} : {app.proposedRate} €
                       </p>
                     )}
+                    {app.crew && (
+                      <p style={{ color: "#E879F9", fontSize: "0.85rem" }}>
+                        🎛️ {t("crews.applicationBadge", { name: app.crew.name })} —{" "}
+                        {(app.crew.members || [])
+                          .map((m) => m.profile?.artistName || m.name)
+                          .join(", ")}
+                      </p>
+                    )}
                     <div className="dl-tool__row">
                       <button
                         type="button"

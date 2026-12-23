@@ -50,6 +50,21 @@ export const partyApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Party"],
     }),
+    banPartyClient: builder.mutation({
+      query: ({ id, clientToken, minutes, reason }) => ({
+        url: `/api/party/manage/${id}/bans`,
+        method: "POST",
+        body: { clientToken, minutes, reason },
+      }),
+      invalidatesTags: ["Party"],
+    }),
+    unbanPartyClient: builder.mutation({
+      query: ({ id, token }) => ({
+        url: `/api/party/manage/${id}/bans/${token}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Party"],
+    }),
   }),
 });
 
@@ -62,4 +77,6 @@ export const {
   useGetPartyAsHostQuery,
   useUpdatePartyMutation,
   useUpdatePartyRequestMutation,
+  useBanPartyClientMutation,
+  useUnbanPartyClientMutation,
 } = partyApiSlice;

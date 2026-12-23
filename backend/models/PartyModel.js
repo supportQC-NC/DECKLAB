@@ -14,6 +14,16 @@ const partySchema = new mongoose.Schema(
     status: { type: String, enum: ["open", "closed"], default: "open", index: true },
     // Le DJ peut suspendre les nouvelles demandes sans fermer la session.
     requestsEnabled: { type: Boolean, default: true },
+    // Exclusions anti-abus décidées par l'hôte : un appareil (jeton client)
+    // banni temporairement (until) ou définitivement (until: null).
+    bans: [
+      {
+        clientToken: { type: String, required: true },
+        until: { type: Date, default: null }, // null = définitif (durée de la soirée)
+        reason: { type: String, trim: true, maxlength: 120 },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     expiresAt: { type: Date, required: true }, // purge auto (24 h)
   },
   { timestamps: true }

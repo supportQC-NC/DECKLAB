@@ -5,6 +5,20 @@ import logAdminAction from "../services/adminLogService.js";
 
 const PAGE_SIZE = 12;
 
+// Applique la traduction EN si demandée et disponible (IDEA-026).
+const localizeArticle = (article, lang) => {
+  const doc = article.toObject ? article.toObject() : article;
+  const en = lang === "en" ? doc.translations?.en : null;
+  const { translations, ...rest } = doc;
+  if (!en?.title) return rest;
+  return {
+    ...rest,
+    title: en.title,
+    excerpt: en.excerpt || rest.excerpt,
+    content: en.content || rest.content,
+  };
+};
+
 // ============================== PUBLIC ==============================
 
 // @desc    Articles publiés (paginés, filtre catégorie)
@@ -28,7 +42,12 @@ const getPublishedArticles = asyncHandler(async (req, res) => {
     .skip((page - 1) * PAGE_SIZE)
     .limit(PAGE_SIZE);
 
-  res.json({ articles, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+  res.json({
+    articles: articles.map((article) => localizeArticle(article, req.query.lang)),
+    page,
+    pages: Math.ceil(total / PAGE_SIZE) || 1,
+    total,
+  });
 });
 
 // @desc    Catégories (pour le filtre public)
@@ -55,7 +74,7 @@ const getArticleBySlug = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Article introuvable");
   }
-  res.json(article);
+  res.json(localizeArticle(article, req.query.lang));
 });
 
 // ============================== ADMIN ==============================
@@ -202,7 +221,36 @@ const deleteCategory = asyncHandler(async (req, res) => {
   res.json({ message: "Catégorie supprimée" });
 });
 
+// @desc    Générer la traduction anglaise d'un article (brouillon IA — IDEA-026)
+// @route   POST /api/admin/blog/articles/:id/translate
+// @access  Admin
+const translateArticleAdmin = asyncHandler(async (req, res) => {
+  const article = await Article.findById(req.params.id);
+  if (!article) {
+    res.status(404);
+    throw new Error("Article introuvable");
+  }
+  const { translateArticle } = await import("../services/translateService.js");
+  const result = await translateArticle(article);
+  article.translations = {
+    en: {
+      title: String(result.title).slice(0, 160),
+      excerpt: String(result.excerpt || "").slice(0, 300),
+      content: String(result.content || ""),
+      translatedAt: new Date(),
+    },
+  };
+  await article.save();
+  await logAdminAction(req.user, "article.translate", {
+    targetType: "Article",
+    targetId: article._id,
+    details: { title: article.title },
+  });
+  res.json(article);
+});
+
 export {
+  translateArticleAdmin,
   getPublishedArticles,
   getPublicCategories,
   getArticleBySlug,

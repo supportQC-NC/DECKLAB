@@ -24,6 +24,9 @@ const lessonSchema = new mongoose.Schema(
     title: { type: String, required: true, trim: true, maxlength: 160 },
     duration: { type: Number, min: 1, default: 10 }, // minutes estimées
     content: { type: String, required: true }, // Markdown
+    // Vidéo de leçon (IDEA-025) : fichier uploadé (/uploads/videos/…, servi
+    // via l'API après contrôle d'accès) OU lien YouTube/Vimeo à intégrer.
+    videoUrl: { type: String, trim: true },
     quiz: { type: [quizQuestionSchema], default: [] }, // réussite = déblocage (DEC-025)
   },
   { _id: false }
@@ -63,6 +66,38 @@ const courseSchema = new mongoose.Schema(
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: Date,
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    // ===== Traductions du contenu (IDEA-026) — repli FR si absentes. =====
+    // lessons/quiz par INDEX parallèle au contenu de base ; l'ordre des options
+    // de QCM doit être conservé (correctIndex partagé avec la base).
+    translations: {
+      en: {
+        title: { type: String, trim: true },
+        description: { type: String, trim: true },
+        outcomes: { type: [String], default: undefined },
+        lessons: {
+          type: [
+            {
+              _id: false,
+              title: String,
+              content: String,
+              quiz: {
+                type: [
+                  {
+                    _id: false,
+                    question: String,
+                    options: [String],
+                    explanation: String,
+                  },
+                ],
+                default: undefined,
+              },
+            },
+          ],
+          default: undefined,
+        },
+        translatedAt: Date,
+      },
+    },
   },
   { timestamps: true }
 );

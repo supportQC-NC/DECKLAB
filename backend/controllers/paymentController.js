@@ -41,7 +41,10 @@ const checkout = asyncHandler(async (req, res) => {
     planKey = `credits_${pack.credits}`;
     priceEur = pack.priceEur;
     packCredits = pack.credits;
-  } else {
+  }
+
+  let billing = "monthly";
+  if (req.body.creditPack === undefined) {
     const plan = await Plan.findOne({ key: req.body.plan, isEnabled: true });
     if (!plan || !plan.priceMonthly || plan.priceMonthly <= 0) {
       res.status(400);
@@ -49,6 +52,29 @@ const checkout = asyncHandler(async (req, res) => {
     }
     planKey = plan.key;
     priceEur = plan.priceMonthly;
+    // Paiement à l'année : 12 mois au prix de (12 − mois offerts).
+    if (req.body.billing === "yearly") {
+      billing = "yearly";
+      const freeMonths = Math.min(Math.max(plan.yearlyFreeMonths ?? 2, 0), 3);
+      priceEur = Math.round(plan.priceMonthly * (12 - freeMonths) * 100) / 100;
+    }
+  }
+
+  // Code promo (IDEA-023) : abonnements uniquement, remise en pourcentage.
+  let promoCode;
+  let discountEur = 0;
+  if (type === "subscription" && req.body.promoCode) {
+    const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+    const promo = await PromoCode.findOne({
+      code: String(req.body.promoCode).trim().toUpperCase(),
+    });
+    if (!promo || !promo.isUsableFor(planKey)) {
+      res.status(400);
+      throw new Error("Code promo invalide ou expiré");
+    }
+    discountEur = Math.round(priceEur * promo.percentOff) / 100;
+    priceEur = Math.round((priceEur - discountEur) * 100) / 100;
+    promoCode = promo.code;
   }
 
   const reference = `DL-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
@@ -58,10 +84,13 @@ const checkout = asyncHandler(async (req, res) => {
     user: req.user._id,
     type,
     plan: planKey,
+    billing,
     credits: packCredits,
     reference,
     amountXpf,
     priceEur,
+    promoCode,
+    discountEur: discountEur || undefined,
     sandbox: isSandbox(),
   });
 
@@ -89,8 +118,28 @@ const checkout = asyncHandler(async (req, res) => {
   res.json({ checkoutUrl: link.checkoutUrl, reference, amountXpf });
 });
 
+// Numéro de facture séquentiel (IDEA-023) — compteur atomique en Settings.
+const assignInvoiceNumber = async (payment) => {
+  if (payment.invoiceNumber) return;
+  const { default: Setting } = await import("../models/SettingModel.js");
+  const counter = await Setting.findOneAndUpdate(
+    { key: "invoice.counter" },
+    { $inc: { value: 1 } },
+    { new: true, upsert: true, setDefaultsOnInsert: true }
+  );
+  const n = Number(counter.value) || 1;
+  payment.invoiceNumber = `FA-${new Date().getFullYear()}-${String(n).padStart(5, "0")}`;
+  await payment.save();
+};
+
 // Applique un paiement encaissé : crédits OU abonnement (webhook / relecture).
 const activateSubscription = async (payment) => {
+  // Facturation + consommation du code promo (une fois, à l'encaissement).
+  await assignInvoiceNumber(payment);
+  if (payment.promoCode) {
+    const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+    await PromoCode.updateOne({ code: payment.promoCode }, { $inc: { uses: 1 } });
+  }
   if (payment.type === "credits") {
     await addPurchasedCredits(payment.user, payment.credits, payment.reference);
     await notify(payment.user, {
@@ -104,6 +153,7 @@ const activateSubscription = async (payment) => {
   const user = await User.findById(payment.user).select("subscription");
   const currentUntil = user?.subscription?.until ? new Date(user.subscription.until) : null;
   const base = currentUntil && currentUntil > new Date() ? currentUntil : new Date();
+  const durationDays = payment.billing === "yearly" ? 365 : 30;
   await User.updateOne(
     { _id: payment.user },
     {
@@ -111,9 +161,11 @@ const activateSubscription = async (payment) => {
         plan: payment.plan,
         status: "active",
         since: user?.subscription?.since || new Date(),
-        until: new Date(base.getTime() + 30 * 24 * 60 * 60 * 1000),
+        until: new Date(base.getTime() + durationDays * 24 * 60 * 60 * 1000),
         lastPaymentRef: payment.reference,
         reminded: false,
+        reminded7: false,
+        reminded1: false,
       },
     }
   );
@@ -227,4 +279,160 @@ const getAdminPayments = asyncHandler(async (req, res) => {
   res.json(payments);
 });
 
-export { checkout, webhook, getStatus, getMyPayments, getAdminPayments };
+// @desc    Facture d'un paiement encaissé (propriétaire ou admin)
+// @route   GET /api/payments/invoice/:reference
+// @access  Privé
+const getInvoice = asyncHandler(async (req, res) => {
+  const payment = await Payment.findOne({ reference: req.params.reference }).populate(
+    "user",
+    "name email profile.country profile.city"
+  );
+  const isOwner = payment && String(payment.user?._id) === String(req.user._id);
+  const isAdmin = ["admin", "superadmin"].includes(req.user.role);
+  if (!payment || (!isOwner && !isAdmin)) {
+    res.status(404);
+    throw new Error("Facture introuvable");
+  }
+  if (payment.status !== "captured" && payment.status !== "refunded") {
+    res.status(400);
+    throw new Error("Ce paiement n'a pas été encaissé — aucune facture");
+  }
+  if (!payment.invoiceNumber) await assignInvoiceNumber(payment);
+
+  // Coordonnées du vendeur gérées en admin (Paramètres → legal.seller).
+  const { default: Setting } = await import("../models/SettingModel.js");
+  const seller = await Setting.findOne({ key: "legal.seller" });
+
+  res.json({
+    invoiceNumber: payment.invoiceNumber,
+    date: payment.updatedAt,
+    reference: payment.reference,
+    status: payment.status,
+    sandbox: payment.sandbox,
+    seller: seller?.value || "DeckLab — [À COMPLÉTER : raison sociale, adresse, RIDET/SIRET]",
+    buyer: {
+      name: payment.user?.name || "Client supprimé",
+      email: payment.user?.email || "",
+      location: [payment.user?.profile?.city, payment.user?.profile?.country]
+        .filter(Boolean)
+        .join(", "),
+    },
+    line:
+      payment.type === "credits"
+        ? `Pack de ${payment.credits} crédits IA DeckLab`
+        : `Abonnement DeckLab « ${payment.plan} » — 30 jours`,
+    priceEur: payment.priceEur,
+    discountEur: payment.discountEur || 0,
+    promoCode: payment.promoCode || null,
+    amountXpf: payment.amountXpf,
+  });
+});
+
+// @desc    Vérifier un code promo avant paiement (retour du prix remisé)
+// @route   POST /api/payments/promo/check
+// @access  Privé
+const checkPromo = asyncHandler(async (req, res) => {
+  const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+  const plan = await Plan.findOne({ key: req.body.plan, isEnabled: true });
+  const promo = await PromoCode.findOne({
+    code: String(req.body.code || "").trim().toUpperCase(),
+  });
+  if (!plan || !promo || !promo.isUsableFor(plan.key)) {
+    res.status(400);
+    throw new Error("Code promo invalide ou expiré");
+  }
+  const discounted =
+    Math.round(plan.priceMonthly * (100 - promo.percentOff)) / 100;
+  res.json({ code: promo.code, percentOff: promo.percentOff, priceEur: discounted });
+});
+
+// @desc    Infos sur la période d'essai (configurable en admin : trial.days, trial.plan)
+// @route   GET /api/payments/trial/info
+// @access  Public
+const getTrialInfo = asyncHandler(async (req, res) => {
+  const { getTrialConfig } = await import("../services/trialService.js");
+  res.json(await getTrialConfig());
+});
+
+// @desc    Démarrer la période d'essai — UNE SEULE par adresse e-mail, à vie
+//          (registre TrialEmail durable, survit à la suppression du compte).
+// @route   POST /api/payments/trial
+// @access  Privé
+const startTrial = asyncHandler(async (req, res) => {
+  const { activateTrial } = await import("../services/trialService.js");
+  const user = await User.findById(req.user._id);
+  let result;
+  try {
+    result = await activateTrial(user);
+  } catch (error) {
+    res.status(error.statusCode || 400);
+    throw error;
+  }
+  await resetMonthlyToPlan(user._id);
+  await notify(user._id, {
+    type: "subscription",
+    title: `🎁 Essai gratuit activé pour ${result.days} jours — profitez-en !`,
+    link: "/profile",
+  });
+  res.json({ subscription: user.subscription });
+});
+
+// ============================== ADMIN : CODES PROMO ==============================
+
+// @desc    Lister / créer / modifier / supprimer les codes promo
+// @route   GET|POST /api/admin/promos, PUT|DELETE /api/admin/promos/:id
+// @access  Admin
+const getPromos = asyncHandler(async (req, res) => {
+  const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+  res.json(await PromoCode.find().sort({ createdAt: -1 }));
+});
+
+const createPromo = asyncHandler(async (req, res) => {
+  const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+  const promo = await PromoCode.create({
+    code: req.body.code,
+    percentOff: Number(req.body.percentOff),
+    maxUses: Number(req.body.maxUses) || 0,
+    validUntil: req.body.validUntil || undefined,
+    plans: Array.isArray(req.body.plans) ? req.body.plans : [],
+    createdBy: req.user._id,
+  });
+  res.status(201).json(promo);
+});
+
+const updatePromo = asyncHandler(async (req, res) => {
+  const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+  const promo = await PromoCode.findById(req.params.id);
+  if (!promo) {
+    res.status(404);
+    throw new Error("Code promo introuvable");
+  }
+  if (req.body.isActive !== undefined) promo.isActive = Boolean(req.body.isActive);
+  if (req.body.percentOff !== undefined) promo.percentOff = Number(req.body.percentOff);
+  if (req.body.maxUses !== undefined) promo.maxUses = Number(req.body.maxUses) || 0;
+  if (req.body.validUntil !== undefined) promo.validUntil = req.body.validUntil || undefined;
+  await promo.save();
+  res.json(promo);
+});
+
+const deletePromo = asyncHandler(async (req, res) => {
+  const { default: PromoCode } = await import("../models/PromoCodeModel.js");
+  await PromoCode.deleteOne({ _id: req.params.id });
+  res.json({ message: "Code supprimé" });
+});
+
+export {
+  checkout,
+  webhook,
+  getStatus,
+  getMyPayments,
+  getAdminPayments,
+  getInvoice,
+  checkPromo,
+  getTrialInfo,
+  startTrial,
+  getPromos,
+  createPromo,
+  updatePromo,
+  deletePromo,
+};

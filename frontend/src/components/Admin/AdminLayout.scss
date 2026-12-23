@@ -324,7 +324,7 @@
   }
 }
 
-// Pastilles de rôle / état
+// Pastilles de rôle / état — contraste renforcé partout (DEC-053).
 .dl-pill {
   display: inline-block;
   font-family: $font-mono;
@@ -334,7 +334,8 @@
   border-radius: 999px;
   padding: 3px 10px;
   border: 1px solid $line;
-  color: $muted;
+  color: $text;
+  background: rgba(255, 255, 255, 0.05);
 
   &--superadmin,
   &--admin {
@@ -345,10 +346,48 @@
   &--ok {
     color: #9af0c8;
     border-color: rgba(70, 220, 150, 0.4);
+    background: rgba(70, 220, 150, 0.1);
   }
 
   &--off {
     color: #ff8aa8;
     border-color: rgba(255, 90, 130, 0.4);
+    background: rgba(255, 90, 130, 0.08);
+  }
+
+  &--warn {
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.08);
+  }
+
+  &--violet {
+    color: $violet-electric;
+    border-color: rgba(162, 75, 255, 0.5);
+    background: rgba(139, 47, 245, 0.12);
+  }
+}
+
+// Sélecteur de statut (concours, etc.) : état courant NET + action explicite.
+.dl-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  select {
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $text;
+    font-family: $font-body;
+    font-size: 0.86rem;
+    padding: 7px 10px;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: $violet-electric;
+    }
   }
 }

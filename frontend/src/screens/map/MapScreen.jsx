@@ -4,6 +4,7 @@
 // (URL partageable : /map?venue=<id>).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
@@ -11,6 +12,7 @@ import {
   useGetMapConfigQuery,
   useLazyGetMapVenuesQuery,
   usePublicGeocodeMutation,
+  useSuggestVenueMutation,
 } from "../../slices/venuesApiSlice";
 import { VENUE_TYPES } from "../../components/venues/VenueForm";
 import VenuePanel from "./VenuePanel";
@@ -38,6 +40,10 @@ const MapScreen = () => {
   const mapRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedVenueId = searchParams.get("venue");
+  // setSearchParams change d'identité à chaque navigation (react-router) :
+  // on passe par une ref pour ne jamais recréer la carte.
+  const setSearchParamsRef = useRef(setSearchParams);
+  setSearchParamsRef.current = setSearchParams;
 
   const { data: config } = useGetMapConfigQuery();
   const [fetchVenues, { data: venues }] = useLazyGetMapVenuesQuery();
@@ -49,6 +55,47 @@ const MapScreen = () => {
   const [hiring, setHiring] = useState(false);
   const [verified, setVerified] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [is3d, setIs3d] = useState(true);
+  const is3dRef = useRef(true);
+  // DJ Map v2 (IDEA-027) : proposition communautaire + « autour de moi ».
+  const { userInfo } = useSelector((state) => state.auth);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [suggest, { isLoading: suggesting }] = useSuggestVenueMutation();
+  const [suggestForm, setSuggestForm] = useState({
+    name: "",
+    type: "bar",
+    address: "",
+    city: "",
+    country: "",
+    website: "",
+  });
+  const [suggestNotice, setSuggestNotice] = useState(null);
+
+  const locateMe = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        mapRef.current?.flyTo({
+          center: [position.coords.longitude, position.coords.latitude],
+          zoom: 13,
+          essential: true,
+        });
+      },
+      () => setNotice(t("map.geoDenied"))
+    );
+  };
+
+  const submitSuggest = async (e) => {
+    e.preventDefault();
+    setSuggestNotice(null);
+    try {
+      await suggest(suggestForm).unwrap();
+      setSuggestNotice({ ok: true, text: t("map.suggest.sent") });
+      setSuggestForm({ name: "", type: "bar", address: "", city: "", country: "", website: "" });
+    } catch (err) {
+      setSuggestNotice({ ok: false, text: err?.data?.message || t("auth.errors.generic") });
+    }
+  };
   const filtersRef = useRef({ type, style, hiring, verified });
   filtersRef.current = { type, style, hiring, verified };
 
@@ -75,17 +122,29 @@ const MapScreen = () => {
     if (!config?.mapboxToken || mapRef.current) return;
     mapboxgl.accessToken = config.mapboxToken;
 
+    // Style Mapbox STANDARD (DEC-068) : bâtiments 3D natifs, monuments,
+    // éclairage dynamique — préréglage « dusk » (crépuscule), le plus proche
+    // de la charte Néon Club (ciel violet, lumières chaudes).
     const map = new mapboxgl.Map({
       container: mapContainer.current,
-      style: "mapbox://styles/mapbox/dark-v11",
+      style: "mapbox://styles/mapbox/standard",
       center: [50, 18],
       zoom: 1.6,
       attributionControl: true,
+      antialias: true,
+      config: {
+        basemap: {
+          lightPreset: "dusk",
+          show3dObjects: true,
+        },
+      },
     });
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl(), "top-right");
 
     map.on("load", () => {
+      // Le style Standard gère lui-même les bâtiments 3D et l'éclairage
+      // « dusk » (DEC-068) — aucune couche d'extrusion maison nécessaire.
       map.addSource("venues", {
         type: "geojson",
         data: toGeoJSON([]),
@@ -94,10 +153,12 @@ const MapScreen = () => {
         clusterRadius: 48,
       });
 
-      // Clusters : halo violet
+      // Clusters : halo violet — slot "top" : au-dessus des bâtiments 3D
+      // et des POI du style Standard, sous les étiquettes de villes.
       map.addLayer({
         id: "clusters",
         type: "circle",
+        slot: "top",
         source: "venues",
         filter: ["has", "point_count"],
         paint: {
@@ -111,6 +172,7 @@ const MapScreen = () => {
       map.addLayer({
         id: "cluster-count",
         type: "symbol",
+        slot: "top",
         source: "venues",
         filter: ["has", "point_count"],
         layout: {
@@ -121,10 +183,12 @@ const MapScreen = () => {
         paint: { "text-color": "#ffffff" },
       });
 
-      // Points : magenta si recrute, violet sinon
+      // Points : magenta si recrute, violet sinon — halo émissif pour rester
+      // lisibles dans l'éclairage crépusculaire du style Standard.
       map.addLayer({
         id: "venue-point",
         type: "circle",
+        slot: "top",
         source: "venues",
         filter: ["!", ["has", "point_count"]],
         paint: {
@@ -132,6 +196,7 @@ const MapScreen = () => {
           "circle-radius": 8,
           "circle-stroke-width": 2,
           "circle-stroke-color": "#06040B",
+          "circle-emissive-strength": 1,
         },
       });
 
@@ -146,7 +211,14 @@ const MapScreen = () => {
       });
       map.on("click", "venue-point", (e) => {
         const feature = e.features[0];
-        setSearchParams({ venue: feature.properties.id });
+        setSearchParamsRef.current({ venue: feature.properties.id });
+        // Recentrage sur l'établissement, caméra inclinée en mode 3D.
+        map.flyTo({
+          center: feature.geometry.coordinates,
+          zoom: Math.max(map.getZoom(), 15.8),
+          pitch: is3dRef.current ? 55 : 0,
+          essential: true,
+        });
       });
       ["clusters", "venue-point"].forEach((layer) => {
         map.on("mouseenter", layer, () => (map.getCanvas().style.cursor = "pointer"));
@@ -161,7 +233,7 @@ const MapScreen = () => {
       map.remove();
       mapRef.current = null;
     };
-  }, [config, searchArea, setSearchParams]);
+  }, [config, searchArea]);
 
   // ===== Mise à jour des données =====
   useEffect(() => {
@@ -190,7 +262,28 @@ const MapScreen = () => {
 
   const openVenue = (venue) => {
     setSearchParams({ venue: venue._id });
-    mapRef.current?.flyTo({ center: venue.location.coordinates, zoom: 14 });
+    mapRef.current?.flyTo({
+      center: venue.location.coordinates,
+      zoom: 15.8,
+      pitch: is3dRef.current ? 55 : 0,
+      essential: true,
+    });
+  };
+
+  // Bascule 3D : incline la caméra et active/coupe les objets 3D du style
+  // Standard (bâtiments, monuments) via la configuration du basemap.
+  const toggle3d = () => {
+    const next = !is3d;
+    setIs3d(next);
+    is3dRef.current = next;
+    const map = mapRef.current;
+    if (!map) return;
+    map.easeTo({ pitch: next ? 55 : 0, bearing: next ? map.getBearing() : 0, duration: 600 });
+    try {
+      map.setConfigProperty("basemap", "show3dObjects", next);
+    } catch {
+      // style non chargé : la config initiale s'appliquera
+    }
   };
 
   return (
@@ -231,7 +324,71 @@ const MapScreen = () => {
           <input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} />
           {t("map.verifiedFilter")}
         </label>
+        <button type="button" className="dl-pill" onClick={locateMe}>
+          📍 {t("map.aroundMe")}
+        </button>
+        {userInfo && (
+          <button
+            type="button"
+            className="dl-pill dl-pill--violet"
+            onClick={() => setSuggestOpen(!suggestOpen)}
+          >
+            ＋ {t("map.suggest.button")}
+          </button>
+        )}
       </div>
+
+      {/* ===== Proposer un lieu (IDEA-027) ===== */}
+      {suggestOpen && userInfo && (
+        <form className="dl-map__suggest" onSubmit={submitSuggest}>
+          <input
+            type="text"
+            required
+            maxLength={120}
+            placeholder={t("map.suggest.name")}
+            value={suggestForm.name}
+            onChange={(e) => setSuggestForm({ ...suggestForm, name: e.target.value })}
+          />
+          <select
+            value={suggestForm.type}
+            onChange={(e) => setSuggestForm({ ...suggestForm, type: e.target.value })}
+          >
+            {VENUE_TYPES.map((vt) => (
+              <option key={vt} value={vt}>
+                {t(`venues.types.${vt}`)}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder={t("venues.form.address")}
+            value={suggestForm.address}
+            onChange={(e) => setSuggestForm({ ...suggestForm, address: e.target.value })}
+          />
+          <input
+            type="text"
+            required
+            placeholder={t("venues.form.city")}
+            value={suggestForm.city}
+            onChange={(e) => setSuggestForm({ ...suggestForm, city: e.target.value })}
+          />
+          <input
+            type="text"
+            required
+            placeholder={t("venues.form.country")}
+            value={suggestForm.country}
+            onChange={(e) => setSuggestForm({ ...suggestForm, country: e.target.value })}
+          />
+          <button type="submit" disabled={suggesting}>
+            {t("map.suggest.submit")}
+          </button>
+          {suggestNotice && (
+            <span className={`dl-map__suggest-notice${suggestNotice.ok ? "" : " is-error"}`}>
+              {suggestNotice.text}
+            </span>
+          )}
+        </form>
+      )}
       {notice && <p className="dl-map__notice">{notice}</p>}
 
       <div className="dl-map__body">
@@ -269,6 +426,15 @@ const MapScreen = () => {
         {/* ===== Carte ===== */}
         <div className="dl-map__canvas-wrap">
           <div ref={mapContainer} className="dl-map__canvas" />
+          <button
+            type="button"
+            className={`dl-map__3d-btn${is3d ? " is-on" : ""}`}
+            onClick={toggle3d}
+            title={t("map.toggle3d")}
+            aria-pressed={is3d}
+          >
+            3D
+          </button>
           {!config?.mapboxToken && (
             <p className="dl-map__notice">{t("map.noToken")}</p>
           )}

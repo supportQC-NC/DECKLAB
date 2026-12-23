@@ -2,13 +2,28 @@ import asyncHandler from "../middleware/asyncHandler.js";
 import Party from "../models/PartyModel.js";
 import PartyRequest from "../models/PartyRequestModel.js";
 import { addXp } from "../services/gamifyService.js";
+import { emitPartyUpdate, openSseStream } from "../services/realtimeService.js";
 
 // Live Requests (DEC-044) — le public participe SANS compte, le DJ pilote.
 
 const PARTY_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_OPEN_PER_HOST = 3;
 const MAX_PENDING_PER_PARTY = 150;
+const MAX_PENDING_PER_TOKEN = 3; // demandes en attente max par appareil
+const REQUEST_COOLDOWN_MS = 60 * 1000; // délai mini entre 2 demandes d'un appareil
+const MAX_BANS_PER_PARTY = 200;
 const TOKEN_RX = /^[a-zA-Z0-9_-]{8,64}$/;
+
+// Ban actif de cet appareil sur cette soirée (les bans expirés sont ignorés).
+const activeBan = (party, clientToken) => {
+  if (!clientToken) return null;
+  const now = new Date();
+  return (
+    (party.bans || []).find(
+      (ban) => ban.clientToken === clientToken && (!ban.until || ban.until > now)
+    ) || null
+  );
+};
 
 const publicParty = (party) => ({
   code: party.code,
@@ -48,9 +63,12 @@ const getParty = asyncHandler(async (req, res) => {
     .sort({ status: 1, votes: -1, createdAt: 1 })
     .limit(100);
   const clientToken = TOKEN_RX.test(String(req.query.token || "")) ? req.query.token : null;
+  // L'appareil banni le voit dès l'arrivée sur la page (scan du QR compris).
+  const ban = activeBan(party, clientToken);
   res.json({
     party: publicParty(party),
     requests: requests.map((r) => publicRequest(r, clientToken)),
+    banned: ban ? { until: ban.until || null } : null,
   });
 });
 
@@ -67,6 +85,10 @@ const createRequest = asyncHandler(async (req, res) => {
   if (!TOKEN_RX.test(clientToken)) {
     res.status(400);
     throw new Error("Session invalide — rechargez la page");
+  }
+  if (activeBan(party, clientToken)) {
+    res.status(403);
+    throw new Error("Vous avez été exclu des demandes pour cette soirée");
   }
   const title = String(req.body.title || "").trim().slice(0, 120);
   const artist = String(req.body.artist || "").trim().slice(0, 80);
@@ -93,11 +115,29 @@ const createRequest = asyncHandler(async (req, res) => {
       existing.voterTokens.push(clientToken);
       await existing.save();
     }
+    emitPartyUpdate(party.code);
     return res.status(200).json({
       merged: true,
       request: publicRequest(existing, clientToken),
       message: "Ce titre était déjà demandé — votre voix s'y ajoute !",
     });
+  }
+
+  // Anti-spam par appareil (après la fusion en vote, qui reste permise) :
+  // plafond de demandes en attente + délai minimum entre deux demandes.
+  const [myPending, myLast] = await Promise.all([
+    PartyRequest.countDocuments({ party: party._id, clientToken, status: "pending" }),
+    PartyRequest.findOne({ party: party._id, clientToken }).sort({ createdAt: -1 }),
+  ]);
+  if (myPending >= MAX_PENDING_PER_TOKEN) {
+    res.status(429);
+    throw new Error(
+      `Vous avez déjà ${MAX_PENDING_PER_TOKEN} demandes en attente — votez plutôt pour les autres !`
+    );
+  }
+  if (myLast && Date.now() - myLast.createdAt.getTime() < REQUEST_COOLDOWN_MS) {
+    res.status(429);
+    throw new Error("Doucement ! Attendez une minute entre deux demandes.");
   }
 
   const request = await PartyRequest.create({
@@ -107,6 +147,7 @@ const createRequest = asyncHandler(async (req, res) => {
     clientToken,
     voterTokens: [clientToken],
   });
+  emitPartyUpdate(party.code); // temps réel (IDEA-021)
   res.status(201).json({ request: publicRequest(request, clientToken) });
 });
 
@@ -119,6 +160,10 @@ const voteRequest = asyncHandler(async (req, res) => {
   if (!TOKEN_RX.test(clientToken)) {
     res.status(400);
     throw new Error("Session invalide — rechargez la page");
+  }
+  if (activeBan(party, clientToken)) {
+    res.status(403);
+    throw new Error("Vous avez été exclu des demandes pour cette soirée");
   }
   const request = await PartyRequest.findOneAndUpdate(
     {
@@ -134,7 +179,17 @@ const voteRequest = asyncHandler(async (req, res) => {
     res.status(409);
     throw new Error("Vote déjà pris en compte");
   }
+  emitPartyUpdate(party.code);
   res.json({ request: publicRequest(request, clientToken) });
+});
+
+// @desc    Flux temps réel d'une soirée (SSE — IDEA-021) : notifié à chaque
+//          demande, vote ou action du DJ ; le client recharge alors la file.
+// @route   GET /api/party/:code/stream
+// @access  Public
+const streamParty = asyncHandler(async (req, res) => {
+  const party = await findOpenParty(req.params.code, res);
+  openSseStream(req, res, `party:${party.code}`);
 });
 
 // ============================== HÔTE (DJ connecté) ==============================
@@ -214,6 +269,7 @@ const updateParty = asyncHandler(async (req, res) => {
     party.requestsEnabled = Boolean(req.body.requestsEnabled);
   }
   await party.save();
+  emitPartyUpdate(party.code);
   res.json(party);
 });
 
@@ -236,7 +292,58 @@ const updateRequest = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Demande introuvable");
   }
+  emitPartyUpdate(party.code);
   res.json(request);
+});
+
+// @desc    Bannir un appareil (temporaire ou définitif) — ses demandes en
+//          attente sont retirées de la file, il voit l'exclusion sur sa page.
+// @route   POST /api/party/manage/:id/bans
+// @access  Privé (hôte)
+const banClient = asyncHandler(async (req, res) => {
+  const party = await findOwnParty(req, res);
+  const clientToken = String(req.body.clientToken || "");
+  if (!TOKEN_RX.test(clientToken)) {
+    res.status(400);
+    throw new Error("Jeton invalide");
+  }
+  // minutes > 0 : ban temporaire (plafonné à la durée de vie de la soirée) ;
+  // 0 ou absent : définitif pour cette soirée.
+  const minutes = Math.max(0, Math.min(24 * 60, Number(req.body.minutes) || 0));
+  const until = minutes > 0 ? new Date(Date.now() + minutes * 60 * 1000) : null;
+
+  party.bans = (party.bans || []).filter((ban) => ban.clientToken !== clientToken);
+  if (party.bans.length >= MAX_BANS_PER_PARTY) {
+    res.status(429);
+    throw new Error("Trop d'exclusions sur cette soirée");
+  }
+  party.bans.push({
+    clientToken,
+    until,
+    reason: String(req.body.reason || "").trim().slice(0, 120),
+  });
+  await party.save();
+
+  // Retire ses demandes en attente de la file publique.
+  await PartyRequest.updateMany(
+    { party: party._id, clientToken, status: "pending" },
+    { status: "rejected" }
+  );
+  emitPartyUpdate(party.code);
+  res.status(201).json(party);
+});
+
+// @desc    Lever un bannissement
+// @route   DELETE /api/party/manage/:id/bans/:token
+// @access  Privé (hôte)
+const unbanClient = asyncHandler(async (req, res) => {
+  const party = await findOwnParty(req, res);
+  party.bans = (party.bans || []).filter(
+    (ban) => ban.clientToken !== String(req.params.token)
+  );
+  await party.save();
+  emitPartyUpdate(party.code);
+  res.json(party);
 });
 
 export {
@@ -248,4 +355,7 @@ export {
   getPartyAsHost,
   updateParty,
   updateRequest,
+  banClient,
+  unbanClient,
+  streamParty,
 };

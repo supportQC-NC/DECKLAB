@@ -1,10 +1,13 @@
 // screens/auth/RegisterScreen.jsx — inscription DJ ou Établissement (DEC-015).
 // Pas de connexion automatique : la vérification e-mail est bloquante.
+// Essai gratuit (refonte accueil) : /register?trial=1 pré-coche l'essai —
+// activé à la vérification de l'e-mail, une seule fois par adresse.
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useRegisterMutation } from "../../slices/usersApiSlice";
 import { useGetPublicConfigQuery } from "../../slices/configApiSlice";
+import { useGetTrialInfoQuery } from "../../slices/paymentsApiSlice";
 import Turnstile from "../../components/common/Turnstile/Turnstile";
 import Button from "../../components/common/Button/Button";
 import "./AuthForm.scss";
@@ -13,9 +16,12 @@ const RegisterScreen = () => {
   const { t, i18n } = useTranslation();
   const [register, { isLoading }] = useRegisterMutation();
   const { data: config } = useGetPublicConfigQuery();
+  const { data: trialInfo } = useGetTrialInfoQuery();
+  const [searchParams] = useSearchParams();
   const [captchaToken, setCaptchaToken] = useState(null);
 
   const [role, setRole] = useState("dj");
+  const [withTrial, setWithTrial] = useState(searchParams.get("trial") === "1");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,6 +43,7 @@ const RegisterScreen = () => {
         password,
         role,
         captchaToken,
+        withTrial: withTrial && role === "dj",
         language: (i18n.resolvedLanguage || "fr").slice(0, 2),
       }).unwrap();
       setDone(true);
@@ -130,6 +137,22 @@ const RegisterScreen = () => {
                 autoComplete="new-password"
               />
             </div>
+
+            {role === "dj" && trialInfo?.days > 0 && (
+              <label className="dl-auth__trial">
+                <input
+                  type="checkbox"
+                  checked={withTrial}
+                  onChange={(e) => setWithTrial(e.target.checked)}
+                />
+                <span>
+                  <strong>
+                    🎁 {t("auth.register.trialLabel", { days: trialInfo.days })}
+                  </strong>
+                  <em>{t("auth.register.trialHint")}</em>
+                </span>
+              </label>
+            )}
 
             <Turnstile siteKey={config?.turnstileSiteKey} onToken={setCaptchaToken} />
 

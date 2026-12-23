@@ -1,7 +1,9 @@
 // screens/blog/ArticleScreen.jsx — lecture d'un article (Markdown rendu).
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import ReactMarkdown from "react-markdown";
+import usePageTitle from "../../hooks/usePageTitle";
 import { useGetArticleQuery } from "../../slices/blogApiSlice";
 import ReportButton from "../../components/common/ReportButton/ReportButton";
 import "./Blog.scss";
@@ -10,10 +12,14 @@ const ArticleScreen = () => {
   const { t, i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || "fr").slice(0, 2);
   const { slug } = useParams();
-  const { data: article, isLoading, error } = useGetArticleQuery(slug);
+  const { data: article, isLoading, error } = useGetArticleQuery({
+    slug,
+    lang: lang === "en" ? "en" : "",
+  });
+  usePageTitle(article?.title);
 
   if (isLoading) {
-    return <div className="dl-article container">{t("admin.loading")}</div>;
+    return <div className="dl-article container"><WaveLoader /></div>;
   }
   if (error || !article) {
     return (

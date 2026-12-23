@@ -1,0 +1,171 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Certificat de fin de cours (IDEA-025) — document clair imprimable.
+.dl-cert-page {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+}
+
+.dl-cert {
+  background: #faf8ff;
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 26px);
+
+  &__frame {
+    border: 3px double $violet;
+    border-radius: 10px;
+    padding: clamp(26px, 6vw, 60px);
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    color: #1c1430;
+  }
+
+  &__brand {
+    font-family: $font-display;
+    letter-spacing: 0.18em;
+    font-size: 0.8rem;
+    color: #1c1430;
+
+    em {
+      font-style: normal;
+      color: $violet;
+    }
+  }
+
+  h1 {
+    font-family: $font-display;
+    font-size: clamp(1.3rem, 4vw, 2rem);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: $violet;
+  }
+
+  &__intro {
+    color: #5b5377;
+    font-size: 0.95rem;
+  }
+
+  &__name {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    font-weight: 800;
+  }
+
+  &__course {
+    font-size: clamp(1.05rem, 3vw, 1.5rem);
+  }
+
+  &__meta,
+  &__date {
+    color: #5b5377;
+    font-size: 0.9rem;
+  }
+
+  &__verify {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+
+    > div {
+      display: grid;
+      gap: 4px;
+
+      span {
+        color: #5b5377;
+        font-size: 0.78rem;
+      }
+
+      code {
+        font-family: $font-mono;
+        font-size: 0.72rem;
+        color: #1c1430;
+        word-break: break-all;
+      }
+    }
+  }
+}
+
+// Vérification publique
+.dl-cert-verify {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  background: $surface;
+  border: 1px solid rgba(70, 220, 150, 0.4);
+  border-radius: $radius-card;
+  padding: clamp(30px, 6vw, 60px);
+
+  svg {
+    font-size: 3rem;
+    color: #46dc96;
+  }
+
+  h1 {
+    @include display(1.3rem);
+  }
+
+  p {
+    color: $muted;
+    max-width: 520px;
+  }
+
+  code {
+    font-family: $font-mono;
+    color: $violet-electric;
+  }
+
+  &.is-invalid {
+    border-color: rgba(255, 90, 130, 0.4);
+
+    svg {
+      color: #ff8aa8;
+    }
+  }
+
+  &__meta {
+    font-size: 0.85rem;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .dl-cert,
+  .dl-cert * {
+    visibility: visible;
+  }
+
+  .dl-cert {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .dl-no-print {
+    display: none !important;
+  }
+}

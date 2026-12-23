@@ -19,6 +19,14 @@ export const plansApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Plans", "AdminPlans", "AdminLogs"],
     }),
+    createPlan: builder.mutation({
+      query: (data) => ({ url: "/api/admin/plans", method: "POST", body: data }),
+      invalidatesTags: ["Plans", "AdminPlans", "AdminLogs"],
+    }),
+    deletePlan: builder.mutation({
+      query: (key) => ({ url: `/api/admin/plans/${key}`, method: "DELETE" }),
+      invalidatesTags: ["Plans", "AdminPlans", "AdminLogs"],
+    }),
   }),
 });
 
@@ -26,4 +34,6 @@ export const {
   useGetPlansQuery,
   useGetAdminPlansQuery,
   useUpdatePlanMutation,
+  useCreatePlanMutation,
+  useDeletePlanMutation,
 } = plansApiSlice;

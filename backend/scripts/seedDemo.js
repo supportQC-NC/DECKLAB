@@ -10,6 +10,12 @@ import Gig from "../models/GigModel.js";
 import Application from "../models/ApplicationModel.js";
 import Claim from "../models/ClaimModel.js";
 import Report from "../models/ReportModel.js";
+import Contest from "../models/ContestModel.js";
+import ContestEntry from "../models/ContestEntryModel.js";
+import ContestVote from "../models/ContestVoteModel.js";
+import Friendship from "../models/FriendshipModel.js";
+import Post from "../models/PostModel.js";
+import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
 
 const DEMO_DOMAIN = "demo.decklab.nc";
 const PASSWORD = "Demo1234!";
@@ -19,14 +25,27 @@ const days = (n) => new Date(Date.now() + n * 24 * 60 * 60 * 1000);
 
 const USERS = [
   { name: "[DÉMO] DJ Nova", email: `nova@${DEMO_DOMAIN}`, role: "dj",
-    profile: { artistName: "DJ Nova", bio: "Profil de démonstration — DJ house et afro, résidences club et rooftops. (Compte fictif pour tester DeckLab.)", country: "France", city: "Paris", activityZone: "Île-de-France, déplacements Europe", musicStyles: ["house", "afro", "disco"], experienceYears: 8, gear: "CDJ-3000, DJM-A9, Serato", availability: "Vendredis et samedis", rateIndicative: "à partir de 400 €", willTravel: true, demoMixes: ["https://soundcloud.com/exemple-demo"], socials: { instagram: "https://instagram.com/exemple" } } },
+    profile: { artistName: "DJ Nova", bio: "Profil de démonstration — DJ house et afro, résidences club et rooftops. (Compte fictif pour tester DeckLab.)", country: "France", city: "Paris", activityZone: "Île-de-France, déplacements Europe", musicStyles: ["house", "afro", "disco"], experienceYears: 8, gear: "CDJ-3000, DJM-A9, Serato", availability: "Vendredis et samedis", rateIndicative: "à partir de 400 €", willTravel: true, demoMixes: ["https://www.youtube.com/watch?v=FGBhQbmPwH8"], socials: { instagram: "https://instagram.com/exemple" } } },
   { name: "[DÉMO] Léa Pulse", email: `lea@${DEMO_DOMAIN}`, role: "dj",
     profile: { artistName: "Léa Pulse", bio: "Profil de démonstration — techno mélodique et progressive. (Compte fictif.)", country: "Nouvelle-Calédonie", city: "Nouméa", activityZone: "Nouméa et grand Sud", musicStyles: ["techno", "melodic techno"], experienceYears: 4, gear: "XDJ-RX3, Rekordbox", availability: "Week-ends et vacances", rateIndicative: "à partir de 250 €", willTravel: false } },
   { name: "[DÉMO] Marco Deck", email: `marco@${DEMO_DOMAIN}`, role: "dj",
     profile: { artistName: "Marco Deck", bio: "Profil de démonstration — open format, mariages et events corporate. (Compte fictif.)", country: "France", city: "Lyon", musicStyles: ["open format", "hip-hop", "latino"], experienceYears: 12, gear: "Platines vinyle + Serato DVS", rateIndicative: "sur devis", willTravel: true } },
   { name: "[DÉMO] Pro Club Horizon", email: `club@${DEMO_DOMAIN}`, role: "pro" },
   { name: "[DÉMO] Pro Events Pacific", email: `events@${DEMO_DOMAIN}`, role: "pro" },
+  { name: "[DÉMO] Kevin Débutant", email: `kevin@${DEMO_DOMAIN}`, role: "dj",
+    profile: { artistName: "Kev B2B", bio: "Profil de démonstration — DJ débutant, compte GRATUIT (pour tester les limites : 2 publications/semaine, pas de sondage ni de messagerie amis). (Compte fictif.)", country: "France", city: "Marseille", musicStyles: ["EDM"], experienceYears: 1 } },
+  { name: "[DÉMO] Momo Modération", email: `modo@${DEMO_DOMAIN}`, role: "moderateur" },
 ];
+
+// Abonnements des comptes de démo : chaque palier est représenté pour tester
+// les déblocages (personnalisation, sondages, messagerie amis, Academy…).
+const SUBSCRIPTIONS = {
+  [`nova@${DEMO_DOMAIN}`]: { plan: "dj_pro", monthly: 200, xp: 460,
+    headline: "Résident house & afro — Paris / Riviera", accentColor: "#2fd4f5" },
+  [`lea@${DEMO_DOMAIN}`]: { plan: "dj_plus", monthly: 60, xp: 230,
+    headline: "Techno mélodique — Nouméa", accentColor: "#f52f9b" },
+  [`marco@${DEMO_DOMAIN}`]: { plan: "academy", monthly: 20, xp: 95 },
+};
 
 const VENUES = [
   { name: "[DÉMO] Le Néon Club", type: "nightclub", city: "Paris", country: "France", lng: 2.3522, lat: 48.8566, styles: ["house", "techno"], hiring: true, verified: true, capacity: 400, djGear: "CDJ-3000 x2, DJM-900NXS2", soundSystem: "Funktion-One" },
@@ -52,6 +71,15 @@ try {
     const r2 = await Gig.deleteMany({ venue: { $in: venueIds } });
     const r3 = await Claim.deleteMany({ $or: [{ user: { $in: ids } }, { venue: { $in: venueIds } }] });
     const r4 = await Report.deleteMany({ reporter: { $in: ids } });
+    // Nouveaux modules (concours, communauté, newsletter) — purge aussi.
+    const demoContests = await Contest.find({ title: /^\[DÉMO\]/ });
+    const contestIds = demoContests.map((c) => c._id);
+    await ContestVote.deleteMany({ contest: { $in: contestIds } });
+    await ContestEntry.deleteMany({ contest: { $in: contestIds } });
+    await Contest.deleteMany({ _id: { $in: contestIds } });
+    await Friendship.deleteMany({ $or: [{ requester: { $in: ids } }, { recipient: { $in: ids } }] });
+    await Post.deleteMany({ author: { $in: ids } });
+    await NewsletterSubscriber.deleteMany({ email: new RegExp(`@${DEMO_DOMAIN}$`) });
     const r5 = await Venue.deleteMany({ _id: { $in: venueIds } });
     const r6 = await User.deleteMany({ _id: { $in: ids } });
     console.log(`🗑️  Purge démo : ${r6.deletedCount} comptes, ${r5.deletedCount} fiches, ${r2.deletedCount} offres, ${r1.deletedCount} candidatures, ${r3.deletedCount} revendications, ${r4.deletedCount} signalements.`);
@@ -76,6 +104,36 @@ try {
     }
     users[u.email] = user;
   }
+
+  // ===== Abonnements, XP et personnalisation de page (DEC-056/058) =====
+  for (const [email, sub] of Object.entries(SUBSCRIPTIONS)) {
+    const user = users[email];
+    if (!user) continue;
+    await User.updateOne(
+      { _id: user._id },
+      {
+        $set: {
+          subscription: {
+            plan: sub.plan,
+            status: "active",
+            since: new Date(),
+            until: days(30),
+            lastPaymentRef: "DEMO",
+            reminded: false,
+            reminded7: false,
+            reminded1: false,
+          },
+          "credits.monthly": sub.monthly,
+          "gamify.xp": sub.xp,
+          ...(sub.headline
+            ? { "profile.headline": sub.headline, "profile.accentColor": sub.accentColor }
+            : {}),
+        },
+      }
+    );
+  }
+  console.log("+ abonnements démo : nova=dj_pro, lea=dj_plus, marco=academy, kevin=gratuit");
+
   const proClub = users[`club@${DEMO_DOMAIN}`];
   const proEvents = users[`events@${DEMO_DOMAIN}`];
   const djs = [users[`nova@${DEMO_DOMAIN}`], users[`lea@${DEMO_DOMAIN}`], users[`marco@${DEMO_DOMAIN}`]];
@@ -179,6 +237,114 @@ try {
       message: "Signalement de démonstration pour tester la file de modération.",
     });
     console.log("+ signalement en attente (modération)");
+  }
+
+  // ===== Concours de mix en phase de VOTE (DEC-050) =====
+  const kevin = users[`kevin@${DEMO_DOMAIN}`];
+  let contest = await Contest.findOne({ title: /^\[DÉMO\]/ });
+  if (!contest) {
+    contest = await Contest.create({
+      title: "[DÉMO] Concours du mois — 100 % House Classics",
+      theme:
+        "**Concours de démonstration** (données fictives).\n\n- Mix de 30 à 60 minutes\n- Style imposé : house classics 90s/2000s\n- Les liens des participations sont des **liens d'illustration** vers des contenus tiers publics.",
+      // Suffixe "-demo" : ne jamais entrer en collision avec un vrai concours
+      // du mois (monthKey est unique). NB : la page /contest affiche le concours
+      // ouvert/en vote le plus récent — clore ou purger la démo pour revoir le vrai.
+      monthKey: `${new Date().toISOString().slice(0, 7)}-demo`,
+      status: "voting",
+      createdBy: users[`modo@${DEMO_DOMAIN}`]._id,
+    });
+    const ENTRIES = [
+      { user: djs[0], url: "https://www.youtube.com/watch?v=FGBhQbmPwH8", desc: "Participation de démonstration — lien d'illustration (contenu tiers public)." },
+      { user: djs[1], url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", desc: "Participation de démonstration — lien d'illustration (contenu tiers public)." },
+      { user: djs[2], url: "https://www.youtube.com/watch?v=9bZkp7q19f0", desc: "Participation de démonstration — lien d'illustration (contenu tiers public)." },
+    ];
+    const entryDocs = [];
+    for (const e of ENTRIES) {
+      entryDocs.push(
+        await ContestEntry.create({
+          contest: contest._id,
+          user: e.user._id,
+          mixUrl: e.url,
+          description: e.desc,
+        })
+      );
+    }
+    // Votes : lea et marco votent nova ; club vote lea ; events vote nova ; kevin vote lea.
+    const VOTES = [
+      { user: djs[1], entry: 0 },
+      { user: djs[2], entry: 0 },
+      { user: proClub, entry: 1 },
+      { user: proEvents, entry: 0 },
+      { user: kevin, entry: 1 },
+    ];
+    for (const v of VOTES) {
+      await ContestVote.create({ contest: contest._id, user: v.user._id, entry: entryDocs[v.entry]._id });
+      await ContestEntry.updateOne({ _id: entryDocs[v.entry]._id }, { $inc: { votes: 1 } });
+    }
+    console.log("+ concours démo en phase de VOTE : 3 participations, 5 votes");
+  }
+
+  // ===== Réseau social (IDEA-030) : amitiés + publications + sondage =====
+  const befriend = async (a, b, status) => {
+    const exists = await Friendship.findOne({
+      $or: [
+        { requester: a._id, recipient: b._id },
+        { requester: b._id, recipient: a._id },
+      ],
+    });
+    if (!exists) await Friendship.create({ requester: a._id, recipient: b._id, status });
+  };
+  await befriend(djs[0], djs[1], "accepted");
+  await befriend(djs[0], djs[2], "accepted");
+  await befriend(djs[1], djs[2], "accepted");
+  await befriend(kevin, djs[0], "pending");
+  // Le superadmin (propriétaire) reçoit une demande d'ami pour tester le flux.
+  const owner = await User.findOne({ role: "superadmin" });
+  if (owner) await befriend(djs[0], owner, "pending");
+
+  if ((await Post.countDocuments({ author: djs[0]._id })) === 0) {
+    await Post.create({
+      author: djs[0]._id,
+      text: "Gros week-end en vue : résidence au [DÉMO] Néon Club vendredi, rooftop samedi. Qui passe ? 🎧 (publication de démonstration)",
+      link: "https://www.youtube.com/watch?v=FGBhQbmPwH8",
+      visibility: "public",
+    });
+    await Post.create({
+      author: djs[0]._id,
+      text: "Quel warm-up pour samedi ? (sondage de démonstration)",
+      visibility: "public",
+      pollOptions: ["Afro house", "Disco edits", "Deep melodic"],
+      pollVotes: [
+        { user: djs[1]._id, option: 2 },
+        { user: djs[2]._id, option: 0 },
+        { user: proClub._id, option: 0 },
+      ],
+    });
+    await Post.create({
+      author: djs[1]._id,
+      text: "Nouveau set techno mélodique en préparation pour le Pacific Beach Bar — premières écoutes réservées aux amis 🤫 (publication de démonstration)",
+      visibility: "friends",
+    });
+    await Post.create({
+      author: djs[2]._id,
+      text: "Astuce mariage : TOUJOURS une clé USB de secours préparée dans Rekordbox ET en MP3 simple. Ça m'a sauvé deux fois. (publication de démonstration)",
+      visibility: "public",
+      likes: [djs[0]._id, djs[1]._id],
+    });
+    console.log("+ communauté démo : 4 amitiés, 4 publications dont 1 sondage");
+  }
+
+  // ===== Abonnés newsletter d'exemple =====
+  for (const email of [`abonne1@${DEMO_DOMAIN}`, `abonne2@${DEMO_DOMAIN}`]) {
+    if (!(await NewsletterSubscriber.findOne({ email }))) {
+      await NewsletterSubscriber.create({
+        email,
+        locale: "fr",
+        token: NewsletterSubscriber.generateToken(),
+        source: "demo",
+      });
+    }
   }
 
   console.log(`\n✅ Démo prête. Comptes : *@${DEMO_DOMAIN} / mot de passe : ${PASSWORD}`);

@@ -5,12 +5,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RiMusic2Line, RiArrowUpLine, RiCheckboxCircleFill } from "react-icons/ri";
+import {
+  RiMusic2Line,
+  RiArrowUpLine,
+  RiCheckboxCircleFill,
+  RiForbid2Line,
+} from "react-icons/ri";
 import {
   useGetPartyQuery,
   useSendRequestMutation,
   useVoteRequestMutation,
 } from "../../slices/partyApiSlice";
+import useSse from "../../hooks/useSse";
 import "./Party.scss";
 
 const TOKEN_KEY = "dl-party-token";
@@ -33,10 +39,12 @@ const PartyScreen = () => {
   const { t } = useTranslation();
   const { code } = useParams();
   const [token] = useState(getClientToken);
+  // Temps réel SSE (IDEA-021) ; le polling long reste le filet de sécurité.
   const { data, isLoading, error, refetch } = useGetPartyQuery(
     { code, token },
-    { pollingInterval: 5000 }
+    { pollingInterval: 30000 }
   );
+  useSse(`/api/party/${code}/stream`, refetch, Boolean(data));
   const [sendRequest, { isLoading: sending }] = useSendRequestMutation();
   const [voteRequest] = useVoteRequestMutation();
 
@@ -83,7 +91,7 @@ const PartyScreen = () => {
     );
   }
 
-  const { party, requests } = data;
+  const { party, requests, banned } = data;
   const pending = requests.filter((r) => r.status === "pending");
   const played = requests.filter((r) => r.status === "played");
 
@@ -95,7 +103,25 @@ const PartyScreen = () => {
         <p>{t("party.tagline")}</p>
       </header>
 
-      {party.status === "open" && party.requestsEnabled ? (
+      {banned && (
+        <div className="dl-party__banned" role="alert">
+          <RiForbid2Line aria-hidden="true" />
+          <strong>{t("party.banned.title")}</strong>
+          <p>
+            {banned.until
+              ? t("party.banned.until", {
+                  time: new Date(banned.until).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                })
+              : t("party.banned.permanent")}
+          </p>
+        </div>
+      )}
+
+      {!banned &&
+        (party.status === "open" && party.requestsEnabled ? (
         <form className="dl-party__form" onSubmit={submit}>
           <input
             type="text"
@@ -116,9 +142,9 @@ const PartyScreen = () => {
             <RiMusic2Line aria-hidden="true" /> {t("party.send")}
           </button>
         </form>
-      ) : (
-        <p className="dl-party__info">{t("party.closed")}</p>
-      )}
+        ) : (
+          <p className="dl-party__info">{t("party.closed")}</p>
+        ))}
 
       {notice && (
         <p className={`dl-party__notice${notice.ok ? "" : " is-error"}`}>{notice.text}</p>
@@ -133,7 +159,7 @@ const PartyScreen = () => {
               type="button"
               className={`dl-party__vote${request.hasVoted ? " is-voted" : ""}`}
               onClick={() => vote(request)}
-              disabled={request.hasVoted}
+              disabled={request.hasVoted || Boolean(banned)}
               aria-label={t("party.vote")}
             >
               <RiArrowUpLine aria-hidden="true" />

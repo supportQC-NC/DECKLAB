@@ -9,6 +9,9 @@ import {
   getPartyAsHost,
   updateParty,
   updateRequest,
+  banClient,
+  unbanClient,
+  streamParty,
 } from "../controllers/partyController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -29,8 +32,11 @@ router.get("/mine/active", protect, getMyParties);
 router.get("/manage/:id", protect, getPartyAsHost);
 router.patch("/manage/:id", protect, updateParty);
 router.patch("/manage/:id/requests/:requestId", protect, updateRequest);
+router.post("/manage/:id/bans", protect, banClient);
+router.delete("/manage/:id/bans/:token", protect, unbanClient);
 
 // ===== Public (sans compte) =====
+router.get("/:code/stream", streamParty); // SSE (IDEA-021)
 router.get("/:code", getParty);
 router.post("/:code/requests", publicPartyLimiter, createRequest);
 router.post("/:code/requests/:id/vote", publicPartyLimiter, voteRequest);

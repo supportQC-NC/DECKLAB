@@ -72,7 +72,28 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     ]),
   ]);
 
+  // Séries hebdomadaires (8 semaines) pour les mini-graphiques (IDEA-046).
+  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  const since8w = new Date(Date.now() - 8 * weekMs);
+  const [signupDates, paymentDocs] = await Promise.all([
+    User.find({ createdAt: { $gte: since8w } }).select("createdAt").lean(),
+    (await import("../models/PaymentModel.js")).default
+      .find({ status: "captured", createdAt: { $gte: since8w } })
+      .select("createdAt priceEur")
+      .lean(),
+  ]);
+  const weekIndex = (date) =>
+    Math.min(7, Math.max(0, 7 - Math.floor((Date.now() - new Date(date).getTime()) / weekMs)));
+  const signupSeries = new Array(8).fill(0);
+  signupDates.forEach((u) => (signupSeries[weekIndex(u.createdAt)] += 1));
+  const revenueSeries = new Array(8).fill(0);
+  paymentDocs.forEach((p) => (revenueSeries[weekIndex(p.createdAt)] += p.priceEur || 0));
+
   res.json({
+    series: {
+      signups: signupSeries,
+      revenue: revenueSeries.map((v) => Math.round(v * 100) / 100),
+    },
     users: {
       total,
       verified,

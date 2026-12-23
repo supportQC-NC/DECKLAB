@@ -59,6 +59,65 @@ export const usersApiSlice = apiSlice.injectEndpoints({
     getDjProfile: builder.query({
       query: (id) => ({ url: `${USERS_URL}/dj/${id}` }),
     }),
+    // Annuaire public des DJs (IDEA-029)
+    getDjDirectory: builder.query({
+      query: ({ search = "", country = "", style = "", page = 1 } = {}) => ({
+        url: `${USERS_URL}/djs?search=${encodeURIComponent(search)}&country=${encodeURIComponent(country)}&style=${encodeURIComponent(style)}&page=${page}`,
+      }),
+    }),
+    uploadCover: builder.mutation({
+      query: (formData) => ({
+        url: `${USERS_URL}/profile/cover`,
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    // ===== RGPD & sécurité (IDEA-028) =====
+    getSessions: builder.query({
+      query: () => ({ url: `${USERS_URL}/profile/sessions` }),
+      providesTags: ["Sessions"],
+    }),
+    revokeSession: builder.mutation({
+      query: (jti) => ({
+        url: `${USERS_URL}/profile/sessions/${jti}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Sessions"],
+    }),
+    setupTwoFactor: builder.mutation({
+      query: () => ({ url: `${USERS_URL}/profile/2fa/setup`, method: "POST" }),
+    }),
+    enableTwoFactor: builder.mutation({
+      query: (code) => ({
+        url: `${USERS_URL}/profile/2fa/verify`,
+        method: "POST",
+        body: { code },
+      }),
+      invalidatesTags: ["User"],
+    }),
+    disableTwoFactor: builder.mutation({
+      query: (code) => ({
+        url: `${USERS_URL}/profile/2fa/disable`,
+        method: "POST",
+        body: { code },
+      }),
+      invalidatesTags: ["User"],
+    }),
+    regenerateBackupCodes: builder.mutation({
+      query: (code) => ({
+        url: `${USERS_URL}/profile/2fa/backup-codes`,
+        method: "POST",
+        body: { code },
+      }),
+    }),
+    deleteAccount: builder.mutation({
+      query: (password) => ({
+        url: `${USERS_URL}/profile`,
+        method: "DELETE",
+        body: { password },
+      }),
+    }),
     updateProfile: builder.mutation({
       query: (data) => ({
         url: `${USERS_URL}/profile`,
@@ -82,4 +141,13 @@ export const {
   useUpdateProfileMutation,
   useUploadAvatarMutation,
   useGetDjProfileQuery,
+  useGetDjDirectoryQuery,
+  useUploadCoverMutation,
+  useGetSessionsQuery,
+  useRevokeSessionMutation,
+  useSetupTwoFactorMutation,
+  useEnableTwoFactorMutation,
+  useDisableTwoFactorMutation,
+  useRegenerateBackupCodesMutation,
+  useDeleteAccountMutation,
 } = usersApiSlice;

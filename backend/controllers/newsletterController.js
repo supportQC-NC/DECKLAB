@@ -2,6 +2,7 @@ import asyncHandler from "../middleware/asyncHandler.js";
 import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
 import Campaign from "../models/CampaignModel.js";
 import sendEmail from "../utils/sendEmail.js";
+import { emailShell, emailButton } from "../utils/emailLayout.js";
 import logAdminAction from "../services/adminLogService.js";
 
 const clientUrl = () => process.env.CLIENT_URL || "http://localhost:3000";
@@ -10,9 +11,14 @@ const serverUrl = () => process.env.PUBLIC_SERVER_URL || "http://localhost:5000"
 const unsubscribeFooter = (token, locale) => {
   const link = `${serverUrl()}/api/newsletter/unsubscribe/${token}`;
   return locale === "en"
-    ? `<p style="color:#888;font-size:12px">You are receiving this email because you subscribed to the DeckLab newsletter. <a href="${link}">Unsubscribe</a></p>`
-    : `<p style="color:#888;font-size:12px">Vous recevez cet e-mail car vous êtes inscrit à la newsletter DeckLab. <a href="${link}">Se désinscrire</a></p>`;
+    ? `<p style="color:#6f6590;font-size:11px;font-family:Arial,Helvetica,sans-serif;text-align:center;">You are receiving this email because you subscribed to the DeckLab newsletter. <a href="${link}" style="color:#A24BFF;">Unsubscribe</a></p>`
+    : `<p style="color:#6f6590;font-size:11px;font-family:Arial,Helvetica,sans-serif;text-align:center;">Vous recevez cet e-mail car vous êtes inscrit à la newsletter DeckLab. <a href="${link}" style="color:#A24BFF;">Se désinscrire</a></p>`;
 };
+
+// Insère le pied (désinscription, mention test…) DANS le document si la
+// campagne est déjà un HTML complet, sinon le concatène simplement.
+const appendFooter = (html, footer) =>
+  html.includes("</body>") ? html.replace("</body>", `${footer}</body>`) : html + footer;
 
 // @desc    S'inscrire à la newsletter (public, sans compte — DEC-042)
 // @route   POST /api/newsletter
@@ -40,19 +46,41 @@ const subscribe = asyncHandler(async (req, res) => {
     source: String(req.body.source || "footer").slice(0, 40),
   });
 
-  // E-mail de bienvenue avec lien de désinscription (preuve de consentement).
+  // E-mail de bienvenue PRO (gabarit charte Néon Club — emailLayout.js),
+  // lien de désinscription inclus (preuve de consentement).
   try {
+    const body =
+      locale === "en"
+        ? `<h2 style="color:#F4EFFB;font-size:22px;margin:0 0 14px;">Welcome to the crew! 🎧</h2>
+           <p style="margin:0 0 14px;">You're now part of the DeckLab newsletter. Here's what lands in your inbox:</p>
+           <ul style="margin:0 0 18px;padding-left:20px;">
+             <li style="margin-bottom:6px;">🎓 <strong style="color:#F4EFFB;">New DJ courses</strong> as they're published</li>
+             <li style="margin-bottom:6px;">🛠️ <strong style="color:#F4EFFB;">New pro tools</strong> added to the platform</li>
+             <li style="margin-bottom:6px;">🏆 <strong style="color:#F4EFFB;">The monthly mix contest</strong> and its winners</li>
+             <li>🚀 Platform news and features</li>
+           </ul>
+           ${emailButton(clientUrl(), "Explore DeckLab")}
+           <p style="margin:0;color:#8d84a8;font-size:13px;">One click to unsubscribe, anytime, from any email.</p>`
+        : `<h2 style="color:#F4EFFB;font-size:22px;margin:0 0 14px;">Bienvenue dans le crew ! 🎧</h2>
+           <p style="margin:0 0 14px;">Vous faites maintenant partie de la newsletter DeckLab. Voici ce qui arrivera dans votre boîte :</p>
+           <ul style="margin:0 0 18px;padding-left:20px;">
+             <li style="margin-bottom:6px;">🎓 <strong style="color:#F4EFFB;">Les nouveaux cours DJ</strong> dès leur publication</li>
+             <li style="margin-bottom:6px;">🛠️ <strong style="color:#F4EFFB;">Les nouveaux outils pro</strong> ajoutés à la plateforme</li>
+             <li style="margin-bottom:6px;">🏆 <strong style="color:#F4EFFB;">Le concours de mix mensuel</strong> et ses vainqueurs</li>
+             <li>🚀 Les évolutions de la plateforme</li>
+           </ul>
+           ${emailButton(clientUrl(), "Découvrir DeckLab")}
+           <p style="margin:0;color:#8d84a8;font-size:13px;">Désinscription en un clic, à tout moment, dans chaque e-mail.</p>`;
     await sendEmail({
       to: email,
       subject:
         locale === "en"
           ? "Welcome to the DeckLab newsletter 🎧"
           : "Bienvenue dans la newsletter DeckLab 🎧",
-      html:
-        (locale === "en"
-          ? `<h2>Welcome!</h2><p>You'll now receive DeckLab news: new courses, new tools and platform updates.</p>`
-          : `<h2>Bienvenue !</h2><p>Vous recevrez désormais les nouveautés DeckLab : nouveaux cours, nouveaux outils et évolutions de la plateforme.</p>`) +
-        unsubscribeFooter(subscriber.token, locale),
+      html: emailShell(body, {
+        lang: locale,
+        footerExtra: unsubscribeFooter(subscriber.token, locale),
+      }),
     });
   } catch (error) {
     console.error(`[newsletter] bienvenue: ${error.message}`);
@@ -160,7 +188,7 @@ const sendCampaign = asyncHandler(async (req, res) => {
         await sendEmail({
           to: subscriber.email,
           subject,
-          html: html + unsubscribeFooter(subscriber.token, subscriber.locale),
+          html: appendFooter(html, unsubscribeFooter(subscriber.token, subscriber.locale)),
         });
         sent++;
         if (sent % 10 === 0) {
@@ -192,9 +220,10 @@ const sendTest = asyncHandler(async (req, res) => {
   await sendEmail({
     to: req.user.email,
     subject: `[TEST] ${subject}`,
-    html:
-      html +
-      `<p style="color:#888;font-size:12px">⚠️ Ceci est un envoi de TEST vers votre adresse uniquement — la campagne n'a pas été envoyée aux abonnés.</p>`,
+    html: appendFooter(
+      html,
+      `<p style="color:#facc15;font-size:12px;font-family:Arial,Helvetica,sans-serif;text-align:center;">⚠️ Ceci est un envoi de TEST vers votre adresse uniquement — la campagne n'a pas été envoyée aux abonnés.</p>`
+    ),
   });
   res.json({ message: `E-mail de test envoyé à ${req.user.email}` });
 });

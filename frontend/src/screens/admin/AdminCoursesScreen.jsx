@@ -9,6 +9,12 @@ import {
   useCreateCourseMutation,
   useUpdateCourseMutation,
   useDeleteCourseMutation,
+  useUploadLessonVideoMutation,
+  useTranslateCourseMutation,
+  useGetAdminPathsQuery,
+  useCreatePathMutation,
+  useUpdatePathMutation,
+  useDeletePathMutation,
 } from "../../slices/academyApiSlice";
 import Button from "../../components/common/Button/Button";
 
@@ -40,6 +46,52 @@ const AdminCoursesScreen = () => {
 
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
+  // Upload vidéo de leçon (IDEA-025) : index de la leçon en cours d'envoi.
+  const [uploadVideo] = useUploadLessonVideoMutation();
+  const [uploadingVideo, setUploadingVideo] = useState(null);
+  // Traduction IA (IDEA-026) : id du cours en cours de traduction.
+  const [translateCourse] = useTranslateCourseMutation();
+  const [translatingId, setTranslatingId] = useState(null);
+
+  const doTranslate = async (course) => {
+    if (
+      course.translations?.en?.title &&
+      !window.confirm(t("i18nContent.confirmRetranslate"))
+    ) {
+      return;
+    }
+    setTranslatingId(course._id);
+    setError(null);
+    try {
+      await translateCourse(course._id).unwrap();
+    } catch (err) {
+      setError(err?.data?.message || t("auth.errors.generic"));
+    } finally {
+      setTranslatingId(null);
+    }
+  };
+
+  const onVideoUpload = async (i, e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingVideo(i);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("video", file);
+      const res = await uploadVideo(fd).unwrap();
+      setForm((prev) => ({
+        ...prev,
+        lessons: prev.lessons.map((lesson, j) =>
+          j === i ? { ...lesson, videoUrl: res.videoUrl } : lesson
+        ),
+      }));
+    } catch (err) {
+      setError(err?.data?.message || t("auth.errors.generic"));
+    } finally {
+      setUploadingVideo(null);
+    }
+  };
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
   const setLesson = (i, field) => (e) => {
@@ -190,6 +242,26 @@ const AdminCoursesScreen = () => {
                   ✕
                 </button>
               </div>
+              {/* Vidéo de leçon (IDEA-025) : lien externe OU upload MP4/WebM */}
+              <div className="dl-admin-form__row">
+                <input
+                  type="text"
+                  placeholder={t("academy.admin.videoPh")}
+                  value={lesson.videoUrl || ""}
+                  onChange={setLesson(i, "videoUrl")}
+                  style={{ flexGrow: 3 }}
+                />
+                <label className="dl-pill" style={{ cursor: "pointer" }}>
+                  {uploadingVideo === i ? "…" : `📹 ${t("academy.admin.uploadVideo")}`}
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm"
+                    hidden
+                    disabled={uploadingVideo !== null}
+                    onChange={(e) => onVideoUpload(i, e)}
+                  />
+                </label>
+              </div>
               <textarea
                 rows={8}
                 placeholder={t("admin.articles.content")}
@@ -280,9 +352,176 @@ const AdminCoursesScreen = () => {
                     <button type="button" className="dl-pill" onClick={() => openEditor(course)}>
                       {t("admin.articles.edit")}
                     </button>{" "}
+                    <button
+                      type="button"
+                      className={`dl-pill${course.translations?.en?.title ? " dl-pill--ok" : ""}`}
+                      title={t("i18nContent.translateHint")}
+                      disabled={translatingId === course._id}
+                      onClick={() => doTranslate(course)}
+                    >
+                      {translatingId === course._id
+                        ? "…"
+                        : course.translations?.en?.title
+                        ? "EN ✓"
+                        : "🌍 EN"}
+                    </button>{" "}
                     <button type="button" className="dl-pill dl-pill--off" onClick={() => confirmDelete(course)}>
                       {t("admin.users.delete")}
                     </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* ===== Parcours guidés (IDEA-025) ===== */}
+      <PathsSection courses={courses || []} />
+    </div>
+  );
+};
+
+// Gestion des parcours : titre, niveau, sélection ordonnée de cours, statut.
+const PathsSection = ({ courses }) => {
+  const { t } = useTranslation();
+  const { data: paths } = useGetAdminPathsQuery();
+  const [createPath, { isLoading: creatingPath }] = useCreatePathMutation();
+  const [updatePath] = useUpdatePathMutation();
+  const [deletePath] = useDeletePathMutation();
+  const [draft, setDraft] = useState({ title: "", level: "beginner", courseIds: [] });
+  const [pathError, setPathError] = useState(null);
+
+  const toggleCourse = (id) =>
+    setDraft((prev) => ({
+      ...prev,
+      courseIds: prev.courseIds.includes(id)
+        ? prev.courseIds.filter((c) => c !== id)
+        : [...prev.courseIds, id],
+    }));
+
+  const add = async (e) => {
+    e.preventDefault();
+    setPathError(null);
+    try {
+      await createPath({
+        title: draft.title,
+        slug: slugify(draft.title),
+        level: draft.level,
+        courses: draft.courseIds,
+        status: "published",
+      }).unwrap();
+      setDraft({ title: "", level: "beginner", courseIds: [] });
+    } catch (err) {
+      setPathError(err?.data?.message || t("auth.errors.generic"));
+    }
+  };
+
+  return (
+    <div style={{ marginTop: 30, display: "grid", gap: 14 }}>
+      <h2 className="dl-admin-page__title" style={{ fontSize: "1.05rem" }}>
+        {t("academy.paths.adminTitle")}
+      </h2>
+      <p className="dl-tool__hint">{t("academy.paths.adminHint")}</p>
+      {pathError && <p className="dl-admin-page__error">{pathError}</p>}
+
+      <form onSubmit={add} className="dl-admin-form" style={{ maxWidth: "none" }}>
+        <div className="dl-admin-form__row">
+          <input
+            type="text"
+            placeholder={t("academy.paths.titlePh")}
+            value={draft.title}
+            onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+            required
+            maxLength={160}
+          />
+          <select
+            value={draft.level}
+            onChange={(e) => setDraft({ ...draft, level: e.target.value })}
+          >
+            <option value="beginner">{t("academy.levels.beginner")}</option>
+            <option value="intermediate">{t("academy.levels.intermediate")}</option>
+            <option value="advanced">{t("academy.levels.advanced")}</option>
+          </select>
+          <Button
+            variant="secondary"
+            type="submit"
+            disabled={creatingPath || !draft.title || draft.courseIds.length === 0}
+          >
+            {t("academy.paths.create")}
+          </Button>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {courses
+            .filter((course) => course.status === "published")
+            .map((course) => {
+              const position = draft.courseIds.indexOf(course._id);
+              return (
+                <button
+                  key={course._id}
+                  type="button"
+                  className={`dl-pill${position >= 0 ? " dl-pill--violet" : ""}`}
+                  onClick={() => toggleCourse(course._id)}
+                >
+                  {position >= 0 ? `${position + 1}. ` : ""}
+                  {course.title}
+                </button>
+              );
+            })}
+        </div>
+      </form>
+
+      {paths?.length > 0 && (
+        <div className="dl-admin-page__table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("admin.articles.title")}</th>
+                <th>{t("academy.admin.level")}</th>
+                <th>{t("academy.paths.coursesCol")}</th>
+                <th>{t("admin.users.status")}</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {paths.map((path) => (
+                <tr key={path._id}>
+                  <td>{path.title}</td>
+                  <td>{t(`academy.levels.${path.level}`)}</td>
+                  <td>{(path.courses || []).map((c) => c.title).join(" → ")}</td>
+                  <td>
+                    <span className={`dl-pill ${path.status === "published" ? "dl-pill--ok" : ""}`}>
+                      {path.status}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="dl-status-cell">
+                      <button
+                        type="button"
+                        className="dl-pill"
+                        onClick={() =>
+                          updatePath({
+                            id: path._id,
+                            status: path.status === "published" ? "draft" : "published",
+                          })
+                        }
+                      >
+                        {path.status === "published"
+                          ? t("plans.admin.disabledShort")
+                          : t("admin.articles.publish")}
+                      </button>
+                      <button
+                        type="button"
+                        className="dl-pill dl-pill--off"
+                        onClick={() => {
+                          if (window.confirm(t("academy.paths.confirmDelete", { title: path.title }))) {
+                            deletePath(path._id);
+                          }
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -10,6 +10,7 @@ import {
   useUpdateArticleMutation,
   useDeleteArticleMutation,
   useUploadBlogImageMutation,
+  useTranslateArticleMutation,
   useGetBlogCategoriesQuery,
 } from "../../slices/blogApiSlice";
 import Button from "../../components/common/Button/Button";
@@ -47,6 +48,27 @@ const AdminArticlesScreen = () => {
   const [updateArticle, { isLoading: updating }] = useUpdateArticleMutation();
   const [deleteArticle] = useDeleteArticleMutation();
   const [uploadImage, { isLoading: uploading }] = useUploadBlogImageMutation();
+  // Traduction IA (IDEA-026)
+  const [translateArticle] = useTranslateArticleMutation();
+  const [translatingId, setTranslatingId] = useState(null);
+
+  const doTranslate = async (article) => {
+    if (
+      article.translations?.en?.title &&
+      !window.confirm(t("i18nContent.confirmRetranslate"))
+    ) {
+      return;
+    }
+    setTranslatingId(article._id);
+    setError(null);
+    try {
+      await translateArticle(article._id).unwrap();
+    } catch (err) {
+      setError(err?.data?.message || t("auth.errors.generic"));
+    } finally {
+      setTranslatingId(null);
+    }
+  };
 
   const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
 
@@ -270,6 +292,19 @@ const AdminArticlesScreen = () => {
                         onClick={() => openEditor(article)}
                       >
                         {t("admin.articles.edit")}
+                      </button>{" "}
+                      <button
+                        type="button"
+                        className={`dl-pill${article.translations?.en?.title ? " dl-pill--ok" : ""}`}
+                        title={t("i18nContent.translateHint")}
+                        disabled={translatingId === article._id}
+                        onClick={() => doTranslate(article)}
+                      >
+                        {translatingId === article._id
+                          ? "…"
+                          : article.translations?.en?.title
+                          ? "EN ✓"
+                          : "🌍 EN"}
                       </button>{" "}
                       <button
                         type="button"

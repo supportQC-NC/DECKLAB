@@ -1,5 +1,8 @@
-// src/index.js
-import React from "react";
+// src/index.js — routeur avec CODE-SPLITTING (IDEA-046) : chaque écran est
+// chargé à la demande (React.lazy), le loader platine sert de transition.
+// Restent chargés d'emblée : App (layout), HomeScreen (vitesse d'atterrissage),
+// les gardes de routes et les écrans d'erreur (minuscules).
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
@@ -14,162 +17,133 @@ import "./index.scss";
 import App from "./App";
 
 import HomeScreen from "./screens/HomeScreen/HomeScreen";
-import RegisterScreen from "./screens/auth/RegisterScreen";
-import LoginScreen from "./screens/auth/LoginScreen";
-import VerifyEmailScreen from "./screens/auth/VerifyEmailScreen";
-import ForgotPasswordScreen from "./screens/auth/ForgotPasswordScreen";
-import ResetPasswordScreen from "./screens/auth/ResetPasswordScreen";
-import ProfileScreen from "./screens/auth/ProfileScreen";
 import PrivateRoute from "./components/Private/PrivateRoute";
 import AdminRoute from "./components/Private/AdminRoute";
-import AdminLayout from "./components/Admin/AdminLayout";
-import AdminDashboardScreen from "./screens/admin/AdminDashboardScreen";
-import AdminUsersScreen from "./screens/admin/AdminUsersScreen";
-import AdminSettingsScreen from "./screens/admin/AdminSettingsScreen";
-import AdminLogsScreen from "./screens/admin/AdminLogsScreen";
-import AdminArticlesScreen from "./screens/admin/AdminArticlesScreen";
-import AdminCategoriesScreen from "./screens/admin/AdminCategoriesScreen";
-import BlogScreen from "./screens/blog/BlogScreen";
-import ArticleScreen from "./screens/blog/ArticleScreen";
 import ProRoute from "./components/Private/ProRoute";
-import MapScreen from "./screens/map/MapScreen";
-import ToolsScreen from "./screens/tools/ToolsScreen";
-import TapBpmTool from "./screens/tools/TapBpmTool";
-import CamelotWheelTool from "./screens/tools/CamelotWheelTool";
-import PitchTool from "./screens/tools/PitchTool";
-import BarsTool from "./screens/tools/BarsTool";
-import MetronomeTool from "./screens/tools/MetronomeTool";
-import ConverterTool from "./screens/tools/ConverterTool";
-import SamplerTool from "./screens/tools/SamplerTool";
-import NormalizeTool from "./screens/tools/NormalizeTool";
-import PlaylistTool from "./screens/tools/PlaylistTool";
-import RoutineTool from "./screens/tools/RoutineTool";
-import StemsTool from "./screens/tools/StemsTool";
-import BpmDetectTool from "./screens/tools/BpmDetectTool";
-import KeyDetectTool from "./screens/tools/KeyDetectTool";
-import KeysTool from "./screens/tools/KeysTool";
-import TracklistTool from "./screens/tools/TracklistTool";
-import SetTimerTool from "./screens/tools/SetTimerTool";
-import LoudnessTool from "./screens/tools/LoudnessTool";
-import FeeTool from "./screens/tools/FeeTool";
-import LibraryTool from "./screens/tools/LibraryTool";
-import SetBuilderScreen from "./screens/ai/SetBuilderScreen";
-import MixAnalyzerScreen from "./screens/ai/MixAnalyzerScreen";
-import CoachScreen from "./screens/ai/CoachScreen";
-import AcademyScreen from "./screens/academy/AcademyScreen";
-import CourseScreen from "./screens/academy/CourseScreen";
-import LessonScreen from "./screens/academy/LessonScreen";
-import AdminCoursesScreen from "./screens/admin/AdminCoursesScreen";
-import BookingScreen from "./screens/booking/BookingScreen";
-import GigScreen from "./screens/booking/GigScreen";
-import DjProfileScreen from "./screens/booking/DjProfileScreen";
-import ProGigsScreen from "./screens/pro/ProGigsScreen";
-import PaymentResultScreen from "./screens/payments/PaymentResultScreen";
-import DiscoveryScreen from "./screens/discovery/DiscoveryScreen";
-import AdminDiscoveryScreen from "./screens/admin/AdminDiscoveryScreen";
-import MessagesScreen from "./screens/messages/MessagesScreen";
-import NotificationsScreen from "./screens/notifications/NotificationsScreen";
 import NotFoundScreen from "./screens/NotFound/NotFoundScreen";
 import RouteErrorScreen from "./screens/NotFound/RouteErrorScreen";
-import ProVenuesScreen from "./screens/pro/ProVenuesScreen";
-import AdminVenuesScreen from "./screens/admin/AdminVenuesScreen";
-import AdminClaimsScreen from "./screens/admin/AdminClaimsScreen";
-import AdminReportsScreen from "./screens/admin/AdminReportsScreen";
-import AdminReviewsScreen from "./screens/admin/AdminReviewsScreen";
-import AdminNewsletterScreen from "./screens/admin/AdminNewsletterScreen";
-import LegalScreen from "./screens/legal/LegalScreen";
-import EpkScreen from "./screens/epk/EpkScreen";
-import ContestScreen from "./screens/contest/ContestScreen";
-import AdminContestsScreen from "./screens/admin/AdminContestsScreen";
-import PartyScreen from "./screens/party/PartyScreen";
-import PartyHostScreen from "./screens/party/PartyHostScreen";
-import BoothScreen from "./screens/party/BoothScreen";
-import AdminPlansScreen from "./screens/admin/AdminPlansScreen";
+import WaveLoader from "./components/common/WaveLoader/WaveLoader";
 
-// Les écrans passeront en chargement à la demande (React.lazy) quand leur
-// nombre le justifiera — même motif que le projet de référence.
+// Transition de chargement d'écran (loader platine).
+const ScreenLoader = () => (
+  <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", paddingTop: 110 }}>
+    <WaveLoader />
+  </div>
+);
+
+// Fabrique un élément paresseux enveloppé de son Suspense.
+const L = (factory) => {
+  const Component = lazy(factory);
+  return (
+    <Suspense fallback={<ScreenLoader />}>
+      <Component />
+    </Suspense>
+  );
+};
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <>
-      {/* Page publique Live Requests (DEC-044) : HORS layout (ni header ni
-          footer) — le public de la soirée n'a besoin que de l'essentiel. */}
-      <Route path="/p/:code" element={<PartyScreen />} />
+      {/* Pages publiques Live Requests (DEC-044/055) : HORS layout. */}
+      <Route path="/p/:code" element={L(() => import("./screens/party/PartyScreen"))} />
+      <Route path="/p/:code/screen" element={L(() => import("./screens/party/PartyDisplayScreen"))} />
+
       <Route path="/" element={<App />} errorElement={<RouteErrorScreen />}>
-      <Route index element={<HomeScreen />} />
-      <Route path="map" element={<MapScreen />} />
-      <Route path="discovery" element={<DiscoveryScreen />} />
-      <Route path="booking" element={<BookingScreen />} />
-      <Route path="booking/:id" element={<GigScreen />} />
-      <Route path="dj/:id" element={<DjProfileScreen />} />
-      <Route path="epk/:id" element={<EpkScreen />} />
-      <Route path="academy" element={<AcademyScreen />} />
-      <Route path="academy/:slug" element={<CourseScreen />} />
-      <Route path="academy/:slug/:index" element={<LessonScreen />} />
-      <Route path="tools" element={<ToolsScreen />} />
-      <Route path="tools/tap-bpm" element={<TapBpmTool />} />
-      <Route path="tools/camelot" element={<CamelotWheelTool />} />
-      <Route path="tools/pitch" element={<PitchTool />} />
-      <Route path="tools/bars" element={<BarsTool />} />
-      <Route path="tools/metronome" element={<MetronomeTool />} />
-      <Route path="tools/converter" element={<ConverterTool />} />
-      <Route path="tools/sampler" element={<SamplerTool />} />
-      <Route path="tools/normalize" element={<NormalizeTool />} />
-      <Route path="tools/playlists" element={<PlaylistTool />} />
-      <Route path="tools/routines" element={<RoutineTool />} />
-      <Route path="tools/bpm-detect" element={<BpmDetectTool />} />
-      <Route path="tools/key-detect" element={<KeyDetectTool />} />
-      <Route path="tools/keys" element={<KeysTool />} />
-      <Route path="tools/tracklist" element={<TracklistTool />} />
-      <Route path="tools/settimer" element={<SetTimerTool />} />
-      <Route path="tools/loudness" element={<LoudnessTool />} />
-      <Route path="tools/fee" element={<FeeTool />} />
-      <Route path="tools/library" element={<LibraryTool />} />
-      <Route path="legal/:doc" element={<LegalScreen />} />
-      <Route path="contest" element={<ContestScreen />} />
-      <Route path="blog" element={<BlogScreen />} />
-      <Route path="blog/:slug" element={<ArticleScreen />} />
-      <Route path="register" element={<RegisterScreen />} />
-      <Route path="login" element={<LoginScreen />} />
-      <Route path="verify-email/:token" element={<VerifyEmailScreen />} />
-      <Route path="forgot-password" element={<ForgotPasswordScreen />} />
-      <Route path="reset-password/:token" element={<ResetPasswordScreen />} />
-      <Route element={<PrivateRoute />}>
-        <Route path="profile" element={<ProfileScreen />} />
-        <Route path="set-builder" element={<SetBuilderScreen />} />
-        <Route path="mix-analyzer" element={<MixAnalyzerScreen />} />
-        <Route path="coach" element={<CoachScreen />} />
-        <Route path="party" element={<PartyHostScreen />} />
-        <Route path="booth" element={<BoothScreen />} />
-        <Route path="tools/stems" element={<StemsTool />} />
-        <Route path="payment/result" element={<PaymentResultScreen />} />
-        <Route path="messages" element={<MessagesScreen />} />
-        <Route path="notifications" element={<NotificationsScreen />} />
-      </Route>
-      <Route element={<ProRoute />}>
-        <Route path="pro/etablissements" element={<ProVenuesScreen />} />
-        <Route path="pro/offres" element={<ProGigsScreen />} />
-      </Route>
-      <Route element={<AdminRoute />}>
-        <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboardScreen />} />
-          <Route path="users" element={<AdminUsersScreen />} />
-          <Route path="articles" element={<AdminArticlesScreen />} />
-          <Route path="categories" element={<AdminCategoriesScreen />} />
-          <Route path="venues" element={<AdminVenuesScreen />} />
-          <Route path="claims" element={<AdminClaimsScreen />} />
-          <Route path="reviews" element={<AdminReviewsScreen />} />
-          <Route path="reports" element={<AdminReportsScreen />} />
-          <Route path="newsletter" element={<AdminNewsletterScreen />} />
-          <Route path="contests" element={<AdminContestsScreen />} />
-          <Route path="plans" element={<AdminPlansScreen />} />
-          <Route path="courses" element={<AdminCoursesScreen />} />
-          <Route path="discovery" element={<AdminDiscoveryScreen />} />
-          <Route path="settings" element={<AdminSettingsScreen />} />
-          <Route path="logs" element={<AdminLogsScreen />} />
+        <Route index element={<HomeScreen />} />
+        <Route path="pricing" element={L(() => import("./screens/pricing/PricingScreen"))} />
+        <Route path="map" element={L(() => import("./screens/map/MapScreen"))} />
+        <Route path="discovery" element={L(() => import("./screens/discovery/DiscoveryScreen"))} />
+        <Route path="booking" element={L(() => import("./screens/booking/BookingScreen"))} />
+        <Route path="booking/:id" element={L(() => import("./screens/booking/GigScreen"))} />
+        <Route path="djs" element={L(() => import("./screens/booking/DjDirectoryScreen"))} />
+        <Route path="dj/:id" element={L(() => import("./screens/booking/DjProfileScreen"))} />
+        <Route path="epk/:id" element={L(() => import("./screens/epk/EpkScreen"))} />
+        <Route path="academy" element={L(() => import("./screens/academy/AcademyScreen"))} />
+        <Route path="academy/:slug" element={L(() => import("./screens/academy/CourseScreen"))} />
+        <Route path="academy/:slug/:index" element={L(() => import("./screens/academy/LessonScreen"))} />
+        <Route path="verify-certificate/:certId" element={L(() => import("./screens/academy/VerifyCertificateScreen"))} />
+        <Route path="tools" element={L(() => import("./screens/tools/ToolsScreen"))} />
+        <Route path="tools/tap-bpm" element={L(() => import("./screens/tools/TapBpmTool"))} />
+        <Route path="tools/camelot" element={L(() => import("./screens/tools/CamelotWheelTool"))} />
+        <Route path="tools/pitch" element={L(() => import("./screens/tools/PitchTool"))} />
+        <Route path="tools/bars" element={L(() => import("./screens/tools/BarsTool"))} />
+        <Route path="tools/metronome" element={L(() => import("./screens/tools/MetronomeTool"))} />
+        <Route path="tools/converter" element={L(() => import("./screens/tools/ConverterTool"))} />
+        <Route path="tools/sampler" element={L(() => import("./screens/tools/SamplerTool"))} />
+        <Route path="tools/normalize" element={L(() => import("./screens/tools/NormalizeTool"))} />
+        <Route path="tools/playlists" element={L(() => import("./screens/tools/PlaylistTool"))} />
+        <Route path="tools/routines" element={L(() => import("./screens/tools/RoutineTool"))} />
+        <Route path="tools/bpm-detect" element={L(() => import("./screens/tools/BpmDetectTool"))} />
+        <Route path="tools/key-detect" element={L(() => import("./screens/tools/KeyDetectTool"))} />
+        <Route path="tools/keys" element={L(() => import("./screens/tools/KeysTool"))} />
+        <Route path="tools/tracklist" element={L(() => import("./screens/tools/TracklistTool"))} />
+        <Route path="tools/settimer" element={L(() => import("./screens/tools/SetTimerTool"))} />
+        <Route path="tools/loudness" element={L(() => import("./screens/tools/LoudnessTool"))} />
+        <Route path="tools/fee" element={L(() => import("./screens/tools/FeeTool"))} />
+        <Route path="tools/library" element={L(() => import("./screens/tools/LibraryTool"))} />
+        <Route path="market" element={L(() => import("./screens/market/MarketScreen"))} />
+        <Route
+          path="market/:id"
+          element={L(() =>
+            import("./screens/market/MarketScreen").then((m) => ({
+              default: m.MarketListingScreen,
+            }))
+          )}
+        />
+        <Route path="legal/:doc" element={L(() => import("./screens/legal/LegalScreen"))} />
+        <Route path="contest" element={L(() => import("./screens/contest/ContestScreen"))} />
+        <Route path="blog" element={L(() => import("./screens/blog/BlogScreen"))} />
+        <Route path="blog/:slug" element={L(() => import("./screens/blog/ArticleScreen"))} />
+        <Route path="register" element={L(() => import("./screens/auth/RegisterScreen"))} />
+        <Route path="login" element={L(() => import("./screens/auth/LoginScreen"))} />
+        <Route path="verify-email/:token" element={L(() => import("./screens/auth/VerifyEmailScreen"))} />
+        <Route path="forgot-password" element={L(() => import("./screens/auth/ForgotPasswordScreen"))} />
+        <Route path="reset-password/:token" element={L(() => import("./screens/auth/ResetPasswordScreen"))} />
+
+        <Route element={<PrivateRoute />}>
+          <Route path="profile" element={L(() => import("./screens/auth/ProfileScreen"))} />
+          <Route path="set-builder" element={L(() => import("./screens/ai/SetBuilderScreen"))} />
+          <Route path="mix-analyzer" element={L(() => import("./screens/ai/MixAnalyzerScreen"))} />
+          <Route path="coach" element={L(() => import("./screens/ai/CoachScreen"))} />
+          <Route path="community" element={L(() => import("./screens/community/CommunityScreen"))} />
+          <Route path="calendar" element={L(() => import("./screens/calendar/CalendarScreen"))} />
+          <Route path="wrapped" element={L(() => import("./screens/wrapped/WrappedScreen"))} />
+          <Route path="party" element={L(() => import("./screens/party/PartyHostScreen"))} />
+          <Route path="booth" element={L(() => import("./screens/party/BoothScreen"))} />
+          <Route path="tools/stems" element={L(() => import("./screens/tools/StemsTool"))} />
+          <Route path="payment/result" element={L(() => import("./screens/payments/PaymentResultScreen"))} />
+          <Route path="invoice/:reference" element={L(() => import("./screens/payments/InvoiceScreen"))} />
+          <Route path="certificate/:slug" element={L(() => import("./screens/academy/CertificateScreen"))} />
+          <Route path="messages" element={L(() => import("./screens/messages/MessagesScreen"))} />
+          <Route path="notifications" element={L(() => import("./screens/notifications/NotificationsScreen"))} />
         </Route>
-      </Route>
-      <Route path="*" element={<NotFoundScreen />} />
+
+        <Route element={<ProRoute />}>
+          <Route path="pro/etablissements" element={L(() => import("./screens/pro/ProVenuesScreen"))} />
+          <Route path="pro/offres" element={L(() => import("./screens/pro/ProGigsScreen"))} />
+        </Route>
+
+        <Route element={<AdminRoute />}>
+          <Route path="admin" element={L(() => import("./components/Admin/AdminLayout"))}>
+            <Route index element={L(() => import("./screens/admin/AdminDashboardScreen"))} />
+            <Route path="users" element={L(() => import("./screens/admin/AdminUsersScreen"))} />
+            <Route path="articles" element={L(() => import("./screens/admin/AdminArticlesScreen"))} />
+            <Route path="categories" element={L(() => import("./screens/admin/AdminCategoriesScreen"))} />
+            <Route path="venues" element={L(() => import("./screens/admin/AdminVenuesScreen"))} />
+            <Route path="claims" element={L(() => import("./screens/admin/AdminClaimsScreen"))} />
+            <Route path="reviews" element={L(() => import("./screens/admin/AdminReviewsScreen"))} />
+            <Route path="reports" element={L(() => import("./screens/admin/AdminReportsScreen"))} />
+            <Route path="newsletter" element={L(() => import("./screens/admin/AdminNewsletterScreen"))} />
+            <Route path="contests" element={L(() => import("./screens/admin/AdminContestsScreen"))} />
+            <Route path="plans" element={L(() => import("./screens/admin/AdminPlansScreen"))} />
+            <Route path="courses" element={L(() => import("./screens/admin/AdminCoursesScreen"))} />
+            <Route path="discovery" element={L(() => import("./screens/admin/AdminDiscoveryScreen"))} />
+            <Route path="settings" element={L(() => import("./screens/admin/AdminSettingsScreen"))} />
+            <Route path="logs" element={L(() => import("./screens/admin/AdminLogsScreen"))} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<NotFoundScreen />} />
       </Route>
     </>
   )

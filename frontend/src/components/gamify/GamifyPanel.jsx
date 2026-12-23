@@ -1,6 +1,7 @@
 // components/gamify/GamifyPanel.jsx — progression gamifiée (DEC-048) :
 // niveau, barre d'XP, série de jours actifs, badges, défi de la semaine.
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { RiFireFill, RiMedalLine, RiSwordLine } from "react-icons/ri";
 import { apiSlice } from "../../slices/apiSlice";
 import "./Gamify.scss";
@@ -69,6 +70,10 @@ const GamifyPanel = () => {
           ))}
         </div>
       )}
+
+      <p className="dl-gamify__next">
+        <Link to="/wrapped">🎁 {t("gamify.wrappedLink")}</Link>
+      </p>
     </section>
   );
 };

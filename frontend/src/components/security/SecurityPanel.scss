@@ -1,0 +1,146 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Onglet Sécurité du profil (IDEA-028).
+.dl-security {
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+
+  &__block {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      color: $text;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+
+    input {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.95rem;
+      padding: 11px 14px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    &--danger {
+      border-color: rgba(255, 90, 130, 0.4);
+
+      h3 svg {
+        color: #ff8aa8;
+      }
+    }
+  }
+
+  &__code {
+    font-family: $font-mono;
+    letter-spacing: 0.3em;
+    max-width: 150px;
+    text-align: center;
+  }
+
+  &__setup {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+
+    code {
+      font-family: $font-mono;
+      color: $violet-electric;
+      word-break: break-all;
+    }
+  }
+
+  &__sessions {
+    display: grid;
+    gap: 8px;
+  }
+
+  // Codes de secours 2FA — affichés une seule fois.
+  &__backup {
+    display: grid;
+    gap: 10px;
+    background: rgba(250, 204, 21, 0.07);
+    border: 1px dashed rgba(250, 204, 21, 0.5);
+    border-radius: $radius;
+    padding: 16px;
+
+    strong {
+      color: #facc15;
+    }
+  }
+
+  &__backup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+
+    code {
+      font-family: $font-mono;
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+      color: $text;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+  }
+
+  &__session {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 11px 14px;
+
+    > div {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+
+      strong {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: $text;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      span {
+        color: $muted;
+        font-size: 0.78rem;
+      }
+    }
+
+    .dl-pill {
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+}

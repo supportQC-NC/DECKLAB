@@ -8,7 +8,10 @@ import {
   RiFullscreenExitLine,
   RiCheckLine,
   RiCloseLine,
+  RiTvLine,
 } from "react-icons/ri";
+import QrCode from "../../components/common/QrCode/QrCode";
+import useSse from "../../hooks/useSse";
 import {
   useGetMyPartiesQuery,
   useGetPartyAsHostQuery,
@@ -84,10 +87,19 @@ const BoothScreen = () => {
   // ===== Live Requests (soirée active) =====
   const { data: parties } = useGetMyPartiesQuery();
   const activeParty = (parties || []).find((p) => p.status === "open");
-  const { data: partyData } = useGetPartyAsHostQuery(activeParty?._id, {
-    skip: !activeParty,
-    pollingInterval: 5000,
-  });
+  // Temps réel SSE (IDEA-021) ; polling long en secours.
+  const { data: partyData, refetch: refetchParty } = useGetPartyAsHostQuery(
+    activeParty?._id,
+    {
+      skip: !activeParty,
+      pollingInterval: 30000,
+    }
+  );
+  useSse(
+    activeParty ? `/api/party/${activeParty.code}/stream` : null,
+    refetchParty,
+    Boolean(activeParty)
+  );
   const [updateRequest] = useUpdatePartyRequestMutation();
   const pending = (partyData?.requests || []).filter((r) => r.status === "pending");
 
@@ -184,9 +196,27 @@ const BoothScreen = () => {
             )}
             {activeParty && (
               <>
-                <p className="dl-booth__code">
-                  {t("booth.code")} : <strong>{activeParty.code}</strong>
-                </p>
+                {/* QR scannable depuis la cabine + lien écran de salle (DEC-055) */}
+                <div className="dl-booth__qr-row">
+                  <QrCode
+                    value={`${window.location.origin}/p/${activeParty.code}`}
+                    size={110}
+                  />
+                  <div className="dl-booth__qr-side">
+                    <p className="dl-booth__code">
+                      {t("booth.code")} : <strong>{activeParty.code}</strong>
+                    </p>
+                    <button
+                      type="button"
+                      className="dl-pill"
+                      onClick={() =>
+                        window.open(`/p/${activeParty.code}/screen`, "_blank")
+                      }
+                    >
+                      <RiTvLine aria-hidden="true" /> {t("party.host.display")}
+                    </button>
+                  </div>
+                </div>
                 {pending.length === 0 && (
                   <p className="dl-tool__hint">{t("party.empty")}</p>
                 )}

@@ -1,14 +1,47 @@
-// screens/booking/BookingScreen.jsx — recherche d'offres de prestations (DEC-026).
+// screens/booking/BookingScreen.jsx — recherche d'offres de prestations
+// (DEC-026) + recherches sauvegardées avec alertes (IDEA-046).
 import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { RiMapPin2Line, RiCalendarEventLine, RiMoneyEuroCircleLine } from "react-icons/ri";
+import {
+  RiMapPin2Line,
+  RiCalendarEventLine,
+  RiMoneyEuroCircleLine,
+  RiNotification3Line,
+} from "react-icons/ri";
 import { useGetGigsQuery } from "../../slices/bookingApiSlice";
+import { apiSlice } from "../../slices/apiSlice";
+import { toast } from "../../components/common/Toaster/toast";
 import SectionTitle from "../../components/common/SectionTitle/SectionTitle";
 import "../academy/Academy.scss";
 import "../blog/Blog.scss";
 import "./Booking.scss";
+
+// Recherches sauvegardées (IDEA-046).
+const searchesApi = apiSlice.injectEndpoints({
+  endpoints: (builder) => ({
+    getSavedSearches: builder.query({
+      query: () => "/api/gigs/searches",
+      providesTags: ["SavedSearches"],
+    }),
+    saveGigSearch: builder.mutation({
+      query: (body) => ({ url: "/api/gigs/searches", method: "POST", body }),
+      invalidatesTags: ["SavedSearches"],
+    }),
+    deleteGigSearch: builder.mutation({
+      query: (index) => ({ url: `/api/gigs/searches/${index}`, method: "DELETE" }),
+      invalidatesTags: ["SavedSearches"],
+    }),
+  }),
+  overrideExisting: false,
+});
+const {
+  useGetSavedSearchesQuery,
+  useSaveGigSearchMutation,
+  useDeleteGigSearchMutation,
+} = searchesApi;
 
 const LEVELS = ["beginner", "confirmed", "pro"];
 
@@ -20,6 +53,14 @@ const BookingScreen = () => {
   const [style, setStyle] = useState("");
   const [level, setLevel] = useState("");
   const { data, isLoading } = useGetGigsQuery({ page, search, style, level });
+
+  const { userInfo } = useSelector((state) => state.auth);
+  const { data: savedSearches } = useGetSavedSearchesQuery(undefined, {
+    skip: !userInfo,
+  });
+  const [saveGigSearch, { isLoading: savingSearch }] = useSaveGigSearchMutation();
+  const [deleteGigSearch] = useDeleteGigSearchMutation();
+  const hasFilters = Boolean(search.trim() || style.trim() || level);
 
   return (
     <div className="dl-booking container">
@@ -49,7 +90,58 @@ const BookingScreen = () => {
             <option key={lv} value={lv}>{t(`booking.levels.${lv}`)}</option>
           ))}
         </select>
+        {userInfo && hasFilters && (
+          <button
+            type="button"
+            className="dl-pill dl-pill--violet"
+            style={{ cursor: "pointer" }}
+            disabled={savingSearch}
+            onClick={async () => {
+              try {
+                await saveGigSearch({ search, style, level }).unwrap();
+                toast(t("booking.savedSearch.saved"));
+              } catch (err) {
+                toast(err?.data?.message || t("auth.errors.generic"));
+              }
+            }}
+          >
+            <RiNotification3Line aria-hidden="true" /> {t("booking.savedSearch.save")}
+          </button>
+        )}
       </div>
+
+      {/* ===== Recherches sauvegardées : clic = appliquer, ✕ = retirer ===== */}
+      {userInfo && savedSearches?.length > 0 && (
+        <div className="dl-admin-page__toolbar" style={{ marginBottom: 20, gap: 8 }}>
+          <span className="dl-academy__meta">{t("booking.savedSearch.title")}</span>
+          {savedSearches.map((saved, index) => (
+            <span key={index} className="dl-pill" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+              <button
+                type="button"
+                style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", font: "inherit" }}
+                onClick={() => {
+                  setSearch(saved.search || "");
+                  setStyle(saved.style || "");
+                  setLevel(saved.level || "");
+                  setPage(1);
+                }}
+              >
+                🔔 {[saved.search, saved.style, saved.level && t(`booking.levels.${saved.level}`)]
+                  .filter(Boolean)
+                  .join(" · ") || "—"}
+              </button>
+              <button
+                type="button"
+                style={{ background: "none", border: "none", color: "#ff8aa8", cursor: "pointer" }}
+                aria-label={t("admin.users.delete")}
+                onClick={() => deleteGigSearch(index)}
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
 
       {isLoading && <WaveLoader />}
       {data && data.gigs.length === 0 && (

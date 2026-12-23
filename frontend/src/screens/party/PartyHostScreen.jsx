@@ -9,6 +9,8 @@ import {
   RiCloseLine,
   RiArrowGoBackLine,
   RiFullscreenLine,
+  RiForbid2Line,
+  RiTvLine,
 } from "react-icons/ri";
 import {
   useCreatePartyMutation,
@@ -16,9 +18,13 @@ import {
   useGetPartyAsHostQuery,
   useUpdatePartyMutation,
   useUpdatePartyRequestMutation,
+  useBanPartyClientMutation,
+  useUnbanPartyClientMutation,
 } from "../../slices/partyApiSlice";
 import Button from "../../components/common/Button/Button";
 import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
+import QrCode from "../../components/common/QrCode/QrCode";
+import useSse from "../../hooks/useSse";
 import "./Party.scss";
 
 const PartyHostScreen = () => {
@@ -92,17 +98,35 @@ const PartyHostScreen = () => {
 
 const HostPanel = ({ partyId, copied, setCopied, onClosed }) => {
   const { t } = useTranslation();
-  const { data, isLoading } = useGetPartyAsHostQuery(partyId, {
-    pollingInterval: 4000,
+  // Temps réel SSE (IDEA-021) ; polling long en secours.
+  const { data, isLoading, refetch } = useGetPartyAsHostQuery(partyId, {
+    pollingInterval: 30000,
   });
+  useSse(
+    data ? `/api/party/${data.party.code}/stream` : null,
+    refetch,
+    Boolean(data)
+  );
   const [updateParty] = useUpdatePartyMutation();
   const [updateRequest] = useUpdatePartyRequestMutation();
+  const [banClient] = useBanPartyClientMutation();
+  const [unbanClient] = useUnbanPartyClientMutation();
+  const [banTarget, setBanTarget] = useState(null);
 
   if (isLoading || !data) return <WaveLoader />;
   const { party, requests } = data;
   const url = `${window.location.origin}/p/${party.code}`;
   const pending = requests.filter((r) => r.status === "pending");
   const handled = requests.filter((r) => r.status !== "pending");
+  const activeBans = (party.bans || []).filter(
+    (ban) => !ban.until || new Date(ban.until) > new Date()
+  );
+
+  const doBan = async (minutes) => {
+    if (!banTarget) return;
+    await banClient({ id: party._id, clientToken: banTarget.clientToken, minutes });
+    setBanTarget(null);
+  };
 
   const share = async () => {
     try {
@@ -123,6 +147,8 @@ const HostPanel = ({ partyId, copied, setCopied, onClosed }) => {
       {/* ===== Affiche : code géant + lien ===== */}
       <div className="dl-partyhost__display">
         <span className="dl-partyhost__label">{party.name}</span>
+        {/* QR généré maison (DEC-053) — le public scanne et participe. */}
+        <QrCode value={url} size={230} label={t("party.host.qrLabel")} />
         <strong className="dl-partyhost__code">{party.code}</strong>
         <span className="dl-partyhost__url">{url.replace(/^https?:\/\//, "")}</span>
         <div className="dl-tool__row" style={{ justifyContent: "center" }}>
@@ -132,6 +158,12 @@ const HostPanel = ({ partyId, copied, setCopied, onClosed }) => {
           </Button>
           <Button variant="ghost" to="/booth">
             <RiFullscreenLine aria-hidden="true" /> {t("party.host.booth")}
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => window.open(`/p/${party.code}/screen`, "_blank")}
+          >
+            <RiTvLine aria-hidden="true" /> {t("party.host.display")}
           </Button>
         </div>
         <p className="dl-tool__hint">{t("party.host.displayHint")}</p>
@@ -167,6 +199,28 @@ const HostPanel = ({ partyId, copied, setCopied, onClosed }) => {
         {t("party.queue", { count: pending.length })}
       </h2>
       {pending.length === 0 && <p className="dl-tool__hint">{t("party.empty")}</p>}
+
+      {/* Choix de la durée d'exclusion (DEC-055) */}
+      {banTarget && (
+        <div className="dl-partyhost__banbox" role="alert">
+          <span>
+            {t("party.host.banAsk")} <strong>{banTarget.title}</strong>
+          </span>
+          <button type="button" className="dl-pill dl-pill--warn" onClick={() => doBan(15)}>
+            15 min
+          </button>
+          <button type="button" className="dl-pill dl-pill--warn" onClick={() => doBan(60)}>
+            1 h
+          </button>
+          <button type="button" className="dl-pill dl-pill--off" onClick={() => doBan(0)}>
+            {t("party.host.banPerm")}
+          </button>
+          <button type="button" className="dl-pill" onClick={() => setBanTarget(null)}>
+            {t("party.host.banCancel")}
+          </button>
+        </div>
+      )}
+
       <div className="dl-partyhost__queue">
         {pending.map((request) => (
           <article key={request._id} className="dl-partyhost__item">
@@ -196,10 +250,51 @@ const HostPanel = ({ partyId, copied, setCopied, onClosed }) => {
               >
                 <RiCloseLine aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                className="dl-pill dl-pill--off"
+                title={t("party.host.ban")}
+                onClick={() => setBanTarget(request)}
+              >
+                <RiForbid2Line aria-hidden="true" />
+              </button>
             </div>
           </article>
         ))}
       </div>
+
+      {/* ===== Appareils exclus ===== */}
+      {activeBans.length > 0 && (
+        <>
+          <h2 className="dl-stems__jobs-title">
+            {t("party.host.bans", { count: activeBans.length })}
+          </h2>
+          <div className="dl-partyhost__bans">
+            {activeBans.map((ban) => (
+              <div key={ban.clientToken} className="dl-partyhost__ban">
+                <code>{ban.clientToken.slice(0, 8)}…</code>
+                <em>
+                  {ban.until
+                    ? t("party.host.banUntil", {
+                        time: new Date(ban.until).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }),
+                      })
+                    : t("party.host.banPerm")}
+                </em>
+                <button
+                  type="button"
+                  className="dl-pill dl-pill--ok"
+                  onClick={() => unbanClient({ id: party._id, token: ban.clientToken })}
+                >
+                  {t("party.host.unban")}
+                </button>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {handled.length > 0 && (
         <>

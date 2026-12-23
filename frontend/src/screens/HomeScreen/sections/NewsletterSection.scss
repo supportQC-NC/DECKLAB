@@ -1,0 +1,84 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+// Section newsletter de la homepage — carte lumineuse centrée.
+.dl-nlsection {
+  padding: clamp(50px, 8vw, 90px) 0;
+
+  &__card {
+    position: relative;
+    max-width: 760px;
+    margin-inline: auto;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(139, 47, 245, 0.18), transparent 70%),
+      $surface;
+    border: 1px solid rgba(162, 75, 255, 0.35);
+    border-radius: $radius-card;
+    padding: clamp(28px, 5vw, 50px);
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+
+  &__icon {
+    font-size: 2.2rem;
+    color: $violet-electric;
+    filter: drop-shadow(0 0 12px rgba(162, 75, 255, 0.6));
+  }
+
+  &__form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+
+    input {
+      flex: 1 1 240px;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.98rem;
+      padding: 13px 16px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button {
+      font-family: $font-body;
+      font-weight: 700;
+      color: #fff;
+      background: $violet;
+      border: none;
+      border-radius: $radius;
+      padding: 13px 26px;
+      cursor: pointer;
+      box-shadow: $glow-violet-soft;
+
+      &:disabled {
+        opacity: 0.6;
+      }
+    }
+  }
+
+  &__done {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #9af0c8;
+    font-weight: 600;
+  }
+
+  &__hint {
+    color: $muted;
+    font-size: 0.78rem;
+    max-width: 480px;
+  }
+}

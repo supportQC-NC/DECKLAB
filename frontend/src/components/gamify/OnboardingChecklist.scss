@@ -1,0 +1,80 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Checklist de démarrage (IDEA-041).
+.dl-onboard {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(139, 47, 245, 0.16), transparent 60%),
+    $surface;
+  border: 1px solid rgba(162, 75, 255, 0.4);
+  border-radius: $radius-card;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.98rem;
+      color: $text;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__count {
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    color: $magenta;
+    white-space: nowrap;
+  }
+
+  ul {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: $text;
+
+    svg {
+      flex-shrink: 0;
+      font-size: 1.1rem;
+      color: $muted;
+    }
+
+    a {
+      color: $text;
+
+      &:hover {
+        color: $violet-electric;
+        text-decoration: underline;
+      }
+    }
+
+    &.is-done {
+      svg {
+        color: #46dc96;
+      }
+
+      span {
+        color: $muted;
+        text-decoration: line-through;
+      }
+    }
+  }
+}

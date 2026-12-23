@@ -1,8 +1,10 @@
 import jwt from "jsonwebtoken";
 
 // Session : JWT en cookie httpOnly (jamais exposé au JS client) — DEC-015.
-const generateToken = (res, userId) => {
-  const token = jwt.sign({ userId }, process.env.JWT_SECRET, {
+// Le jti identifie la session côté base (IDEA-028) : la révoquer invalide
+// immédiatement le cookie correspondant.
+const generateToken = (res, userId, jti) => {
+  const token = jwt.sign({ userId, jti }, process.env.JWT_SECRET, {
     expiresIn: "30d",
   });
 

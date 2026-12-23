@@ -44,6 +44,27 @@ const userSchema = new mongoose.Schema(
     preferences: {
       language: { type: String, enum: ["fr", "en"], default: "fr" },
     },
+    // ===== Sécurité des comptes (IDEA-028) =====
+    // Sessions actives : chaque JWT porte un jti ; révoquer une session
+    // invalide son cookie immédiatement.
+    sessions: [
+      {
+        jti: { type: String, required: true },
+        ip: String,
+        userAgent: String,
+        createdAt: { type: Date, default: Date.now },
+        lastSeenAt: { type: Date, default: Date.now },
+      },
+    ],
+    // Empreintes d'appareils déjà vus (hash) — alerte e-mail sur nouvel appareil.
+    knownDevices: { type: [String], default: [], select: false },
+    // Double authentification TOTP (optionnelle, recommandée aux admins).
+    twoFactor: {
+      enabled: { type: Boolean, default: false },
+      secret: { type: String, select: false },
+      // Codes de secours à usage unique (hachés sha256) — téléphone perdu.
+      backupCodes: { type: [String], default: [], select: false },
+    },
     // Gamification (DEC-048) : XP, série de jours actifs, badges.
     gamify: {
       xp: { type: Number, default: 0, min: 0 },
@@ -69,7 +90,30 @@ const userSchema = new mongoose.Schema(
       since: Date,
       until: Date,
       lastPaymentRef: String,
-      reminded: { type: Boolean, default: false }, // rappel J-3 envoyé
+      reminded: { type: Boolean, default: false }, // rappel J-3 envoyé (notification)
+      reminded7: { type: Boolean, default: false }, // e-mail J-7 envoyé (IDEA-023)
+      reminded1: { type: Boolean, default: false }, // e-mail J-1 envoyé (IDEA-023)
+    },
+    // Période d'essai (IDEA-023) : une seule par compte, à vie.
+    trialUsed: { type: Boolean, default: false },
+    // Essai demandé à l'inscription (refonte accueil) : activé automatiquement
+    // à la vérification de l'e-mail si l'adresse n'a jamais eu d'essai.
+    trialRequested: { type: Boolean, default: false },
+    // Agenda (IDEA-042) : jours indisponibles ("AAAA-MM-JJ"), saisis sur le
+    // calendrier personnel. 200 max.
+    unavailableDates: { type: [String], default: [] },
+    // Recherches d'offres sauvegardées (IDEA-046) : alerte quand une nouvelle
+    // offre correspond (en plus du matching de profil DEC-046). 5 max.
+    savedGigSearches: {
+      type: [
+        {
+          search: { type: String, trim: true, maxlength: 80 },
+          style: { type: String, trim: true, maxlength: 40 },
+          level: { type: String, trim: true, maxlength: 20 },
+          createdAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
     },
     // ===== Profil professionnel enrichi (DEC-026, CLAUDE.md §6) =====
     avatar: String, // /uploads/avatars/…
@@ -95,6 +139,15 @@ const userSchema = new mongoose.Schema(
       videos: [{ type: String, trim: true }],
       references: { type: String, trim: true, maxlength: 1000 },
       willTravel: { type: Boolean, default: false }, // mobilité internationale
+      // Personnalisation de la page DJ (IDEA-029) — réservée aux abonnements
+      // payants (contrôle côté serveur) ; affichée tant que le plan est actif.
+      headline: { type: String, trim: true, maxlength: 120 }, // accroche
+      accentColor: {
+        type: String,
+        trim: true,
+        match: [/^#[0-9a-fA-F]{6}$/, "Couleur invalide (format #RRGGBB)"],
+      },
+      cover: String, // bannière /uploads/covers/…
     },
   },
   { timestamps: true }

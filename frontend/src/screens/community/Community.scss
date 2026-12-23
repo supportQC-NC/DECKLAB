@@ -1,0 +1,572 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Réseau social DJ (IDEA-030, v2) — PLEINE LARGEUR : 3 colonnes en desktop
+// (profil | fil | contacts), une colonne en mobile.
+.dl-community {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__layout {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+
+    @include lg {
+      grid-template-columns: 280px minmax(0, 1fr) 320px;
+    }
+
+    @include xl {
+      grid-template-columns: 320px minmax(0, 1fr) 360px;
+      gap: 26px;
+    }
+  }
+
+  &__main {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  // Colonnes latérales : collantes en desktop ; en mobile, la gauche passe
+  // au-dessus du fil et la droite en dessous.
+  &__side {
+    display: grid;
+    gap: 16px;
+
+    @include lg {
+      position: sticky;
+      top: 96px;
+    }
+
+    &--left {
+      order: -1;
+    }
+
+    &--right {
+      order: 1;
+    }
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 18px;
+    display: grid;
+    gap: 12px;
+
+    h3 {
+      @include label-mono;
+      font-size: 0.66rem;
+      color: $magenta;
+    }
+  }
+
+  &__profile {
+    justify-items: center;
+    text-align: center;
+
+    strong {
+      color: $text;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      display: grid;
+      gap: 7px;
+      justify-items: start;
+      width: 100%;
+      margin-top: 4px;
+
+      a {
+        color: $muted;
+        font-size: 0.88rem;
+
+        &:hover {
+          color: $violet-electric;
+        }
+      }
+    }
+  }
+
+  &__upsell {
+    color: $muted;
+    font-size: 0.8rem;
+
+    a {
+      color: $violet-electric;
+    }
+  }
+
+  &__mini {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    .dl-pill {
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+
+  &__more {
+    background: none;
+    border: none;
+    color: $violet-electric;
+    font-family: $font-body;
+    font-size: 0.84rem;
+    cursor: pointer;
+    text-align: left;
+    padding: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__head {
+    display: grid;
+    gap: 10px;
+
+    h1 {
+      @include display(1.4rem);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // ===== Composer =====
+  &__composer {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 18px;
+    display: grid;
+    gap: 10px;
+
+    textarea,
+    input,
+    select {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.95rem;
+      padding: 11px 14px;
+      resize: vertical;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__composer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+
+    select {
+      width: auto;
+    }
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__poll-builder {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed rgba(162, 75, 255, 0.4);
+    border-radius: $radius;
+
+    .dl-pill {
+      cursor: pointer;
+      justify-self: start;
+    }
+  }
+
+  // ===== Fil =====
+  &__feed {
+    display: grid;
+    gap: 14px;
+  }
+
+  &__post {
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 18px;
+    display: grid;
+    gap: 12px;
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      > div {
+        display: grid;
+        gap: 2px;
+        min-width: 0;
+
+        strong {
+          color: $text;
+        }
+
+        a:hover strong {
+          color: $violet-electric;
+        }
+      }
+    }
+
+    footer {
+      display: flex;
+      gap: 12px;
+    }
+  }
+
+  &__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: $surface-2;
+    border: 2px solid rgba(162, 75, 255, 0.4);
+    display: grid;
+    place-items: center;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    em {
+      font-style: normal;
+      font-family: $font-display;
+      color: $violet-electric;
+    }
+
+    &--big {
+      width: 84px;
+      height: 84px;
+
+      em {
+        font-size: 1.8rem;
+      }
+    }
+
+    &--small {
+      width: 30px;
+      height: 30px;
+      border-width: 1px;
+
+      em {
+        font-size: 0.8rem;
+      }
+    }
+  }
+
+  // Photo jointe à une publication.
+  &__photo {
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: $radius;
+    border: 1px solid $line-soft;
+  }
+
+  &__img-preview {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+
+    img {
+      max-height: 180px;
+      border-radius: $radius;
+      border: 1px solid $line;
+    }
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+
+  // ===== Commentaires =====
+  &__comments {
+    display: grid;
+    gap: 10px;
+    border-top: 1px solid $line-soft;
+    padding-top: 12px;
+  }
+
+  &__comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    .dl-community__delete {
+      font-size: 0.85rem;
+    }
+  }
+
+  &__comment-body {
+    flex: 1;
+    min-width: 0;
+    background: $surface-2;
+    border-radius: 12px;
+    padding: 8px 12px;
+
+    strong {
+      color: $text;
+      font-size: 0.82rem;
+      display: block;
+    }
+
+    p {
+      color: $muted;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+  }
+
+  &__comment-form {
+    display: flex;
+    gap: 8px;
+
+    input {
+      flex: 1;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: 999px;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: $violet;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__meta {
+    color: $muted;
+    font-size: 0.76rem;
+  }
+
+  &__delete {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: $muted;
+    font-size: 1.05rem;
+    cursor: pointer;
+
+    &:hover {
+      color: #ff8aa8;
+    }
+  }
+
+  &__text {
+    color: $text;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &__link {
+    color: $violet-electric;
+    font-size: 0.88rem;
+    word-break: break-all;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__like {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid $line;
+    border-radius: 999px;
+    color: $muted;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: color $transition, border-color $transition;
+
+    &:hover,
+    &.is-liked {
+      color: $magenta;
+      border-color: rgba(232, 121, 249, 0.5);
+    }
+  }
+
+  // ===== Sondages =====
+  &__pollview {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__poll-option {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $text;
+    font-family: $font-body;
+    font-size: 0.9rem;
+    padding: 11px 14px;
+    cursor: pointer;
+    text-align: left;
+
+    &.is-mine {
+      border-color: $violet-electric;
+    }
+  }
+
+  &__poll-bar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: rgba(139, 47, 245, 0.22);
+    transition: width 0.4s ease;
+  }
+
+  &__poll-label,
+  &__poll-pct {
+    position: relative;
+  }
+
+  &__poll-pct {
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    color: $muted;
+    white-space: nowrap;
+  }
+
+  // ===== Amis =====
+  &__friends {
+    display: grid;
+    gap: 22px;
+
+    section {
+      display: grid;
+      gap: 10px;
+    }
+
+    h2 {
+      @include label-mono;
+      font-size: 0.68rem;
+      color: $magenta;
+    }
+  }
+
+  &__friend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 10px 14px;
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+
+    strong {
+      color: $text;
+    }
+
+    a:hover strong {
+      color: $violet-electric;
+    }
+  }
+
+  &__search {
+    display: flex;
+    gap: 10px;
+
+    input {
+      flex-grow: 1;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      padding: 11px 14px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+}

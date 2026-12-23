@@ -11,6 +11,12 @@ import {
   updateGig,
   getGigApplications,
   handleApplication,
+  getSavedSearches,
+  saveSearch,
+  deleteSearch,
+  getMyCalendar,
+  toggleUnavailable,
+  exportCalendar,
 } from "../controllers/bookingController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
@@ -18,6 +24,13 @@ const router = express.Router();
 
 // ===== DJ (connecté) — routes spécifiques AVANT /:id =====
 router.get("/applications/mine", protect, getMyApplications);
+// Recherches sauvegardées avec alertes (IDEA-046)
+router.route("/searches").get(protect, getSavedSearches).post(protect, saveSearch);
+router.delete("/searches/:index", protect, deleteSearch);
+// Agenda du DJ (IDEA-042)
+router.get("/calendar/mine", protect, getMyCalendar);
+router.put("/calendar/unavailable", protect, toggleUnavailable);
+router.get("/calendar/export.ics", protect, exportCalendar);
 router.put("/applications/:id/withdraw", protect, withdrawApplication);
 router.put(
   "/applications/:id",

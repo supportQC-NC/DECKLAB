@@ -1,0 +1,191 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Annuaire des DJs (IDEA-029) — cartes avec bannière et couleur d'accent
+// personnalisables (abonnements payants) ; --dj-accent surcharge le violet.
+.dl-djdir {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  display: grid;
+  gap: 22px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 8px;
+
+    h1 {
+      @include display(1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+
+    p {
+      color: $muted;
+      max-width: 640px;
+    }
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    input {
+      background: $surface;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.92rem;
+      padding: 11px 14px;
+      flex-grow: 1;
+      min-width: 160px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button {
+      font-family: $font-body;
+      font-weight: 700;
+      color: #fff;
+      background: $violet;
+      border: none;
+      border-radius: $radius;
+      padding: 11px 22px;
+      cursor: pointer;
+      box-shadow: $glow-violet-soft;
+    }
+  }
+
+  &__count {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $magenta;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+
+    @include md {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include xl {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__card {
+    --dj-accent: #{$violet-electric};
+    position: relative;
+    display: grid;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    overflow: hidden;
+    transition: transform $transition, border-color $transition, box-shadow $transition;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: var(--dj-accent);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+  }
+
+  &__cover {
+    height: 86px;
+    background:
+      linear-gradient(135deg, var(--dj-accent) 0%, rgba(6, 4, 11, 0.9) 85%);
+    background-size: cover;
+    background-position: center;
+    opacity: 0.85;
+  }
+
+  &__avatar {
+    position: absolute;
+    top: 52px;
+    left: 18px;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    border: 3px solid $surface;
+    background: $surface-2;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: $font-display;
+    font-size: 1.4rem;
+    color: var(--dj-accent);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__body {
+    display: grid;
+    gap: 7px;
+    padding: 38px 18px 18px;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.02rem;
+    color: $text;
+
+    em {
+      font-style: normal;
+    }
+  }
+
+  &__headline {
+    color: $muted;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__place {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: $muted;
+    font-size: 0.82rem;
+
+    svg {
+      color: $magenta;
+      flex-shrink: 0;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}

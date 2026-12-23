@@ -18,6 +18,26 @@
     margin-bottom: 26px;
   }
 
+  // Personnalisation de page DJ (IDEA-029) : bannière + accroche.
+  // --dj-accent (posé en inline style) teinte bordures et accents.
+  &__cover {
+    height: clamp(120px, 22vw, 220px);
+    border-radius: $radius-card;
+    border: 1px solid $line;
+    background:
+      linear-gradient(135deg, var(--dj-accent, #{$violet-electric}) 0%, rgba(6, 4, 11, 0.92) 80%);
+    background-size: cover;
+    background-position: center;
+    margin-bottom: 22px;
+  }
+
+  &__headline {
+    color: var(--dj-accent, #{$violet-electric});
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 4px 0 6px;
+  }
+
   &__avatar {
     position: relative;
     width: 96px;
@@ -78,6 +98,56 @@
     input {
       width: auto;
       accent-color: #a24bff;
+    }
+  }
+
+  // Jauge de complétion du profil (IDEA-046).
+  &__completion {
+    display: grid;
+    gap: 8px;
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 14px 16px;
+  }
+
+  &__completion-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    strong {
+      color: $text;
+      font-size: 0.92rem;
+    }
+
+    span {
+      font-family: $font-mono;
+      color: $violet-electric;
+      font-weight: 700;
+    }
+  }
+
+  // Bloc « Personnalisation de ma page » (IDEA-029).
+  &__customize {
+    display: grid;
+    gap: 10px;
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 18px;
+
+    h3 {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1rem;
+      color: $text;
+    }
+
+    input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
   }
 }

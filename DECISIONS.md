@@ -592,6 +592,194 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 
 ---
 
+### DEC-053 — Générateur de QR code maison (sans dépendance) + passe de contraste globale
+
+- **Date** : 2026-12-23
+- **Contexte** : Le QR code des soirées Live Requests ne s'affichait pas (il dépendait d'une bibliothèque `qrcode.react` jamais installée). Le propriétaire a aussi signalé des pastilles illisibles hors admin.
+- **Décision retenue** :
+  1. **Générateur QR 100 % maison** (`frontend/src/utils/qrcode.js`, zéro dépendance) : QR version 4 (33×33), correction d'erreur L, mode octets, masque 0 — suffisant pour les URL `decklab…/p/CODE` (≤ 78 octets). Mathématiques validées par vecteurs de test publics (bits de format BCH, division Reed-Solomon GF(256)).
+  2. Composant réutilisable `<QrCode value size label />` (SVG sur carte blanche avec zone de silence réglementaire) intégré à l'écran hôte Live Requests et au mode cabine.
+  3. **Contraste des pastilles unifié** : base `.dl-pill` avec texte clair + fond légèrement teinté, variantes colorées à fond teinté ; chips des outils, badges Academy et pills sur visuels de cours passés sur fond opaque.
+- **Alternatives envisagées** : installer `qrcode.react` (écarté : dépendance supplémentaire à faire valider/installer alors que le besoin est figé et borné).
+- **Statut** : Validée
+
+### DEC-054 — DJ Map : bâtiments 3D et recentrage sur l'établissement sélectionné
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : « possibilité de mettre une map 3D où on voit les immeubles… et au clic sur un établissement la map doit se recentrer ».
+- **Décision retenue** :
+  1. **Bâtiments 3D** : couche `fill-extrusion` sur la source `composite`/`building` du style Mapbox dark-v11 (hauteurs OpenStreetMap), visible à partir du zoom 15, teinte violette sombre `#241b3a` cohérente avec la charte, insérée sous les étiquettes, `antialias: true`.
+  2. **Bouton « 3D »** superposé à la carte (actif par défaut) : bascule l'inclinaison de la caméra (55° ↔ 0°) et la visibilité de la couche de bâtiments.
+  3. **Recentrage** : clic sur un point de la carte ou sur un élément de la liste → `flyTo` vers l'établissement (zoom ≈ 15,8, caméra inclinée en mode 3D).
+  4. **Correctif de fond** : la carte était détruite/recréée à chaque changement d'URL (`setSearchParams` de react-router change d'identité à chaque navigation et figurait dans les dépendances de l'effet d'initialisation) — c'est ce qui empêchait tout recentrage. Passage par une ref stable.
+- **Alternatives envisagées** : style « Mapbox Standard » 3D natif (écarté : rupture visuelle avec le style dark personnalisé et les couches existantes) ; terrain 3D DEM (reporté, sans intérêt en ville).
+- **Statut** : Validée
+
+### DEC-055 — Live Requests : écran de salle, QR en cabine, exclusions d'appareils et anti-spam renforcé
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : QR code aussi en mode cabine, une page pleine diffusable sur les écrans du club, un anti-spam maximal et la possibilité de bannir un utilisateur temporairement ou définitivement — le banni devant le voir sur son interface quand il scanne.
+- **Décision retenue** :
+  1. **Écran de salle** (`/p/CODE/screen`, public, hors layout) : page plein écran pensée TV/projecteur — QR géant, code, lien, top 8 des demandes en direct (poll 7 s), tailles fluides (clamp), écran maintenu allumé (Wake Lock), bouton plein écran discret. Accessible depuis l'écran hôte et le mode cabine (« Écran de salle », nouvel onglet).
+  2. **QR en mode cabine** : petit QR scannable à côté du code public dans le panneau « Demandes du public ».
+  3. **Exclusions par appareil** : l'hôte peut exclure l'appareil (jeton client anonyme) à l'origine d'une demande — 15 min, 1 h ou définitif (durée de la soirée). Ses demandes en attente sont retirées de la file. Liste des exclus avec réintégration en un clic. L'exclusion est portée par la soirée (`party.bans`), jamais par un compte : le public reste sans compte.
+  4. **Le banni le voit** : la réponse publique signale le ban du jeton appelant ; la page affiche un bandeau explicite (« exclu jusqu'à HH:MM » ou « pour cette soirée ») à la place du formulaire, votes désactivés — y compris dès le scan du QR.
+  5. **Anti-spam renforcé** (en plus du rate limit IP 20/10 min existant et de la fusion des doublons en vote) : maximum 3 demandes en attente par appareil, délai minimum de 60 s entre deux demandes d'un même appareil. La fusion en vote d'un titre déjà demandé reste permise pendant le délai.
+- **Alternatives envisagées** : bannissement par IP (écarté : IP partagée par tout le club en Wi-Fi) ; CAPTCHA (écarté : friction excessive en soirée, le trio rate-limit + cooldown + ban couvre le besoin).
+- **Statut** : Validée
+
+### DEC-056 — Annuaire public des DJs et personnalisation par abonnement (IDEA-029)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : page publique `/djs` (recherche nom/pays/style, pagination, lien header « DJs ») ; cartes avec bannière, couleur d'accent et accroche personnalisables — réservées aux plans payants DJ Plus/DJ Pro (contrôle serveur, affichées tant que le plan est actif ; l'abonnement Academy, dédié à l'apprentissage, ne les débloque pas) ; badge PRO pour DJ Pro ; classement au MÉRITE (XP d'activité) — jamais au paiement (CLAUDE.md §8) ; upload de bannière `/uploads/covers` (4 Mo).
+- **Statut** : Validée
+
+### DEC-057 — RGPD et sécurité des comptes (IDEA-028)
+
+- **Date** : 2026-12-23
+- **Décision retenue** :
+  1. **Sessions révocables** : chaque JWT porte un `jti` vérifié en base ; liste des sessions actives dans le profil avec déconnexion à distance ; migration douce des anciens cookies (aucune déconnexion forcée).
+  2. **2FA TOTP maison** (RFC 6238, sans dépendance, validée par les vecteurs de test officiels) : QR `otpauth://` rendu par le générateur QR maison (étendu à la version 5 — 106 octets), clé manuelle en secours, code demandé à la connexion.
+  3. **Alerte e-mail** à la connexion depuis un appareil inconnu (empreinte navigateur hachée).
+  4. **Export RGPD** : JSON téléchargeable de toutes les données (compte, progression, avis, paiements, candidatures, crédits, stems, soirées, notifications, concours), secrets exclus.
+  5. **Suppression de compte en libre-service** (mot de passe requis, interdit au superadmin) : contenus supprimés ou anonymisés ; paiements conservés anonymisés (obligation comptable) ; fiches établissements conservées sans lien ; statistiques d'avis recalculées.
+- **Statut** : Validée
+
+### DEC-058 — Abonnements : relances, facturation, codes promo, essai (IDEA-023)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : MobuPay (liens de paiement) n'offrant pas de prélèvement récurrent, le cycle est : e-mails de relance J-7 et J-1 avec lien de renouvellement + notification J-3 existante + e-mail et rétrogradation automatique à l'expiration. Factures numérotées séquentiellement (`FA-AAAA-00001`, compteur atomique en Settings) attribuées à l'encaissement, écran imprimable `/invoice/:ref` (vendeur configurable : Paramètres → `legal.seller`), liste « Mes paiements & factures » dans le profil. Codes promo en pourcentage (max 90 %, consommés à l'encaissement, plafond d'usages, expiration, CRUD dans l'admin Offres). Période d'essai configurable (`trial.days`, `trial.plan` en Settings), une par compte à vie, bouton sur la section Offres.
+- **Statut** : Validée
+
+### DEC-059 — Academy v3 : vidéos, certificats, parcours guidés (IDEA-025)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : vidéo par leçon (upload MP4/WebM 300 Mo servi via l'API avec contrôle d'accès identique au contenu — jamais en statique — OU lien YouTube/Vimeo intégré) ; reprise de lecture (position sauvegardée toutes les 10 s) ; certificats de fin de cours (toutes leçons validées) imprimables avec QR de vérification publique `/verify-certificate/:id` ; parcours guidés (suite ordonnée de cours, progression affichée, CRUD admin).
+- **Statut** : Validée
+
+### DEC-060 — Contenu bilingue FR/EN avec brouillons IA (IDEA-026)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : champ `translations.en` sur les cours (titre, description, acquis, leçons, QCM — ordre des options préservé, bonne réponse partagée avec la base) et les articles (titre, extrait, contenu) ; le public anglophone reçoit la traduction avec repli français champ par champ ; bouton admin « 🌍 EN » générant un brouillon par IA (service Claude existant, JSON strict, markdown préservé) à relire avant publication. Interface déjà bilingue ; e-mails déjà FR/EN.
+- **Statut** : Validée
+
+### DEC-061 — DJ Map : import OpenStreetMap et contributions (IDEA-027)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : import admin depuis l'API Overpass (clubs, bars, casinos, salles autour d'une ville) avec prévisualisation, sélection, déduplication par identifiant OSM et **attribution ODbL « © les contributeurs d'OpenStreetMap » portée sur chaque fiche** (conformité CLAUDE.md §5.2 — source ouverte sous licence autorisant la réutilisation avec attribution) ; fiches importées NON vérifiées. Proposition communautaire de lieux (« Proposer un lieu » sur la carte, 3/jour/utilisateur, anti-doublon, géocodage serveur, admins notifiés). Bouton « Autour de moi » (géolocalisation avec consentement) et bouton « Itinéraire » sur les fiches.
+- **Statut** : Validée
+
+### DEC-062 — SEO des pages publiques (IDEA-024)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : SANS migration (Next.js exclu par le cadrage) — en production, Express injecte dans index.html le titre, la meta description et les balises Open Graph correspondant à la route (pages statiques + articles, cours et profils DJ depuis la base) avant de servir le build ; `sitemap.xml` généré depuis la base (pages, articles, cours, profils publics, fiches) ; `robots.txt` (admin et profil exclus) ; titres d'onglet par écran côté SPA (hook `usePageTitle`).
+- **Statut** : Validée
+
+### DEC-063 — Temps réel en Server-Sent Events (IDEA-021)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : temps réel SANS dépendance via SSE (bus d'événements en mémoire + flux `/api/party/:code/stream` public et `/api/notifications/stream` privé ; compression exclue sur les flux) : Live Requests instantanées sur la page publique, l'écran de salle, l'écran hôte et le mode cabine ; badge de notifications mis à jour dès l'arrivée. Le polling est conservé en filet de sécurité avec intervalle allongé (30-120 s) — EventSource se reconnecte seul. Alternative socket.io écartée (dépendance à valider, SSE suffit au besoin descendant ; les envois passent par les POST existants). **Notifications push Web reportées** : nécessitent la dépendance `web-push` (clés VAPID) — à valider par le propriétaire.
+- **Statut** : Validée
+
+### DEC-064 — Concours « tout fonctionnel » : lecteur intégré, loader platine, démo complète (IDEA-031)
+
+- **Date** : 2026-12-23
+- **Décision retenue** :
+  1. **Lecteur de mix intégré** (composant réutilisable) : SoundCloud, Mixcloud et YouTube se jouent directement sur l'interface via leurs widgets publics officiels (iframe chargée au clic « Écouter le mix », lien externe conservé) — sur les participations au concours et les démos des profils DJ.
+  2. **Loader « platine CDJ »** : le composant de chargement global (ex-waveform) devient un jog wheel en rotation (vinyle strié, macaron violet, repère magenta, anneau néon pulsant, `prefers-reduced-motion` respecté) — hérité automatiquement partout, et substitué aux chargements « texte » des écrans principaux.
+  3. **Base de démonstration étendue** (`npm run demo:seed`, purge `demo:destroy`, récapitulatif `docs/COMPTES-DEMO.md`) : 7 comptes couvrant tous les rôles et paliers (dj_pro/dj_plus/academy/gratuit/pro/modérateur), concours [DÉMO] en phase de VOTE avec 3 participations (liens d'illustration) et 5 votes, amitiés, publications, sondage voté, abonnés newsletter. Le monthKey du concours démo est suffixé «-demo» (pas de collision avec un vrai concours) ; la page /contest affichant le concours actif le plus récent, clore/purger la démo pour revoir le vrai.
+- **Statut** : Validée
+
+### DEC-065 — Réseau social DJ : amis, fil, sondages, freemium (IDEA-030)
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire, règles explicites : profil gratuit possible, mais « pour discuter, créer des sondages et partager plus de 2 publications par semaine il faut un compte payant ».
+- **Décision retenue** :
+  1. **Amis** : demandes directionnelles (envoyer/accepter/refuser/retirer), acceptation automatique des demandes croisées, notifications, statut d'amitié et bouton « Ajouter en ami » sur les profils publics, recherche de DJs dans l'onglet Amis.
+  2. **Fil** (/community, icône header + lien footer — le badge « à venir » Communauté est retiré) : publications texte + lien, visibilité « amis uniquement » (partage privé) ou « publique », likes, suppression (auteur ou modération), pagination.
+  3. **Sondages** : 2 à 4 options, un vote par personne (modifiable), barres de résultats.
+  4. **Freemium contrôlé CÔTÉ SERVEUR** : compte « payant » = abonnement actif (toute offre) ou rôle pro/équipe. Gratuit : 2 publications/semaine (quota affiché), pas de sondage, pas d'ouverture de discussion. **Messagerie amis** : nouvelle conversation sans offre (gig) possible entre amis acceptés UNIQUEMENT si l'initiateur est payant ; répondre reste ouvert (sinon le payant parlerait à un mur) ; les conversations booking existantes sont inchangées.
+  5. Anti-abus : rate limiting des écritures, limites de longueur, index uniques.
+- **Alternatives envisagées** : commentaires sous les publications et partage de fichiers (reportés — v2 du module).
+- **Statut** : Validée
+
+### DEC-066 — Communauté v2 : pleine largeur et réseau social complet
+
+- **Date** : 2026-12-23
+- **Contexte** : Retour du propriétaire : « tu ne prends pas toute la largeur disponible » + « ajoute d'autres choses, type vraiment réseau social complet ».
+- **Décision retenue** :
+  1. **Mise en page pleine largeur 3 colonnes** (desktop, container 1560px) : gauche = carte profil (avatar, niveau/XP, badge payant ou quota restant, liens rapides, upsell) ; centre = composer + filtres + fil ; droite = demandes d'ami reçues (accepter/refuser en un clic) + suggestions d'amis. Colonnes latérales collantes ; une colonne en mobile.
+  2. **Commentaires** sous les publications : bulles avec avatar, horodatage, suppression (auteur du commentaire, auteur du post, modération), repli au-delà de 2 avec « Voir les N commentaires », notification à l'auteur du post. Ouverts à tous les connectés (les limites payantes du cadrage ne visent que publications/sondages/discussions). Plafond 200/publication.
+  3. **Photos dans les publications** : upload (jpeg/png/webp 4 Mo, /uploads/posts) avec prévisualisation dans le composer ; chemin validé côté serveur.
+  4. **Lecteur intégré dans le fil** : un lien SoundCloud/Mixcloud/YouTube d'une publication s'affiche en lecteur jouable sur place (réutilisation DEC-064).
+  5. **Filtres du fil** : Tout / Amis / Public / Mes publications (serveur).
+  6. **Suggestions d'amis** : DJs publics non liés, triés par XP (5 max).
+- **Reporté (v3)** : repartage de publications, mentions @, hashtags.
+- **Statut** : Validée
+
+### DEC-067 — E-mails pro charte Néon Club : gabarit unique, modèles de campagne, émojis
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : « un beau mail pro CSS/HTML en accord avec la charte » pour TOUS les e-mails automatiques, des modèles réutilisables dans l'admin (header/footer automatiques), et pouvoir ajouter images et émojis.
+- **Décision retenue** :
+  1. **Gabarit unique** `backend/utils/emailLayout.js` (tableaux + styles inline, compatible clients mail) : fond #06040B, wordmark DECKLAB, barre néon dégradée violet→magenta, carte #0D0917 bordée, bouton violet arrondi, baseline + zone de pied (désinscription). Appliqué à TOUS les e-mails automatiques (vérification, mot de passe, alerte connexion, relances J-7/J-1, expiration) ET au gabarit de campagne frontend (aperçu identique).
+  2. **E-mail de bienvenue newsletter redessiné** (liste des contenus + bouton) — correction au passage d'une balise cassée dans la version EN ; pied de désinscription inséré proprement avant `</body>`.
+  3. **4 modèles de campagne** dans l'admin (Annonce, Nouveautés du mois, Promo/code, Événement) : corps prérempli à personnaliser — header/footer TOUJOURS automatiques ; confirmation avant remplacement d'un contenu en cours.
+  4. **Palette d'émojis** dans l'éditeur (28 émojis, insertion au curseur) ; images déjà disponibles par URL ; zone d'édition passée aux couleurs du gabarit (vrai WYSIWYG) ; l'éditeur accepte désormais les mises à jour externes de contenu (choix d'un modèle) sans faire sauter le curseur.
+- **Statut** : Validée
+
+### DEC-068 — DJ Map : style Mapbox Standard 3D, éclairage « dusk »
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire voulait la vraie 3D Mapbox, pas une extrusion maison : « map 3D base en dusk pour le lighting, couleur la plus proche de la charte, utilise bien la puissance de Mapbox ».
+- **Décision retenue** : passage au style **Mapbox Standard** (`mapbox://styles/mapbox/standard`) — bâtiments 3D volumétriques natifs, monuments 3D, éclairage dynamique — avec `lightPreset: "dusk"` (crépuscule : ciel violet, lampadaires allumés — le rendu le plus proche de la charte Néon Club). La couche d'extrusion maison (DEC-054) est supprimée ; les couches DeckLab (clusters, points) passent dans le **slot `top`** (au-dessus des bâtiments/POI, sous les étiquettes de villes) avec `circle-emissive-strength: 1` pour rester lumineuses au crépuscule. La bascule « 3D » pilote désormais l'inclinaison + `show3dObjects` du basemap. Recentrage au clic conservé (DEC-054).
+- **Statut** : Validée
+
+### DEC-069 — Refonte du profil DJ public
+
+- **Date** : 2026-12-23
+- **Contexte** : Retour du propriétaire : « améliore le design du profil public, là c'est pourri ».
+- **Décision retenue** : écran dédié (DjProfile.scss) remplaçant l'assemblage de styles empruntés — **hero immersif** pleine largeur teinté par la couleur d'accent du DJ (bannière personnalisée en fond pour les plans payants — DEC-056), grand avatar bordé lumineux, nom + badge PRO + accroche + localisation + styles ; **rangée de stats réelles** (niveau/XP, badges, cours terminés, membre depuis) ; **2 colonnes** : à gauche bio, mixes en **lecteurs intégrés** (premier ouvert automatiquement) et vidéos, références ; à droite carte « Infos booking » (tarif, dispos, zone, matériel, icônes accentuées) + réseaux sociaux avec icônes + signalement. Boutons d'action dans le hero : Ajouter en ami (IDEA-030) et EPK. Correctif démo : lien de mix de DJ Nova remplacé par un lien d'illustration jouable.
+- **Statut** : Validée
+
+### DEC-070 — Livraison du lot IDEA-040 → IDEA-046 (« fait tout ca »)
+
+- **Date** : 2026-12-23
+- **Contexte** : Validation globale du propriétaire (« fait tout ca ») sur les propositions IDEA-040 à IDEA-046. Les IDEA-032 à 039 ne sont PAS couvertes par cette validation et restent « À étudier ».
+- **Décision retenue** — tout livré sans nouvelle dépendance npm :
+  1. **Recherche globale Ctrl+K** (IDEA-040) : palette dans le header (`GlobalSearch`), endpoint unique `GET /api/search` (cours, articles, DJs, établissements, offres + outils côté client), navigation clavier, regroupement par type.
+  2. **Onboarding gamifié** (IDEA-041) : `GET /api/gamify/onboarding` — 6 étapes calculées sur les données réelles, badge « bien_arrive » + 50 XP à 100 % (une seule fois) ; checklist affichée sur le profil et la communauté, masquée une fois terminée.
+  3. **Agenda du DJ** (IDEA-042) : écran `/calendar` (grille mensuelle maison), candidatures acceptées + offres de ses lieux (pro), saisie des indisponibilités au clic, export iCal `GET /api/gigs/calendar/export.ics` (VCALENDAR généré sans dépendance).
+  4. **Crews** (IDEA-043) : modèle + API `/api/crews` (création payante, 1 crew par personne, 10 membres max, demandes acceptées par le fondateur, le départ du fondateur dissout le crew) ; onglet Crews dans la Communauté ; **candidature de groupe** aux offres (case « candidater avec mon crew », le pro voit le crew et ses membres).
+  5. **DeckLab Wrapped** (IDEA-044) : `GET /api/gamify/wrapped` (stats annuelles réelles : XP, leçons, dates décrochées, soirées + demandes du public, votes concours, publications + j'aime, amis, série) ; écran `/wrapped` en cartes Néon Club, partage Web Share/presse-papiers. Export image descopé (cartes + texte partagé seulement).
+  6. **Marketplace occasion** (IDEA-045) : annonces matériel entre membres (`/market`, 9 catégories, 4 états, 4 photos max, 1 annonce active en gratuit), contact vendeur via la messagerie existante (ouvert à tout compte connecté), marquage vendu, modération/signalements existants. Pas de paiement intégré (mise en relation simple).
+  7. **Pack polish** (IDEA-046) : codes de secours 2FA (8 codes à usage unique, acceptés au login) ; code-splitting React.lazy de toutes les routes ; favoris + récents des outils (localStorage) ; reprise Academy + notes par leçon ; « Discuter » ouvre directement la conversation ; jauge de complétion du profil ; exports CSV admin (utilisateurs/abonnés/paiements) + mini-graphiques SVG (inscriptions/revenus 8 semaines) ; recherches d'offres sauvegardées avec alerte (5 max).
+- **Descopé honnêtement** (à revalider si souhaité) : messages d'erreur backend bilingues (~300 messages), presets d'outils côté serveur, export PDF de candidature, dispos datées publiques sur le profil, export image du Wrapped.
+- **Statut** : Validée
+
+### DEC-071 — Refonte « vendeuse » de l'accueil + essai gratuit unique par e-mail
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : l'accueil était « trop one-page », il faut « faire rêver » et « donner envie de tester » ; essai de 10 jours avec carte bancaire saisie à l'inscription et débit différé à J+10, un seul essai par e-mail, paiement direct si l'e-mail a déjà servi.
+- **Décision retenue** :
+  1. **Accueil refondu** : hero émotionnel (« Du bedroom au main stage », halos animés, marquee de styles, CTA essai avec le nombre de jours lu depuis la config serveur), section « trois promesses » (apprendre / jouer / rayonner), vitrine compacte des 7 modules (ordre CLAUDE.md §11 conservé, badge « à venir » maintenu), section essai mise en scène, puis établissements / offres / newsletter / CTA. Aucun chiffre inventé.
+  2. **Essai unique PAR E-MAIL, à vie** : registre `TrialEmail` (hachage SHA-256 de l'e-mail normalisé — minuscules, alias « +tag » retiré — jamais l'adresse en clair), alimenté à l'activation ET à la suppression de compte RGPD si l'essai a été consommé. `trialService` centralise config (trial.days — défaut 10, 0 pour désactiver — et trial.plan) et activation.
+  3. **Essai à l'inscription** : case pré-cochée via `/register?trial=1` (comptes DJ), intention stockée (`trialRequested`), activation réelle à la **vérification de l'e-mail** ; refus silencieux (compte gratuit) si l'adresse a déjà servi. À l'expiration (J+10), pipeline existant : rappels J-7/J-1, bascule automatique en gratuit, e-mail de retour — l'utilisateur paye pour continuer.
+  4. **Débit différé par carte à J+10 : NON livré** — impossible avec MobuPay (liens de paiement à débit immédiat, pas de tokenisation de carte). Nécessite un prestataire avec empreinte de carte (ex. Stripe : `SetupIntent` + `PaymentIntent off_session`). Dépendance à valider par le propriétaire : paquet npm `stripe` (`npm install stripe` backend + clés API). En attendant, l'essai est sans carte et la formulation publique reste honnête (« sans engagement »).
+- **Statut** : Validée (point 4 en attente de validation Stripe)
+
+### DEC-072 — Page /pricing dédiée, paiement annuel, devise par localisation, offres personnalisables
+
+- **Date** : 2026-12-23
+- **Contexte** : Demandes du propriétaire : accueil avec teaser « à partir de … XPF/mois » + boutons « En savoir plus » / « Découvrir les offres », offres DJ et établissements bien séparées, paiement à l'année avec 1-2 mois offerts sur tous les plans, devise selon la localisation (NC → XPF, Europe → EUR, reste du monde → USD), et depuis l'admin pouvoir mettre des prix différents et créer d'autres plans si besoin.
+- **Décision retenue** :
+  1. **Page `/pricing` dédiée** : bascule Mensuel/Annuel, sections « Pour les DJs » (#dj) et « Pour les établissements » (#pro), cartes complètes, essai gratuit et code promo déplacés ici. Le lien « Offres » du header, le hero, les e-mails de relance et tous les anciens liens `/#pricing` d'upsell pointent désormais vers `/pricing`.
+  2. **Accueil = teaser** : deux blocs séparés DJ / Établissements avec « à partir de … /mois » (prix mini réel de chaque groupe), badge « offre gratuite incluse », mention « X mois offerts à l'année », boutons « En savoir plus » (ancrés) + CTA « Découvrir les offres » + lien texte sous le disclaimer.
+  3. **Paiement annuel** : champ `yearlyFreeMonths` par offre (défaut 2, 0-3, configurable en admin) ; prix annuel = mensuel × (12 − n) calculé CÔTÉ SERVEUR ; checkout accepte `billing: "yearly"` ; abonnement prolongé de 365 jours à l'encaissement (30 jours en mensuel) ; champ `billing` tracé sur le paiement.
+  4. **Devise d'affichage par localisation** : détection par FUSEAU HORAIRE (aucun appel réseau — Pacific/Noumea → XPF, Europe/* → EUR, sinon USD), sélecteur manuel mémorisé (localStorage), taux indicatif 1 € = 1,08 $ pour l'affichage. Le DÉBIT réel reste en XPF (parité fixe CFP, MobuPay) et chaque carte l'affiche honnêtement (« débité X XPF »).
+  5. **Offres personnalisables en admin** : la clé d'offre n'est plus un enum — création d'offres libres (clé, public dj/venue, noms bilingues, tarifs, mois offerts, fonctionnalités), suppression réservée aux offres personnalisées (jamais les 6 de base, jamais avec des abonnés actifs — désactivation sinon), journal admin alimenté.
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

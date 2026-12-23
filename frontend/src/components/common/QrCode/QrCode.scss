@@ -1,0 +1,16 @@
+@use "../../../styles/variables" as *;
+
+// QR code (DEC-053) : carte blanche, coins arrondis, halo discret.
+.dl-qr {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 0 30px rgba(162, 75, 255, 0.25);
+  line-height: 0;
+
+  svg {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+}

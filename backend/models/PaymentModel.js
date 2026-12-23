@@ -8,11 +8,17 @@ const paymentSchema = new mongoose.Schema(
     // "subscription" = abonnement 30 j ; "credits" = pack de recharge (DEC-037).
     type: { type: String, enum: ["subscription", "credits"], default: "subscription" },
     plan: { type: String, required: true }, // clé de l'offre, ou "credits_<n>"
+    // Période facturée : mensuelle (30 j) ou annuelle (365 j, mois offerts).
+    billing: { type: String, enum: ["monthly", "yearly"], default: "monthly" },
     credits: Number, // nombre de crédits du pack (type credits)
     reference: { type: String, required: true, unique: true }, // DL-…
     amountXpf: { type: Number, required: true }, // montant facturé (XPF)
     priceEur: { type: Number, required: true }, // tarif affiché (EUR)
     mobupayPaymentId: String, // pay_…
+    // Facturation (IDEA-023) : numéro séquentiel attribué à l'encaissement.
+    invoiceNumber: String, // FA-AAAA-00001
+    promoCode: String, // code promo appliqué (le cas échéant)
+    discountEur: Number, // remise appliquée en EUR
     status: {
       type: String,
       enum: ["pending", "captured", "failed", "expired", "cancelled", "refunded"],

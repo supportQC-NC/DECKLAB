@@ -1,22 +1,25 @@
 // screens/HomeScreen/HomeScreen.jsx
-// Homepage publique — les 12 sections dans l'ordre imposé (CLAUDE.md §11) :
-// 1 Hero · 2-8 modules (Academy, Tools, Library, Discovery, Set Builder, Map,
-// Booking) · 9 établissements · 10 offres · 11 inscription · 12 footer (layout).
-import homeModules from "../../config/homeModules";
+// Homepage publique — refonte « vendeuse » : hero émotionnel, trois promesses,
+// vitrine compacte des modules (ordre imposé CLAUDE.md §11 conservé), mise en
+// scène de l'essai gratuit, puis établissements, offres, newsletter, CTA.
 import Hero from "./sections/Hero";
-import ModuleSection from "./sections/ModuleSection";
+import DreamsSection from "./sections/DreamsSection";
+import ShowcaseSection from "./sections/ShowcaseSection";
+import TrialSection from "./sections/TrialSection";
 import ProSection from "./sections/ProSection";
 import PricingSection from "./sections/PricingSection";
+import NewsletterSection from "./sections/NewsletterSection";
 import SignupCta from "./sections/SignupCta";
 
 const HomeScreen = () => (
   <>
     <Hero />
-    {homeModules.map((module, index) => (
-      <ModuleSection key={module.key} module={module} index={index} />
-    ))}
+    <DreamsSection />
+    <ShowcaseSection />
+    <TrialSection />
     <ProSection />
     <PricingSection />
+    <NewsletterSection />
     <SignupCta />
   </>
 );

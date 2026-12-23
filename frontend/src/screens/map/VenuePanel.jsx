@@ -47,6 +47,19 @@ const VenuePanel = ({ venueId, onClose }) => {
               <RiMapPin2Line aria-hidden="true" />
               {venue.address ? `${venue.address}, ` : ""}
               {venue.city}, {venue.country}
+              {venue.location?.coordinates && (
+                <>
+                  {" "}
+                  <a
+                    className="dl-pill"
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${venue.location.coordinates[1]},${venue.location.coordinates[0]}`}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    🧭 {t("map.directions")}
+                  </a>
+                </>
+              )}
             </p>
             <div className="dl-map__badges">
               {venue.verificationStatus === "verified" && (

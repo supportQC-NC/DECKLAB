@@ -72,6 +72,87 @@ export const uploadAvatar = multer({
   limits: { fileSize: 2 * 1024 * 1024 },
 });
 
+// Photos d'annonces marketplace (IDEA-045) : /uploads/market, 4 Mo.
+const MARKET_DIR = path.join(path.resolve(), "uploads", "market");
+fs.mkdirSync(MARKET_DIR, { recursive: true });
+
+const marketStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, MARKET_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${req.user._id}-${Date.now()}${ext}`);
+  },
+});
+
+export const uploadListingImage = multer({
+  storage: marketStorage,
+  fileFilter,
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
+// Photos des publications communautaires (DEC-065) : /uploads/posts, 4 Mo.
+const POSTS_DIR = path.join(path.resolve(), "uploads", "posts");
+fs.mkdirSync(POSTS_DIR, { recursive: true });
+
+const postStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, POSTS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${req.user._id}-${Date.now()}${ext}`);
+  },
+});
+
+export const uploadPostImage = multer({
+  storage: postStorage,
+  fileFilter,
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
+// Vidéos de leçons Academy (IDEA-025) : /uploads/videos, PRIVÉES (servies via
+// l'API après contrôle d'accès au cours), MP4/WebM, 300 Mo max.
+const VIDEOS_DIR = path.join(path.resolve(), "uploads", "videos");
+fs.mkdirSync(VIDEOS_DIR, { recursive: true });
+
+const videoStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, VIDEOS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+  },
+});
+
+const videoFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  if (["video/mp4", "video/webm"].includes(file.mimetype) && [".mp4", ".webm"].includes(ext)) {
+    return cb(null, true);
+  }
+  cb(new Error("Format vidéo non autorisé (MP4 ou WebM)"));
+};
+
+export const uploadLessonVideo = multer({
+  storage: videoStorage,
+  fileFilter: videoFilter,
+  limits: { fileSize: 300 * 1024 * 1024 },
+});
+
+// Bannières de page DJ (IDEA-029) : /uploads/covers, 4 Mo.
+const COVERS_DIR = path.join(path.resolve(), "uploads", "covers");
+fs.mkdirSync(COVERS_DIR, { recursive: true });
+
+const coverStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, COVERS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${req.user._id}-${Date.now()}${ext}`);
+  },
+});
+
+export const uploadCover = multer({
+  storage: coverStorage,
+  fileFilter,
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
 // Morceaux pour la séparation de stems (DEC-031) : /uploads/stems/in, 50 Mo.
 // Formats décodables par Demucs 4.1 sans FFmpeg : MP3, WAV, FLAC, OGG.
 const STEMS_IN_DIR = path.join(path.resolve(), "uploads", "stems", "in");

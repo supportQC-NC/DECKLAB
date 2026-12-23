@@ -184,6 +184,32 @@
     flex-shrink: 0;
   }
 
+  // Appareil exclu par le DJ : visible dès le scan du QR.
+  &__banned {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    text-align: center;
+    background: rgba(255, 90, 130, 0.08);
+    border: 1px solid rgba(255, 90, 130, 0.4);
+    border-radius: $radius-card;
+    padding: 22px 18px;
+    color: #ff8aa8;
+
+    svg {
+      font-size: 2rem;
+    }
+
+    strong {
+      font-size: 1rem;
+    }
+
+    p {
+      color: $muted;
+      font-size: 0.88rem;
+    }
+  }
+
   &__foot {
     text-align: center;
     margin-top: 10px;
@@ -288,5 +314,191 @@
     .dl-pill {
       cursor: pointer;
     }
+  }
+
+  // Choix de la durée d'exclusion d'un appareil.
+  &__banbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 90, 130, 0.08);
+    border: 1px solid rgba(255, 90, 130, 0.4);
+    border-radius: $radius;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    color: $text;
+
+    strong {
+      color: #ff8aa8;
+    }
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+
+  &__bans {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__ban {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: $surface-2;
+    border: 1px solid rgba(255, 90, 130, 0.3);
+    border-radius: $radius;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+
+    code {
+      font-family: $font-mono;
+      color: $muted;
+    }
+
+    em {
+      font-style: normal;
+      color: #ff8aa8;
+      margin-right: auto;
+    }
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+}
+
+// ===== Écran de SALLE (DEC-055) — diffusion sur les écrans du club =====
+.dl-partydisplay {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 50% 0%, rgba(139, 47, 245, 0.16), transparent 60%), $bg;
+  color: $text;
+  display: grid;
+  gap: clamp(20px, 4vw, 60px);
+  padding: clamp(20px, 4vw, 56px);
+  align-content: center;
+  position: relative;
+
+  @include lg {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+
+  &__fs {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius;
+    color: $muted;
+    font-size: 1.2rem;
+    cursor: pointer;
+    opacity: 0.6;
+
+    &:hover {
+      opacity: 1;
+      color: $text;
+    }
+  }
+
+  &__scan {
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 1.5vw, 18px);
+    text-align: center;
+
+    h1 {
+      @include display(clamp(1.3rem, 3vw, 2.2rem));
+    }
+  }
+
+  &__code {
+    font-family: $font-mono;
+    font-size: clamp(2.4rem, 7vw, 5.4rem);
+    letter-spacing: 0.22em;
+    color: $violet-electric;
+    text-shadow: 0 0 30px rgba(162, 75, 255, 0.65);
+  }
+
+  &__url {
+    font-family: $font-mono;
+    font-size: clamp(0.9rem, 1.6vw, 1.3rem);
+    color: $text;
+    word-break: break-all;
+  }
+
+  &__hint {
+    @include label-mono;
+    font-size: clamp(0.66rem, 1.1vw, 0.85rem);
+    color: $magenta;
+  }
+
+  &__queue {
+    display: grid;
+    gap: clamp(8px, 1.2vw, 14px);
+    align-content: center;
+
+    h2 {
+      @include label-mono;
+      font-size: clamp(0.7rem, 1.2vw, 0.9rem);
+      color: $magenta;
+    }
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.6vw, 22px);
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: clamp(10px, 1.4vw, 18px) clamp(14px, 1.8vw, 24px);
+
+    &.is-first {
+      border-color: $violet-electric;
+      box-shadow: $glow-violet-soft;
+    }
+  }
+
+  &__rank {
+    font-family: $font-mono;
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    color: $muted;
+    min-width: 1.6em;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+
+    strong {
+      font-size: clamp(1rem, 1.9vw, 1.6rem);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    span {
+      color: $muted;
+      font-size: clamp(0.8rem, 1.3vw, 1.05rem);
+    }
+  }
+
+  &__votes {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $font-mono;
+    font-size: clamp(1rem, 1.8vw, 1.5rem);
+    color: $violet-electric;
   }
 }

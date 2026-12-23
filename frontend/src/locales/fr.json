@@ -10,6 +10,7 @@
     "tools": "Outils",
     "map": "DJ Map",
     "booking": "Booking",
+    "djs": "DJs",
     "pros": "Établissements",
     "pricing": "Offres",
     "blog": "Blog"
@@ -22,6 +23,63 @@
     "ctaPrimary": "Créer un compte",
     "ctaSecondary": "Découvrir les modules",
     "note": "La plateforme est en construction : chaque module est marqué « à venir » tant qu'il n'est pas disponible. Vous pouvez déjà créer votre compte."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "La scène t'attend",
+      "title1": "Du bedroom",
+      "title2": "au main stage",
+      "tagline": "Apprends à mixer, prépare des sets qui font lever les mains et décroche de vraies dates. DeckLab met toute la carrière d'un DJ dans ton navigateur.",
+      "ctaTrial": "Essayer {{days}} jours — tout débloqué",
+      "ctaSignup": "Créer mon compte",
+      "ctaPlans": "Voir les offres",
+      "ctaLogged": "Ouvrir mon espace",
+      "trialNote": "Essai gratuit unique par adresse e-mail — sans engagement."
+    },
+    "dreams": {
+      "title": "Ce que DeckLab change pour toi",
+      "learn": {
+        "title": "Deviens le DJ qu'on remarque",
+        "text": "Des parcours guidés, des routines d'entraînement et un coach IA : tu progresses chaque semaine, même 20 minutes par soir.",
+        "cta": "Commencer à apprendre"
+      },
+      "play": {
+        "title": "Décroche de vraies dates",
+        "text": "La carte mondiale des établissements, leurs offres de prestation et ton profil public : ta prochaine date est peut-être à deux rues d'ici.",
+        "cta": "Explorer la carte"
+      },
+      "shine": {
+        "title": "Fais vibrer ta communauté",
+        "text": "Concours de mix, réseau de DJs, soirées Live Requests où le public vote en direct : fais-toi un nom, derrière de vraies platines.",
+        "cta": "Rejoindre la communauté"
+      }
+    },
+    "showcase": {
+      "eyebrow": "Sous le capot",
+      "title": "Un studio complet, dans ton navigateur",
+      "sub": "Chaque module est pensé pour les DJs — et tout s'ouvre avec un seul compte.",
+      "items": {
+        "academy": "Des parcours guidés, du premier enchaînement à la performance.",
+        "tools": "BPM, roue Camelot, métronome, convertisseurs : le couteau suisse du DJ.",
+        "library": "Ta bibliothèque musicale analysée et rangée toute seule.",
+        "discovery": "Packs, acapellas et téléchargements officiels, réunis au même endroit.",
+        "setbuilder": "L'IA qui construit des sets qui montent, morceau après morceau.",
+        "map": "La carte mondiale des clubs et des lieux qui engagent des DJs.",
+        "booking": "Les offres des établissements, tes candidatures, ton agenda."
+      }
+    },
+    "trial": {
+      "eyebrow": "Essai gratuit",
+      "title": "{{days}} jours pour tout tester",
+      "text": "Crée ton compte, débloque l'offre complète pendant {{days}} jours et explore tout : académie, outils, carte, booking, communauté. Ensuite, tu choisis ton offre — ou tu restes en gratuit.",
+      "points": {
+        "full": "Accès complet, sans restriction",
+        "noCommit": "Sans engagement — rien à résilier",
+        "oncePerEmail": "Un seul essai par adresse e-mail"
+      },
+      "cta": "Démarrer mes {{days}} jours",
+      "daysLabel": "jours offerts"
+    }
   },
   "modules": {
     "academy": {
@@ -119,7 +177,7 @@
     "eyebrow": "Offres envisagées",
     "title": "Des formules pour chaque étape",
     "desc": "Les tarifs seront annoncés à l'ouverture. Voici les formules prévues — leurs contenus pourront évoluer.",
-    "disclaimer": "Tarifs de lancement — le paiement en ligne n'est pas encore ouvert.",
+    "disclaimer": "Tarifs de lancement. Les paiements sont débités en francs pacifiques (XPF, parité fixe avec l'euro) — les montants en € et $ sont indicatifs.",
     "plans": {
       "free": {
         "name": "Free",
@@ -167,7 +225,41 @@
       }
     },
     "perMonth": "mois",
-    "free": "Gratuit"
+    "promoPlaceholder": "Code promo",
+    "promoApply": "Appliquer",
+    "promoApplied": "Code appliqué : -{{percent}}% sur votre abonnement",
+    "trialOffer": "Essayez gratuitement pendant {{days}} jours — sans carte bancaire.",
+    "trialButton": "Démarrer mon essai gratuit",
+    "trialStarted": "Essai gratuit activé — bon mix ! 🎧",
+    "free": "Gratuit",
+    "pageTitle": "Nos offres",
+    "pageSub": "Commence gratuitement, passe à la vitesse supérieure quand tu es prêt — et économise jusqu'à deux mois en payant à l'année.",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "upToFree": "jusqu'à {{count}} mois offerts",
+    "forDjs": "Pour les DJs",
+    "forVenues": "Pour les établissements",
+    "popular": "Populaire",
+    "billedYearLine": "facturé {{price}} / an",
+    "equivLine": "soit {{price}} / mois",
+    "chargedLine": "débité {{price}} / mois",
+    "currencyLabel": "Devise",
+    "freeMonths": "{{count}} mois offerts",
+    "createAccount": "Créer mon compte",
+    "startFree": "Commencer gratuitement",
+    "teaser": {
+      "desc": "Deux univers, deux grilles claires : les DJs d'un côté, les établissements de l'autre.",
+      "djTitle": "Vous êtes DJ",
+      "djText": "Académie, outils pro, carte mondiale, booking, communauté — commence gratuitement et débloque tout quand tu veux.",
+      "venueTitle": "Vous êtes un établissement",
+      "venueText": "Votre fiche sur la carte, vos offres de prestation, les candidatures des DJs et des outils de visibilité.",
+      "from": "à partir de",
+      "freeIncluded": "Offre gratuite incluse",
+      "yearly": "{{count}} mois offerts en payant à l'année",
+      "more": "En savoir plus",
+      "discover": "Découvrir les offres",
+      "allDetails": "Voir le détail complet des offres"
+    }
   },
   "cta": {
     "title": "Prêt à passer derrière les platines ?",
@@ -186,6 +278,8 @@
       "title": "Connexion",
       "submit": "Se connecter",
       "forgot": "Mot de passe oublié ?",
+      "totp": "Code de double authentification",
+      "totpBackupHint": "Téléphone indisponible ? Saisissez un de vos codes de secours (XXXX-XXXX).",
       "noAccount": "Pas encore de compte ?",
       "registerLink": "Créer un compte",
       "notVerified": "Votre adresse e-mail n'est pas encore vérifiée.",
@@ -202,7 +296,9 @@
       "submit": "Créer mon compte",
       "haveAccount": "Déjà un compte ?",
       "loginLink": "Se connecter",
-      "success": "Compte créé ! Consultez votre boîte mail : un lien de vérification (valable 24 h) vient de vous être envoyé."
+      "success": "Compte créé ! Consultez votre boîte mail : un lien de vérification (valable 24 h) vient de vous être envoyé.",
+      "trialLabel": "Activer mon essai gratuit de {{days}} jours",
+      "trialHint": "Accès complet dès la vérification de votre e-mail. Un seul essai par adresse, sans engagement."
     },
     "verify": {
       "title": "Vérification de l'adresse",
@@ -253,6 +349,7 @@
     "blog": "Blog",
     "community": "Communauté",
     "equipment": "Matériel DJ",
+    "market": "Marketplace matériel",
     "mixanalyzer": "Mix Analyzer",
     "contest": "Concours du mois",
     "legalCol": "Légal",
@@ -305,9 +402,19 @@
       "empty": "Aucun abonné pour le moment.",
       "remove": "Désinscrire"
     },
+    "templates": {
+      "title": "Partir d'un modèle (en-tête et pied de page automatiques)",
+      "hint": "Choisissez un modèle puis personnalisez-le librement — le logo, la barre néon et le pied de page (avec désinscription) sont toujours ajoutés automatiquement.",
+      "confirmReplace": "Remplacer le contenu actuel par ce modèle ?",
+      "announcement": "Annonce",
+      "digest": "Nouveautés du mois",
+      "promo": "Promo / code",
+      "event": "Événement"
+    },
     "editor": {
       "placeholder": "Écrivez votre newsletter ici, comme dans un traitement de texte…",
       "hint": "Tout se fait à la souris : sélectionnez du texte puis cliquez un outil. « Bouton » insère un bouton d'action cliquable, « Aperçu » montre l'e-mail exactement comme vos abonnés le recevront.",
+      "emoji": "Émojis",
       "undo": "Annuler",
       "redo": "Rétablir",
       "heading": "Titre de section",
@@ -359,7 +466,7 @@
       "system": "Système"
     },
     "dash": {
-      "newUsers": "+{{count}} sur 7 jours",
+      "signupsTrend": "Inscriptions (8 sem.)", "revenueTrend": "Revenus (8 sem.)", "weeks": "sem.", "exports": "Exports CSV", "exportUsers": "Utilisateurs", "exportSubscribers": "Abonnés newsletter", "exportPayments": "Paiements", "newUsers": "+{{count}} sur 7 jours",
       "venues": "Établissements",
       "venuesVerified": "{{count}} vérifiés",
       "courses": "Formations publiées",
@@ -596,7 +703,15 @@
         "dj": "DJs",
         "venue": "Établissements"
       },
-      "price": "Tarif €/mois (0 = gratuit)"
+      "price": "Tarif €/mois (0 = gratuit)",
+      "yearlyFreeMonths": "Mois offerts à l'année (0-3)",
+      "newTitle": "Créer une offre",
+      "keyLabel": "Clé technique (unique, ex. dj_studio)",
+      "createButton": "Créer l'offre",
+      "created": "Offre créée ✓",
+      "delete": "Supprimer",
+      "confirmDelete": "Supprimer l'offre « {{name}} » ? (impossible si des abonnés actifs l'utilisent)",
+      "deleted": "Offre supprimée ✓"
     },
     "names": {
       "free": "Free",
@@ -617,10 +732,20 @@
     "hiring": "Recrute",
     "styles": "Styles recherchés",
     "venueNotFound": "Fiche introuvable ou dépubliée.",
-    "noToken": "Carte indisponible : token Mapbox manquant côté serveur."
+    "noToken": "Carte indisponible : token Mapbox manquant côté serveur.",
+    "toggle3d": "Bâtiments 3D (zoomer sur une ville pour les voir)",
+    "aroundMe": "Autour de moi",
+    "geoDenied": "Géolocalisation refusée — autorisez-la dans votre navigateur.",
+    "directions": "Itinéraire",
+    "suggest": {
+      "button": "Proposer un lieu",
+      "name": "Nom du lieu *",
+      "sent": "Merci ! Le lieu a été ajouté (non vérifié) et sera contrôlé par la modération.",
+      "submit": "Proposer"
+    }
   },
   "tools": {
-    "eyebrow": "Boîte à outils",
+    "eyebrow": "Boîte à outils", "fav": "Favori", "pinned": "Favoris & récents",
     "title": "DJ Tools",
     "desc": "Les outils essentiels du DJ — gratuits, et pour la plupart traités directement dans votre navigateur.",
     "back": "Tous les outils",
@@ -978,6 +1103,310 @@
     "whyHere": "Pourquoi ici",
     "transition": "Transition vers le suivant"
   },
+  "wrapped": {
+    "subtitle": "Ton année derrière les platines, {{name}} — rien que tes vraies stats.",
+    "shareIntro": "Mon DeckLab Wrapped {{year}} — {{name}} 🎧",
+    "share": "Partager mon Wrapped",
+    "copied": "Copié dans le presse-papiers ✓",
+    "badges": "{{count}} badge(s) débloqué(s)",
+    "level": "Niveau",
+    "gigsSub": "{{count}} candidature(s) envoyée(s)",
+    "partiesSub": "{{count}} demande(s) du public reçue(s)",
+    "contestSub": "{{count}} participation(s) au concours",
+    "postsSub": "{{count}} j'aime reçus",
+    "cards": {
+      "xp": "XP gagnés",
+      "lessons": "Leçons terminées",
+      "gigs": "Dates décrochées",
+      "parties": "Soirées animées",
+      "contest": "Votes au concours",
+      "posts": "Publications",
+      "friends": "Amis DJ",
+      "streak": "Jours de série"
+    }
+  },
+  "crews": {
+    "createTitle": "Créer mon crew",
+    "intro": "Un crew est un collectif de DJs (10 max) : candidatez à plusieurs aux offres et affichez vos couleurs.",
+    "namePlaceholder": "Nom du crew (ex. : Bassline Collective)",
+    "bioPlaceholder": "Présentation courte du crew — optionnel",
+    "create": "Créer le crew",
+    "paidOnly": "La création d'un crew est réservée aux comptes payants.",
+    "members": "{{count}} membre(s)",
+    "owner": "Fondateur",
+    "requests": "Demandes d'adhésion ({{count}})",
+    "browse": "Tous les crews ({{count}})",
+    "none": "Aucun crew pour l'instant — créez le premier !",
+    "join": "Rejoindre",
+    "requested": "Demande envoyée",
+    "leave": "Quitter le crew",
+    "dissolve": "Dissoudre le crew",
+    "confirmLeave": "Quitter ce crew ?",
+    "confirmDissolve": "Dissoudre le crew ? Cette action est définitive pour tous les membres.",
+    "applyWith": "Candidater avec mon crew « {{name}} » ({{count}} membres)",
+    "applicationBadge": "Candidature du crew « {{name}} »"
+  },
+  "community": {
+    "title": "Communauté",
+    "subtitle": "Le réseau des DJs DeckLab : partagez entre amis ou en public, lancez des sondages, suivez les autres DJs.",
+    "tabFeed": "Fil",
+    "tabFriends": "Amis",
+    "tabCrew": "Crews",
+    "seePlans": "Voir les offres",
+    "placeholder": "Quoi de neuf derrière les platines ?",
+    "linkPlaceholder": "Lien (mix, vidéo, article…) — optionnel",
+    "visFriends": "👥 Amis uniquement",
+    "visPublic": "🌍 Public",
+    "pollButton": "Sondage",
+    "pollOption": "Option",
+    "pollAdd": "Ajouter une option",
+    "pollPaid": "Les sondages sont réservés aux comptes payants — voir les offres.",
+    "pollVotes": "{{count}} vote(s)",
+    "publish": "Publier",
+    "quota": "{{left}}/{{max}} publication(s) restante(s) cette semaine",
+    "quotaFull": "Quota gratuit atteint (2 publications/semaine).",
+    "emptyFeed": "Rien dans votre fil pour l'instant — ajoutez des amis ou publiez en public !",
+    "confirmDelete": "Supprimer cette publication ?",
+    "justNow": "à l'instant",
+    "minutesAgo": "il y a {{count}} min",
+    "hoursAgo": "il y a {{count}} h",
+    "incoming": "Demandes reçues ({{count}})",
+    "outgoing": "Demandes envoyées ({{count}})",
+    "myFriends": "Mes amis ({{count}})",
+    "noFriends": "Pas encore d'amis — cherchez des DJs ci-dessous ou dans l'annuaire.",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "cancel": "Annuler",
+    "add": "Ajouter en ami",
+    "chat": "Discuter (comptes payants)",
+    "findDjs": "Trouver des DJs",
+    "confirmRemove": "Retirer cet ami ?",
+    "alreadyFriends": "Amis",
+    "requestSent": "Demande envoyée",
+    "respondRequest": "Répondre à sa demande d'ami",
+    "paidBadge": "Compte payant — illimité",
+    "chatLink": "Mes discussions",
+    "upsell": "Publications illimitées, sondages et discussions :",
+    "seeAll": "Tout voir →",
+    "suggestions": "Suggestions d'amis",
+    "noSuggestions": "Pas de suggestion pour le moment.",
+    "browseDirectory": "Parcourir l'annuaire →",
+    "filters": {
+      "all": "Tout",
+      "friends": "Amis",
+      "public": "Public",
+      "mine": "Mes publications"
+    },
+    "addImage": "Photo",
+    "removeImage": "Retirer la photo",
+    "commentPlaceholder": "Écrire un commentaire…",
+    "showComments": "Voir les {{count}} commentaires"
+  },
+  "nlsection": {
+    "eyebrow": "Restez branché",
+    "title": "La newsletter DeckLab",
+    "desc": "Nouveaux cours, nouveaux outils, concours du mois et évolutions de la plateforme — directement dans votre boîte mail. Sans compte, désinscription en un clic.",
+    "done": "Inscription enregistrée — surveillez votre boîte mail, un message de bienvenue arrive !"
+  },
+  "mixembed": {
+    "openExternal": "Ouvrir sur la plateforme d'origine"
+  },
+  "osm": {
+    "title": "Import OpenStreetMap",
+    "hint": "Importez les clubs, bars, casinos et salles référencés sur OpenStreetMap autour d'une ville (licence ODbL — l'attribution « © les contributeurs d'OpenStreetMap » est portée automatiquement sur chaque fiche). Les fiches arrivent NON vérifiées.",
+    "preview": "Prévisualiser",
+    "found": "{{count}} lieu(x) trouvé(s)",
+    "type": "Type",
+    "import": "Importer la sélection ({{count}})",
+    "imported": "Déjà importé",
+    "done": "Import terminé : {{created}} fiche(s) créée(s), {{skipped}} ignorée(s)."
+  },
+  "i18nContent": {
+    "translateHint": "Générer un brouillon de traduction anglaise par IA (relisez avant publication). Le public anglophone verra cette version ; repli français sinon.",
+    "confirmRetranslate": "Une traduction anglaise existe déjà — la régénérer l'écrasera. Continuer ?"
+  },
+  "certificate": {
+    "title": "Certificat de réussite",
+    "get": "Obtenir mon certificat",
+    "notReady": "Terminez toutes les leçons du cours pour obtenir votre certificat.",
+    "awardedTo": "décerné à",
+    "forCompleting": "pour avoir terminé la formation",
+    "lessons": "leçons",
+    "verifyHint": "Certificat vérifiable en ligne :",
+    "validTitle": "Certificat authentique",
+    "validText": "Ce certificat atteste que {{name}} a terminé la formation « {{course}} » sur DeckLab Academy.",
+    "invalid": "Certificat introuvable",
+    "invalidHint": "Cet identifiant ne correspond à aucun certificat DeckLab valide.",
+    "discover": "Découvrir la DJ Academy"
+  },
+  "invoice": {
+    "title": "Facture",
+    "notFound": "Facture introuvable.",
+    "print": "Imprimer / PDF",
+    "sandbox": "MODE TEST (sandbox) — ce document n'a pas de valeur comptable.",
+    "reference": "Référence",
+    "billedTo": "Facturé à",
+    "description": "Description",
+    "amount": "Montant",
+    "discount": "Remise",
+    "total": "Total TTC",
+    "paid": "✓ Payée",
+    "refunded": "Remboursée",
+    "footer": "Montant encaissé en francs pacifiques (XPF) via MobuPay. TVA non applicable sauf mention contraire.",
+    "myPayments": "Mes paiements & factures",
+    "date": "Date",
+    "view": "Facture",
+    "creditsLine": "Pack {{count}} crédits"
+  },
+  "promos": {
+    "title": "Codes promo",
+    "hint": "Remise en pourcentage sur les abonnements (90 % max). Un code est consommé à l'encaissement du paiement, jamais avant.",
+    "codePh": "CODE (ex. LANCEMENT20)",
+    "code": "Code",
+    "percent": "Remise",
+    "maxUses": "Utilisations max (0 = illimité)",
+    "uses": "Utilisations",
+    "validUntil": "Valide jusqu'au",
+    "create": "Créer le code",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "confirmDelete": "Supprimer le code {{code}} ?"
+  },
+  "security": {
+    "twofa": {
+      "title": "Double authentification (2FA)",
+      "hint": "Un code à 6 chiffres généré par votre téléphone (Google Authenticator, Authy…) sera demandé à chaque connexion. Fortement recommandé pour les comptes administrateurs.",
+      "enabled": "Activée",
+      "enable": "Activer la double authentification",
+      "disable": "Désactiver",
+      "disabled": "Double authentification désactivée",
+      "activated": "Double authentification activée ✓",
+      "scan": "Scannez avec votre application d'authentification",
+      "manual": "Ou saisissez cette clé manuellement :",
+      "codePh": "Code à 6 chiffres",
+      "confirm": "Vérifier et activer",
+      "backupTitle": "Codes de secours — à conserver en lieu sûr",
+      "backupHint": "Chaque code ne fonctionne qu'une fois et remplace le code du téléphone en cas de perte. Ils ne seront PLUS JAMAIS affichés : copiez-les maintenant.",
+      "backupCopy": "Copier les codes",
+      "backupCopied": "Codes copiés dans le presse-papier",
+      "backupDone": "C'est noté, masquer",
+      "backupRegen": "Régénérer les codes de secours"
+    },
+    "sessions": {
+      "title": "Sessions actives",
+      "hint": "Les appareils connectés à votre compte. Révoquez toute session que vous ne reconnaissez pas — elle sera déconnectée immédiatement.",
+      "current": "Cet appareil",
+      "lastSeen": "Dernière activité :",
+      "revoke": "Révoquer"
+    },
+    "export": {
+      "title": "Mes données (RGPD)",
+      "hint": "Téléchargez une copie de toutes vos données personnelles : compte, progression Academy, avis, paiements, candidatures, historique de crédits…",
+      "button": "Télécharger mes données (JSON)"
+    },
+    "delete": {
+      "title": "Supprimer mon compte",
+      "hint": "Suppression définitive : profil, progression, avis, candidatures et crédits sont effacés. Les paiements sont conservés anonymisés (obligation comptable). Cette action est irréversible.",
+      "start": "Je veux supprimer mon compte",
+      "passwordPh": "Mot de passe pour confirmer",
+      "confirm": "Supprimer DÉFINITIVEMENT votre compte et toutes vos données ? Cette action est irréversible.",
+      "button": "Supprimer définitivement"
+    }
+  },
+  "onboard": {
+    "title": "Bien démarrer sur DeckLab",
+    "steps": {
+      "avatar": "Ajouter une photo de profil",
+      "profile": "Compléter mon profil DJ (nom d'artiste, bio, styles)",
+      "lesson": "Valider ma première leçon à l'Academy",
+      "friend": "Ajouter un premier ami dans la Communauté",
+      "post": "Publier ma première publication",
+      "public": "Rendre mon profil public (annuaire des DJs)"
+    }
+  },
+  "market": {
+    "title": "Marketplace matériel",
+    "subtitle": "Matériel DJ d'occasion entre membres : platines, contrôleurs, enceintes… DeckLab met en relation via la messagerie — la transaction se fait entre vous.",
+    "tabs": { "browse": "Annonces", "mine": "Mes annonces", "new": "＋ Déposer une annonce" },
+    "searchPh": "CDJ, contrôleur, enceintes…",
+    "allCategories": "Toutes catégories",
+    "maxPrice": "Prix max €",
+    "empty": "Aucune annonce pour le moment — soyez le premier à vendre !",
+    "noMine": "Vous n'avez pas encore d'annonce.",
+    "notFound": "Annonce introuvable ou retirée.",
+    "published": "Annonce publiée !",
+    "markSold": "Marquer vendue",
+    "markActive": "Remettre en vente",
+    "confirmDelete": "Supprimer définitivement cette annonce ?",
+    "contact": "Contacter le vendeur",
+    "loginToContact": "Connectez-vous pour contacter le vendeur",
+    "disclaimer": "DeckLab n'intervient pas dans la transaction : vérifiez le matériel avant paiement, privilégiez la remise en main propre.",
+    "categories": {
+      "decks": "Platines",
+      "mixer": "Table de mixage",
+      "controller": "Contrôleur",
+      "speakers": "Enceintes / sono",
+      "headphones": "Casques",
+      "lighting": "Éclairage",
+      "vinyl": "Vinyles",
+      "accessories": "Accessoires",
+      "other": "Autre"
+    },
+    "conditions": {
+      "new": "Neuf",
+      "like_new": "Comme neuf",
+      "good": "Bon état",
+      "fair": "État correct"
+    },
+    "status": { "active": "En vente", "sold": "Vendue" },
+    "form": {
+      "title": "Titre de l'annonce *",
+      "price": "Prix € *",
+      "description": "Description : état, âge, accessoires inclus, raison de la vente… *",
+      "addPhoto": "Photo ({{count}}/4)",
+      "publish": "Publier l'annonce",
+      "freeHint": "Compte gratuit : 1 annonce active à la fois. Comptes payants : illimité."
+    }
+  },
+  "calendar": {
+    "title": "Mon agenda",
+    "export": "Exporter (iCal)",
+    "hint": "Vos prestations confirmées apparaissent automatiquement. Cliquez un jour LIBRE pour le marquer indisponible (re-cliquez pour annuler). Le bouton iCal permet de s'abonner depuis Google/Apple Calendar.",
+    "unavailable": "Indisponible",
+    "toggleHint": "Basculer indisponible",
+    "off": "indispo",
+    "legendBooking": "Prestation confirmée",
+    "legendPro": "Offre de mes établissements"
+  },
+  "search": {
+    "open": "Rechercher",
+    "placeholder": "Cours, outils, DJs, lieux, offres, articles…",
+    "empty": "Aucun résultat — essayez un autre terme.",
+    "hint": "↑↓ naviguer · Entrée ouvrir · Échap fermer · Ctrl+K depuis n'importe où",
+    "tools": "Outils",
+    "courses": "Formations",
+    "djs": "DJs",
+    "venues": "Établissements",
+    "gigs": "Offres",
+    "articles": "Blog"
+  },
+  "djprofile": {
+    "about": "À propos",
+    "mixes": "Mixes de démonstration",
+    "booking": "Infos booking",
+    "badges": "Badges",
+    "courses": "Cours terminés",
+    "memberSince": "Membre depuis"
+  },
+  "djdir": {
+    "title": "Annuaire des DJs",
+    "subtitle": "Découvrez les DJs de la communauté DeckLab : profils publics, styles, niveaux d'activité — et contactez-les via leurs réseaux ou le Booking.",
+    "searchPlaceholder": "Nom ou nom d'artiste…",
+    "countryPlaceholder": "Pays…",
+    "stylePlaceholder": "Style musical…",
+    "count": "{{count}} DJ(s) trouvé(s)",
+    "empty": "Aucun DJ ne correspond — élargissez la recherche. Les profils apparaissent ici quand leurs propriétaires les rendent publics."
+  },
   "party": {
     "tagline": "Propose un titre au DJ ou vote pour les demandes — c'est toi qui fais la soirée !",
     "titlePlaceholder": "Titre du morceau *",
@@ -992,6 +1421,15 @@
     "vote": "Voter",
     "mine": "Ma demande",
     "poweredBy": "Propulsé par DeckLab — la plateforme des DJs",
+    "banned": {
+      "title": "Vous avez été exclu des demandes",
+      "until": "Le DJ a suspendu vos demandes jusqu'à {{time}}. Vous pourrez ensuite participer à nouveau.",
+      "permanent": "Le DJ a désactivé vos demandes pour cette soirée."
+    },
+    "display": {
+      "scan": "Scannez pour proposer un titre et voter",
+      "top": "Top des demandes"
+    },
     "host": {
       "title": "Live Requests",
       "hint": "Ouvre une soirée, affiche le code (ou partage le lien) : le public scanne, propose des titres et vote — sans compte. Tu pilotes la file en direct.",
@@ -1001,7 +1439,8 @@
       "share": "Partager le lien",
       "copied": "Lien copié !",
       "booth": "Mode cabine",
-      "displayHint": "Affiche ce code en grand (écran, impression) — le public rejoint sur decklab…/p/CODE.",
+      "qrLabel": "QR code de la soirée — scannez pour proposer un titre",
+      "displayHint": "Faites scanner le QR (ou affichez le code en grand) — le public rejoint sur decklab…/p/CODE.",
       "pauseRequests": "⏸ Suspendre les demandes",
       "resumeRequests": "▶ Rouvrir les demandes",
       "close": "Terminer la soirée",
@@ -1009,7 +1448,15 @@
       "markPlayed": "Marquer joué",
       "reject": "Rejeter",
       "restore": "Remettre dans la file",
-      "handled": "Traitées"
+      "handled": "Traitées",
+      "display": "Écran de salle",
+      "ban": "Exclure cet appareil",
+      "banAsk": "Exclure l'appareil qui a demandé",
+      "banPerm": "Définitif",
+      "banCancel": "Annuler",
+      "bans": "Appareils exclus ({{count}})",
+      "banUntil": "Exclu jusqu'à {{time}}",
+      "unban": "Réintégrer"
     }
   },
   "booth": {
@@ -1045,6 +1492,7 @@
     "streak": "{{count}} jours d'affilée",
     "next": "Plus que {{xp}} XP avant le niveau {{level}}",
     "challenge": "Défi de la semaine",
+    "wrappedLink": "Mon DeckLab Wrapped de l'année",
     "badges": {
       "first_lesson": "Première leçon",
       "course_complete": "Formation terminée",
@@ -1107,6 +1555,8 @@
         "voting": "Vote",
         "closed": "Clos"
       },
+      "changeStatus": "Changer le statut",
+      "confirmClose": "Clore ce concours ? Le vainqueur sera désigné automatiquement (le plus de votes) et recevra 150 XP. Cette étape marque la fin du concours.",
       "empty": "Aucun concours.",
       "hint": "Clore un concours désigne automatiquement le vainqueur (plus de votes) et lui attribue 150 XP. Un seul concours « ouvert » ou « en vote » à la fois est affiché au public."
     }
@@ -1252,6 +1702,23 @@
       }
     },
     "filterLabel": "Filtrer par niveau",
+    "resume": "Reprendre où j'en étais",
+    "notes": {
+      "title": "Mes notes sur cette leçon",
+      "placeholder": "Vos repères, réglages, idées… (privé, sauvegardé sur votre compte)",
+      "saved": "✓ Sauvegardé",
+      "unsaved": "Modifications non sauvegardées — cliquez ailleurs pour enregistrer"
+    },
+    "paths": {
+      "title": "Parcours guidés",
+      "progress": "{{done}}/{{total}} cours terminés",
+      "adminTitle": "Parcours guidés (IDEA-025)",
+      "adminHint": "Composez une suite ordonnée de cours publiés vers un objectif (« De zéro à premier set »…). Cliquez les cours dans l'ordre souhaité.",
+      "titlePh": "Titre du parcours (ex. De zéro à premier set)",
+      "create": "Créer le parcours",
+      "coursesCol": "Cours (dans l'ordre)",
+      "confirmDelete": "Supprimer le parcours « {{title}} » ?"
+    },
     "moreLessons": "+ {{count}} autres leçons",
     "badges": {
       "free": "Démarrage gratuit",
@@ -1295,6 +1762,8 @@
       "level": "Niveau",
       "lessons": "Leçons",
       "addLesson": "Ajouter une leçon",
+      "videoPh": "Vidéo : lien YouTube/Vimeo OU chemin /uploads/videos/… (upload ci-contre)",
+      "uploadVideo": "Uploader (MP4/WebM, 300 Mo)",
       "empty": "Aucun cours pour le moment.",
       "confirmDelete": "Supprimer définitivement le cours « {{title}} » et les progressions associées ?"
     },
@@ -1326,7 +1795,7 @@
       "why": "Pourquoi"
     },
     "search": "Rechercher une offre…",
-    "allLevels": "Tous niveaux",
+    "savedSearch": { "save": "M'alerter sur cette recherche", "saved": "Recherche sauvegardée — vous serez alerté des nouvelles offres correspondantes !", "title": "Mes alertes :" }, "allLevels": "Tous niveaux",
     "levels": {
       "beginner": "Débutant accepté",
       "confirmed": "Confirmé",
@@ -1382,13 +1851,39 @@
     "tabs": {
       "account": "Compte",
       "pro": "Profil pro",
-      "applications": "Mes candidatures"
+      "applications": "Mes candidatures",
+      "security": "Sécurité"
     },
     "emailLifecycle": "Recevoir les e-mails de suivi (rappels de progression Academy)",
     "emailGigAlerts": "Recevoir les alertes d'offres de prestations qui correspondent à mon profil",
     "improveBio": "Améliorer ma bio avec l'IA (1 crédit)",
     "bioImproved": "Bio réécrite — relisez, ajustez, puis enregistrez.",
     "viewEpk": "Voir mon press kit (EPK)",
+    "completion": {
+      "title": "Complétion du profil",
+      "next": "À compléter :",
+      "fields": {
+        "avatar": "photo",
+        "artistName": "nom d'artiste",
+        "bio": "bio",
+        "location": "ville/pays",
+        "styles": "styles",
+        "gear": "matériel",
+        "rate": "tarif",
+        "demos": "mixes démo",
+        "socials": "réseaux",
+        "public": "profil public"
+      }
+    },
+    "customize": {
+      "title": "Personnalisation de ma page",
+      "locked": "Débloquer avec DJ Plus",
+      "hint": "Accroche, couleur d'accent et bannière personnalisent votre page publique et votre carte dans l'annuaire DJs. Réservé aux abonnements DJ Plus et DJ Pro.",
+      "headline": "Accroche",
+      "headlinePh": "ex. Open format & mashups — Paris / Riviera",
+      "accent": "Couleur d'accent",
+      "cover": "Bannière (jpeg, png, webp — 4 Mo max)"
+    },
     "displayName": "Nom affiché",
     "changePhoto": "Changer la photo",
     "viewPublic": "Voir mon profil public",

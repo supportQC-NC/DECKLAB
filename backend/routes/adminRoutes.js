@@ -14,6 +14,7 @@ import {
   createArticle,
   updateArticle,
   deleteArticle,
+  translateArticleAdmin,
   uploadCover,
   createCategory,
   deleteCategory,
@@ -23,17 +24,37 @@ import {
   deleteVenue,
   getAdminClaims,
   handleClaim,
+  osmPreview,
+  osmImport,
 } from "../controllers/venueController.js";
-import { getAdminPlans, updatePlan } from "../controllers/planController.js";
+import { getAdminPlans, updatePlan, createPlan, deletePlan } from "../controllers/planController.js";
 import {
   getAdminCourses,
   getAdminCourse,
   createCourse,
   updateCourse,
   deleteCourse,
+  uploadVideo,
+  getAdminPaths,
+  createPath,
+  updatePath,
+  deletePath,
+  translateCourseAdmin,
 } from "../controllers/academyController.js";
+import { uploadLessonVideo } from "../middleware/uploadMiddleware.js";
+import {
+  exportUsers,
+  exportSubscribers,
+  exportPayments,
+} from "../controllers/exportController.js";
 import { getAdminGigs, deleteGig } from "../controllers/bookingController.js";
-import { getAdminPayments } from "../controllers/paymentController.js";
+import {
+  getAdminPayments,
+  getPromos,
+  createPromo,
+  updatePromo,
+  deletePromo,
+} from "../controllers/paymentController.js";
 import {
   getAdminResources,
   createResource,
@@ -80,6 +101,7 @@ router.get("/blog/articles", getAdminArticles);
 router.post("/blog/articles", createArticle);
 router.put("/blog/articles/:id", updateArticle);
 router.delete("/blog/articles/:id", deleteArticle);
+router.post("/blog/articles/:id/translate", translateArticleAdmin); // IDEA-026
 router.post("/blog/upload", uploadBlogImage.single("image"), uploadCover);
 router.post("/blog/categories", createCategory);
 router.delete("/blog/categories/:id", deleteCategory);
@@ -87,15 +109,25 @@ router.delete("/blog/categories/:id", deleteCategory);
 // ========== Établissements & revendications (itération 3 — DEC-018) ==========
 router.get("/venues", getAdminVenues);
 router.delete("/venues/:id", deleteVenue);
+// Import OpenStreetMap (IDEA-027) — prévisualisation puis import sélectif.
+router.post("/venues/osm/preview", osmPreview);
+router.post("/venues/osm/import", osmImport);
 router.get("/claims", getAdminClaims);
 router.put("/claims/:id", handleClaim);
 
 // ========== Offres d'abonnement (itération 4 — DEC-019) ==========
 router.get("/plans", getAdminPlans);
+router.post("/plans", createPlan);
 router.put("/plans/:key", updatePlan);
+router.delete("/plans/:key", deletePlan);
 
 // ========== Formations DJ Academy (module 4 — DEC-024) ==========
 router.get("/academy", getAdminCourses);
+// Vidéos de leçons + parcours (IDEA-025) — avant /academy/:id.
+router.post("/academy/videos", uploadLessonVideo.single("video"), uploadVideo);
+router.route("/academy/paths").get(getAdminPaths).post(createPath);
+router.route("/academy/paths/:id").put(updatePath).delete(deletePath);
+router.post("/academy/:id/translate", translateCourseAdmin); // IDEA-026
 router.get("/academy/:id", getAdminCourse);
 router.post("/academy", createCourse);
 router.put("/academy/:id", updateCourse);
@@ -107,6 +139,13 @@ router.delete("/gigs/:id", deleteGig);
 
 // ========== Paiements (DEC-027) ==========
 router.get("/payments", getAdminPayments);
+// Exports CSV (IDEA-046)
+router.get("/export/users.csv", exportUsers);
+router.get("/export/subscribers.csv", exportSubscribers);
+router.get("/export/payments.csv", exportPayments);
+// Codes promo (IDEA-023)
+router.route("/promos").get(getPromos).post(createPromo);
+router.route("/promos/:id").put(updatePromo).delete(deletePromo);
 
 // ========== Music Discovery (module 6 — DEC-028) ==========
 router.get("/discovery", getAdminResources);

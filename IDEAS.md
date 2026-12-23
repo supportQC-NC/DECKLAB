@@ -1,4 +1,4 @@
-﻿# DECKLAB — IDEAS
+# DECKLAB — IDEAS
 
 Réservoir d'idées pour les évolutions futures du projet.
 
@@ -225,3 +225,255 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Potentiel commercial** : usage hebdomadaire garanti pour tout DJ actif = rétention.
 - **Complexité estimée** : Faible à Moyenne (assemblage de briques existantes).
 - **Statut** : Acceptée — livrée le 2026-12-23 (DEC-045)
+
+### IDEA-021 — Temps réel : socket.io + notifications push
+
+- **Date** : 2026-12-23
+- **Description** : Remplacer le polling (rafraîchissement toutes les 4-7 s) par du temps réel socket.io sur les modules vivants : Live Requests (file, écran de salle et mode cabine instantanés), messagerie, notifications. Compléter avec les notifications push Web (la PWA DEC-041 le permet) : nouvelle candidature, nouveau message, alerte de gig correspondant au profil — même app fermée. Le dossier `backend/socket/` est déjà prévu par le cadrage (§17).
+- **Module concerné** : Live Requests, Messagerie, Notifications, Booking.
+- **Intérêt pour les utilisateurs** : réactivité « app native » en soirée ; plus besoin d'avoir l'onglet ouvert pour être alerté.
+- **Potentiel commercial** : réduit la charge serveur (moins de requêtes) ; le push ramène les utilisateurs sur la plateforme = rétention.
+- **Complexité estimée** : Moyenne à Élevée (infra socket + service worker push + clés VAPID).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-063 — temps réel en SSE natif sans dépendance ; notifications push Web reportées : nécessitent la dépendance `web-push` à valider)
+
+### IDEA-022 — Chantier « Go Live » : mise en production sérieuse
+
+- **Date** : 2026-12-23
+- **Description** : Tout ce qui sépare le projet d'un lancement public : nom de domaine + HTTPS, hébergement (serveur ou PaaS), régénération de TOUTES les clés/secrets (MobuPay, Claude, JWT, SMTP), sauvegardes MongoDB automatiques et testées, monitoring d'erreurs (type Sentry) + alerte si le serveur tombe, environnement de staging séparé de la production, procédure de déploiement reproductible, page de statut/maintenance.
+- **Module concerné** : Infrastructure (transverse).
+- **Intérêt pour les utilisateurs** : fiabilité, sécurité, confiance.
+- **Potentiel commercial** : préalable indispensable à toute acquisition de clients payants — on ne vend pas d'abonnement sur un localhost.
+- **Complexité estimée** : Moyenne (surtout de la configuration et des choix d'hébergeur à valider ensemble).
+- **Statut** : Reportée (décision du propriétaire du 2026-12-23 : « on fera la mise en ligne plus tard, on crée d'abord une app solide »)
+
+### IDEA-023 — Abonnements récurrents et facturation
+
+- **Date** : 2026-12-23
+- **Description** : Passer des paiements ponctuels à un vrai cycle d'abonnement : renouvellement automatique (ou à défaut relance à J-7/J-1 avec lien de paiement), rétrogradation automatique vers Free à l'échéance non payée (déjà partiellement géré), factures PDF téléchargeables depuis le profil, historique de facturation, codes promo, période d'essai configurable depuis l'admin.
+- **Module concerné** : Monétisation (DEC-037), Admin.
+- **Intérêt pour les utilisateurs** : transparence (factures), continuité de service.
+- **Potentiel commercial** : le récurrent est le cœur du modèle SaaS — sans lui, chaque mois il faut reconquérir chaque abonné.
+- **Complexité estimée** : Élevée (dépend des capacités de MobuPay en récurrent ; sinon cycle de relances maison).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-058 — relances e-mail J-7/J-1, factures, codes promo, essai configurable ; prélèvement automatique non disponible chez MobuPay)
+
+### IDEA-024 — SEO et partage social des pages publiques
+
+- **Date** : 2026-12-23
+- **Description** : Rendre DeckLab visible sur Google et beau à partager : pré-rendu des pages publiques (blog, cours, fiches établissements, profils DJs, concours), balises title/description par page, Open Graph + Twitter Cards (aperçus riches quand on partage un lien), sitemap.xml, données structurées (cours, événements, avis), optimisation Lighthouse (images, lazy loading, cache).
+- **Module concerné** : Frontend (transverse), Blog, Academy, DJ Map, Booking.
+- **Intérêt pour les utilisateurs** : trouver DeckLab en cherchant « cours DJ gratuit », « matériel CDJ-3000 »…
+- **Potentiel commercial** : trafic organique = acquisition gratuite et durable ; le blog et les cours déjà écrits sont un actif SEO inexploité (CRA sert aujourd'hui une page vide aux robots).
+- **Complexité estimée** : Moyenne à Élevée (le pré-rendu avec CRA demande un choix technique à valider : prerender au build ou rendu serveur léger — sans migration vers Next.js, exclue par le cadrage).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-062 — rendu dynamique des métadonnées côté Express en production, sitemap, robots, titres SPA)
+
+### IDEA-025 — Academy v3 : vidéo, certificats et parcours guidés
+
+- **Date** : 2026-12-23
+- **Description** : Passer l'Academy du texte à l'expérience école complète : hébergement et lecture vidéo des leçons (upload admin, streaming, reprise là où on s'est arrêté), certificat PDF nominatif à la fin d'un cours (avec vérification par QR/lien), parcours guidés par objectif (« De zéro à premier set », « Spécialisation scratch ») enchaînant plusieurs cours, et quiz de positionnement initial qui recommande un parcours.
+- **Module concerné** : DJ Academy.
+- **Intérêt pour les utilisateurs** : la vidéo est le format attendu pour apprendre le DJing ; le certificat valorise l'effort (partage LinkedIn/réseaux).
+- **Potentiel commercial** : justifie pleinement l'abonnement Academy (DEC-037) ; les certificats partagés font connaître la plateforme.
+- **Complexité estimée** : Élevée (stockage/streaming vidéo à dimensionner ; génération PDF côté serveur).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-059 — vidéos de leçons, reprise, certificats vérifiables, parcours guidés)
+
+### IDEA-026 — Contenu bilingue FR/EN (cours, blog, e-mails)
+
+- **Date** : 2026-12-23
+- **Description** : L'interface est déjà FR/EN mais tout le contenu (7 cours, articles, e-mails, légal) n'existe qu'en français. Chantier : modèle de contenu traduisible (champs par langue sur Course, Article, templates e-mail), bascule automatique selon la langue de l'utilisateur avec repli FR, écran admin de traduction côte à côte, et traduction effective des contenus existants (l'IA peut préparer des brouillons, relus avant publication).
+- **Module concerné** : Academy, Blog, E-mails, Légal (transverse).
+- **Intérêt pour les utilisateurs** : ouvre la plateforme aux DJs non francophones.
+- **Potentiel commercial** : condition de l'ambition internationale du cadrage (§12) ; multiplie le marché adressable.
+- **Complexité estimée** : Élevée (touche les modèles, l'admin et tout le contenu).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-060 — modèle de traductions + brouillons IA par cours/article, relecture admin)
+
+### IDEA-027 — DJ Map v2 : couverture mondiale des établissements
+
+- **Date** : 2026-12-23
+- **Description** : La carte est belle mais presque vide — chantier données : import d'établissements depuis des sources ouvertes et autorisées (OpenStreetMap : clubs, bars, salles — licence ODbL à respecter avec attribution), formulaire de contribution communautaire avec file de modération (prévu au cadrage §5.2), photos des lieux sur les fiches carte, bouton itinéraire (ouvre l'app de navigation), recherche « autour de moi », et déduplication/vérification des fiches importées.
+- **Module concerné** : DJ Map, Admin (modération).
+- **Intérêt pour les utilisateurs** : une carte utile dès la première visite, partout dans le monde.
+- **Potentiel commercial** : la densité de fiches est LE prérequis pour vendre la revendication de fiche et le Premium établissements (§8) — personne ne revendique une fiche qui n'existe pas.
+- **Complexité estimée** : Élevée (pipeline d'import, qualité des données, conformité licences — vérification des CGU des sources imposée par le cadrage).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-061 — import OSM admin avec attribution ODbL, propositions communautaires, itinéraire, autour de moi)
+
+### IDEA-028 — RGPD et sécurité des comptes
+
+- **Date** : 2026-12-23
+- **Description** : Conformité et confiance avant l'ouverture publique : export « toutes mes données » (JSON/ZIP), suppression de compte en libre-service avec anonymisation des contenus publics (avis, demandes), double authentification (2FA TOTP) au moins pour les comptes admin/pro, liste des sessions actives avec déconnexion à distance, alerte e-mail en cas de connexion inhabituelle, et registre des traitements documenté.
+- **Module concerné** : Authentification, Profil, Admin (transverse).
+- **Intérêt pour les utilisateurs** : contrôle de leurs données, comptes mieux protégés.
+- **Potentiel commercial** : obligation légale européenne (RGPD) dès l'ouverture ; argument de confiance pour les établissements.
+- **Complexité estimée** : Moyenne à Élevée.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-057 — export RGPD, suppression de compte, 2FA TOTP, sessions révocables, alertes de connexion)
+
+### IDEA-029 — Annuaire public des DJs avec pages personnalisables
+
+- **Date** : 2026-12-23 (proposée par le propriétaire : « un dictionnaire de DJ avec leur page, les comptes payants débloquent plus de personnalisation »)
+- **Description** : Un annuaire public (/djs) des profils DJ rendus publics : recherche par nom, pays et style, cartes visuelles, classement au mérite (XP d'activité, jamais au paiement). Les abonnements payants DJ Plus/DJ Pro débloquent la personnalisation de la page publique : accroche, couleur d'accent, bannière ; badge PRO pour DJ Pro. Contrôlé côté serveur, personnalisation affichée tant que le plan est actif.
+- **Module concerné** : DJ Community / Booking / Monétisation.
+- **Intérêt pour les utilisateurs** : visibilité pour les DJs, découverte pour les établissements et le public.
+- **Potentiel commercial** : bénéfice concret et visible des abonnements payants (personnalisation) ; SEO (pages profils indexables).
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-056)
+
+### IDEA-030 — Réseau social DJ : amis, partages privés, sondages
+
+- **Date** : 2026-12-23 (proposée par le propriétaire : « un genre de réseau social pour DJ où ils peuvent s'ajouter en amis, partager des choses en privé, créer des sondages »)
+- **Description** : Espace Communauté (/community) : demandes d'ami, fil de publications (visibilité « amis uniquement » = partage privé, ou publique), sondages avec votes, likes. Cadrage freemium du propriétaire : profil gratuit possible, mais DISCUTER (messagerie entre amis), CRÉER DES SONDAGES et publier plus de 2 publications/semaine nécessitent un compte payant (contrôlé côté serveur).
+- **Module concerné** : DJ Community (CLAUDE.md §4.9).
+- **Intérêt pour les utilisateurs** : lien entre DJs, entraide, émulation.
+- **Potentiel commercial** : moteur de rétention + raison concrète de passer aux offres payantes.
+- **Complexité estimée** : Élevée.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-065)
+
+### IDEA-031 — Lecteur de mix intégré (SoundCloud / Mixcloud / YouTube)
+
+- **Date** : 2026-12-23 (demande du propriétaire : les mix du concours doivent se jouer SUR l'interface)
+- **Description** : Composant lecteur intégré convertissant un lien public SoundCloud/Mixcloud/YouTube en widget officiel joué sur place (chargé au clic), avec repli sur le lien externe. Utilisé sur les participations au concours et les démos des profils DJ.
+- **Module concerné** : Concours, Profils DJ (réutilisable partout).
+- **Intérêt pour les utilisateurs** : écouter et voter sans quitter DeckLab.
+- **Potentiel commercial** : temps passé sur la plateforme.
+- **Complexité estimée** : Faible.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-064)
+
+### IDEA-032 — SOS DJ : remplacement de dernière minute géolocalisé
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Un établissement lâché par son DJ publie une « alerte SOS » (date = ce soir, cachet, style) ; les DJs disponibles à proximité (géolocalisation + profil compatible) sont notifiés instantanément (SSE déjà en place, push Web à terme) et répondent en un clic — premier accepté, mise en relation immédiate. Compteur public « X soirées sauvées ».
+- **Intérêt** : LE scénario de panique des gérants ; adrénaline et cachets immédiats pour les DJs.
+- **Potentiel commercial** : argument d'inscription massue côté établissements ; option facturable à l'alerte ou incluse Premium.
+- **Complexité estimée** : Moyenne (briques matching/notifications/géo déjà en place).
+- **Statut** : À étudier
+
+### IDEA-033 — Fiche de soirée co-signée (preuve sociale des deux côtés)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Après une prestation bookée via DeckLab, DJ et établissement co-valident une « fiche de soirée » : tracklist (outil existant), photos, affluence, moments forts. Elle alimente automatiquement l'EPK du DJ ET la fiche publique du lieu — un portfolio vérifié qui se construit tout seul à chaque date.
+- **Intérêt** : le CV du DJ se remplit de dates RÉELLES ; le lieu montre sa programmation passée.
+- **Potentiel commercial** : plus on joue via DeckLab, plus son profil vaut — rétention structurelle des deux côtés.
+- **Complexité estimée** : Moyenne.
+- **Statut** : À étudier
+
+### IDEA-034 — Compatibilité matériel automatique (rider intelligent)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Le DJ structure son setup (platines, format, besoins), l'établissement structure sa cabine (déjà partiellement : djGear/soundSystem) → sur chaque offre et chaque fiche, un score de compatibilité « ✅ Plug & play / ⚠️ Adaptateur requis / ❌ Incompatible » avec le détail. Fini les mauvaises surprises le soir J.
+- **Intérêt** : LE stress technique n°1 des DJs ; moins de pannes pour les lieux.
+- **Potentiel commercial** : différenciateur unique, personne ne le fait.
+- **Complexité estimée** : Moyenne (taxonomie matériel à construire, base DJ Equipment §4.7 en synergie).
+- **Statut** : À étudier
+
+### IDEA-035 — Widgets embarquables (viralité sortante)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Chaque établissement peut intégrer sur SON site un widget DeckLab (agenda de ses soirées/offres, bouton « Postuler ») ; chaque DJ peut intégrer son mini-EPK « Book me » sur ses réseaux/site. Chaque widget porte la marque DeckLab → acquisition organique.
+- **Intérêt** : les deux côtés gagnent un outil gratuit pour leur propre site.
+- **Potentiel commercial** : canal d'acquisition auto-entretenu.
+- **Complexité estimée** : Moyenne (iframe publique + SEO déjà en place côté serveur).
+- **Statut** : À étudier
+
+### IDEA-036 — Classements locaux : « DJ du mois » par ville
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Classements mensuels PAR VILLE basés sur l'activité réelle (XP, prestations via DeckLab, avis reçus, concours) : « DJ du mois à Nouméa », badge sur le profil, encart sur la carte de la ville et dans la newsletter. Jamais influencé par le paiement (conformité DEC-056).
+- **Intérêt** : reconnaissance locale concrète ; les établissements repèrent les talents actifs de LEUR ville.
+- **Potentiel commercial** : boucle de rétention + contenu newsletter automatique.
+- **Complexité estimée** : Faible à Moyenne.
+- **Statut** : À étudier
+
+### IDEA-037 — Open decks & scènes découvertes
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Les établissements publient des créneaux « open decks » (scène ouverte, non rémunérée, clairement signalée) ; les débutants réservent un slot en un clic, l'établissement remplit ses soirées creuses et repère des talents. Passerelle naturelle : un slot réussi → avis → premières offres payées.
+- **Intérêt** : porte d'entrée des débutants (cible Academy) ; programmation à coût nul pour les lieux.
+- **Potentiel commercial** : acquisition massive des deux côtés du marché.
+- **Complexité estimée** : Faible (variante des offres existantes).
+- **Statut** : À étudier
+
+### IDEA-038 — DeckLab Radio : le flux de la communauté
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Une page « Radio » qui enchaîne les mixes publics de la communauté (participations aux concours, démos des profils) via les lecteurs intégrés existants, avec file d'attente, vote « 🔥 », et mise en avant du vainqueur du mois. Zéro hébergement audio : tout passe par les plateformes d'origine.
+- **Intérêt** : écoute passive = découverte des DJs ; exposition gratuite pour les artistes.
+- **Potentiel commercial** : temps passé sur la plateforme, vitrine des talents pour les établissements.
+- **Complexité estimée** : Faible à Moyenne (lecteur DEC-064 réutilisé).
+- **Statut** : À étudier
+
+### IDEA-039 — Guide des établissements (attirer les gérants)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Un espace de contenus dédiés aux GÉRANTS : « bien accueillir un DJ », « dimensionner sa sono », « cadre légal d'une soirée », « combien payer un DJ » — avec appels à l'action vers la création de compte pro. Le miroir de l'Academy, côté établissements.
+- **Intérêt** : les gérants trouvent DeckLab en cherchant des réponses concrètes.
+- **Potentiel commercial** : SEO + acquisition du côté payeur du marché.
+- **Complexité estimée** : Faible (blog/cours existants, catégorie dédiée).
+- **Statut** : À étudier
+
+### IDEA-040 — Recherche globale (Ctrl+K)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Une barre de recherche unique (icône header + raccourci Ctrl+K) qui cherche dans TOUT : cours, leçons, outils, DJs, établissements, offres, articles — résultats groupés par type, navigation clavier. Endpoint serveur unique agrégeant les index texte existants.
+- **Intérêt** : l'app a maintenant 15+ modules — on s'y perd sans recherche.
+- **Potentiel commercial** : rétention (on trouve, donc on reste).
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-041 — Onboarding gamifié (checklist de démarrage)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Après l'inscription, une checklist visible sur le profil et la communauté : compléter son profil (+XP), suivre sa première leçon (+XP), ajouter un premier ami, tester un outil, publier une première fois… Progression affichée, badge « Bien arrivé » à 100 %. Exploite la gamification existante (DEC-048).
+- **Intérêt** : les nouveaux inscrits découvrent les modules au lieu de repartir ; actives les boucles existantes.
+- **Potentiel commercial** : activation = la métrique qui précède la conversion.
+- **Complexité estimée** : Faible à Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-042 — Agenda du DJ : calendrier des prestations + dispos + export iCal
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Vue calendrier des candidatures acceptées et soirées (données booking existantes), saisie des indisponibilités, affichage « disponible le samedi X » sur le profil public, export iCal (abonnement calendrier Google/Apple). Côté pro : calendrier des offres de ses établissements.
+- **Intérêt** : l'outil d'organisation qui manque entre la candidature et la soirée.
+- **Potentiel commercial** : usage hebdomadaire ; les dispos publiques fluidifient le booking.
+- **Complexité estimée** : Moyenne (iCal = format texte simple, sans dépendance).
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-043 — Crews : collectifs de DJs
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Des groupes dans la communauté : un crew a sa page publique (membres, mixes, bio), un fil interne, et peut candidater À PLUSIEURS à une offre (soirée à 2-3 DJs). Création de crew réservée aux comptes payants, adhésion libre.
+- **Intérêt** : les DJs fonctionnent énormément en collectifs ; aucune plateforme ne gère la candidature de groupe.
+- **Potentiel commercial** : effet réseau (un crew recrute ses membres sur la plateforme) + avantage payant.
+- **Complexité estimée** : Élevée.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-044 — DeckLab Wrapped : la rétrospective annuelle du DJ
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Chaque décembre, une rétrospective personnelle générée à partir des données réelles : XP gagnés, cours terminés, soirées jouées, demandes reçues en Live Requests, position aux concours — en cartes visuelles partageables (images générées côté client, charte Néon Club).
+- **Intérêt** : moment de fierté annuel, fortement partagé sur les réseaux.
+- **Potentiel commercial** : viralité saisonnière gratuite (modèle Spotify Wrapped).
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-045 — Marketplace matériel d'occasion entre membres
+
+- **Date** : 2026-12-23 (proposée par Claude — concrétise « Marketplace à terme », CLAUDE.md §4.9/9)
+- **Description** : Petites annonces de matériel DJ d'occasion entre membres : annonce avec photos/prix/état/localisation, contact via la messagerie existante, modération et signalements existants. DeckLab ne gère PAS le paiement (mise en relation simple) dans un premier temps. Publication d'annonces réservée aux comptes payants ou limitée en gratuit.
+- **Intérêt** : le matériel est LE sujet d'achat récurrent des DJs ; trafic récurrent type leboncoin spécialisé.
+- **Potentiel commercial** : avantage payant + future commission si paiement intégré un jour.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-046 — Pack « polish » des modules existants (v1)
+
+- **Date** : 2026-12-23 (proposée par Claude — axes d'amélioration de l'existant)
+- **Description** : Lot d'améliorations des modules déjà livrés :
+  1. **Messagerie** : le bouton « Discuter » d'un ami ouvre directement la conversation avec lui (aujourd'hui il mène à la liste) ; indicateur « lu » ; brouillon conservé.
+  2. **2FA** : codes de secours à usage unique (sans eux, téléphone perdu = compte bloqué) — manque de sécurité réel.
+  3. **DJ Tools** : outils favoris + derniers utilisés en tête de hub ; presets sauvegardés par compte (BPM, cachet…).
+  4. **Academy** : bouton global « Continuer où j'en étais » sur le catalogue ; notes personnelles par leçon.
+  5. **Booking** : recherches d'offres sauvegardées avec alerte ; export de la candidature en PDF imprimable.
+  6. **Admin** : exports CSV (utilisateurs, abonnés, paiements) ; mini-graphiques d'évolution (inscriptions/revenus par semaine, SVG maison).
+  7. **Profil** : jauge de complétion du profil avec liens directs vers les champs manquants.
+  8. **Technique** : code-splitting React.lazy des écrans (60+ écrans chargés d'un bloc aujourd'hui — premier chargement alourdi) ; messages d'erreur backend bilingues (clés traduites côté client).
+- **Intérêt** : transforme des modules « livrés » en modules « finis ».
+- **Complexité estimée** : Faible à Moyenne par item, découpable.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)

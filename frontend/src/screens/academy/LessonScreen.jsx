@@ -6,8 +6,10 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
+import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import ReactMarkdown from "react-markdown";
 import TrackStructure from "../../components/academy/TrackStructure";
+import LessonVideo from "../../components/academy/LessonVideo";
 import {
   RiCheckboxCircleFill,
   RiCloseCircleFill,
@@ -18,26 +20,34 @@ import {
   useGetCourseQuery,
   useToggleLessonMutation,
   useSubmitQuizMutation,
+  useSaveLessonNoteMutation,
 } from "../../slices/academyApiSlice";
 import Button from "../../components/common/Button/Button";
 import "./Academy.scss";
 import "../blog/Blog.scss";
 
 const LessonScreen = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { slug, index } = useParams();
   const lessonIndex = Number(index) || 0;
   const { userInfo } = useSelector((state) => state.auth);
 
-  const { data: course, isLoading } = useGetCourseQuery(slug);
+  const { data: course, isLoading } = useGetCourseQuery({
+    slug,
+    lang: i18n.resolvedLanguage === "en" ? "en" : "",
+  });
   const [toggleLesson, { isLoading: saving }] = useToggleLessonMutation();
   const [submitQuiz, { isLoading: grading }] = useSubmitQuizMutation();
 
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
+  // Notes personnelles (IDEA-046) : null tant que la leçon n'est pas chargée.
+  const [note, setNote] = useState(null);
+  const [noteSaved, setNoteSaved] = useState(true);
+  const [saveNote] = useSaveLessonNoteMutation();
 
-  if (isLoading) return <div className="dl-lesson container">{t("admin.loading")}</div>;
+  if (isLoading) return <div className="dl-lesson container"><WaveLoader /></div>;
 
   const lesson = course?.lessons?.[lessonIndex];
   if (!course || !lesson) {
@@ -60,7 +70,7 @@ const LessonScreen = () => {
               🔒 {t("academy.premiumGate", { count: course.freeLessons || 2 })}
             </p>
             <p>
-              <Button variant="primary" to="/#pricing">
+              <Button variant="primary" to="/pricing">
                 {t("academy.unlockAll")}
               </Button>
             </p>
@@ -148,6 +158,16 @@ const LessonScreen = () => {
         <h1>{lesson.title}</h1>
       </header>
 
+      {/* ===== Vidéo de leçon (IDEA-025) — reprise automatique ===== */}
+      {lesson.video && (
+        <LessonVideo
+          video={lesson.video}
+          startAt={lesson.videoPosition}
+          slug={course.slug}
+          index={lessonIndex}
+        />
+      )}
+
       <div className="dl-article__content">
         <ReactMarkdown
           components={{
@@ -167,6 +187,28 @@ const LessonScreen = () => {
           {lesson.content}
         </ReactMarkdown>
       </div>
+
+      {/* ===== Notes personnelles (IDEA-046) — privées, sauvegardées ===== */}
+      {userInfo && (
+        <section className="dl-lesson__notes">
+          <h3>📝 {t("academy.notes.title")}</h3>
+          <textarea
+            maxLength={3000}
+            placeholder={t("academy.notes.placeholder")}
+            value={note ?? lesson.note ?? ""}
+            onChange={(e) => {
+              setNote(e.target.value);
+              setNoteSaved(false);
+            }}
+            onBlur={async () => {
+              if (note === null) return;
+              await saveNote({ slug: course.slug, index: lessonIndex, text: note });
+              setNoteSaved(true);
+            }}
+          />
+          <span>{noteSaved ? t("academy.notes.saved") : t("academy.notes.unsaved")}</span>
+        </section>
+      )}
 
       {/* ===== QCM de validation ===== */}
       {lesson.hasQuiz && (

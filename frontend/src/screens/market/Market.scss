@@ -1,0 +1,220 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Marketplace matériel d'occasion (IDEA-045).
+.dl-market {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  display: grid;
+  gap: 20px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 8px;
+
+    h1 {
+      @include display(1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+
+    p {
+      color: $muted;
+      max-width: 640px;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+
+    @include md {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include xl {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    overflow: hidden;
+    display: grid;
+    transition: transform $transition, border-color $transition;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: rgba(162, 75, 255, 0.5);
+    }
+  }
+
+  &__photo {
+    aspect-ratio: 4 / 3;
+    background: $surface-2 center/cover no-repeat;
+    display: grid;
+    place-items: center;
+
+    svg {
+      font-size: 2.2rem;
+      color: $muted;
+      opacity: 0.5;
+    }
+
+    &--big {
+      border-radius: $radius-card;
+      border: 1px solid $line-soft;
+    }
+  }
+
+  &__body {
+    padding: 14px 16px 16px;
+    display: grid;
+    gap: 7px;
+  }
+
+  &__price {
+    font-family: $font-mono;
+    font-size: 1.15rem;
+    color: $violet-electric;
+  }
+
+  &__name {
+    color: $text;
+    font-size: 0.98rem;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: $muted;
+    font-size: 0.8rem;
+
+    svg {
+      color: $magenta;
+    }
+  }
+
+  // ===== Mes annonces =====
+  &__mine {
+    display: grid;
+    gap: 10px;
+  }
+
+  &__mine-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 12px 16px;
+
+    > div {
+      display: grid;
+      gap: 6px;
+
+      strong {
+        color: $text;
+      }
+    }
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+
+  // ===== Détail =====
+  &__detail {
+    display: grid;
+    gap: 22px;
+    align-items: start;
+
+    @include lg {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+  }
+
+  &__gallery {
+    display: grid;
+    gap: 10px;
+  }
+
+  &__thumbs {
+    display: flex;
+    gap: 8px;
+
+    button {
+      width: 68px;
+      height: 52px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: $surface-2 center/cover no-repeat;
+      cursor: pointer;
+
+      &.is-active {
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__info {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+
+    h1 {
+      @include display(1.35rem);
+    }
+  }
+
+  &__desc {
+    color: $text;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+
+  &__seller {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 14px 16px;
+
+    strong {
+      color: $text;
+    }
+
+    a:hover strong {
+      color: $violet-electric;
+    }
+  }
+}

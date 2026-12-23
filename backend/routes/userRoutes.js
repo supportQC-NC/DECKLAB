@@ -1,6 +1,8 @@
 import express from "express";
 import {
   updateAvatar,
+  updateCover,
+  getDjDirectory,
   getPublicDjProfile,
   registerUser,
   verifyEmail,
@@ -12,9 +14,19 @@ import {
   forgotPassword,
   resetPassword,
 } from "../controllers/userController.js";
+import {
+  getSessions,
+  revokeSession,
+  setupTwoFactor,
+  enableTwoFactor,
+  disableTwoFactor,
+  regenerateBackupCodes,
+  exportMyData,
+  deleteMyAccount,
+} from "../controllers/accountSecurityController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { loginLimiter, emailLimiter } from "../middleware/rateLimiters.js";
-import { uploadAvatar } from "../middleware/uploadMiddleware.js";
+import { uploadAvatar, uploadCover } from "../middleware/uploadMiddleware.js";
 import verifyCaptcha from "../middleware/captchaMiddleware.js";
 
 const router = express.Router();
@@ -22,12 +34,23 @@ const router = express.Router();
 router.route("/").post(emailLimiter, verifyCaptcha, registerUser);
 router.post("/login", loginLimiter, loginUser);
 router.post("/logout", logoutUser);
+router.get("/djs", getDjDirectory); // annuaire public (IDEA-029)
 router.get("/dj/:id", getPublicDjProfile); // profil public (opt-in)
 router.post("/profile/avatar", protect, uploadAvatar.single("image"), updateAvatar);
+router.post("/profile/cover", protect, uploadCover.single("image"), updateCover);
+// ===== RGPD & sécurité (IDEA-028) =====
+router.get("/profile/sessions", protect, getSessions);
+router.delete("/profile/sessions/:jti", protect, revokeSession);
+router.post("/profile/2fa/setup", protect, setupTwoFactor);
+router.post("/profile/2fa/verify", protect, enableTwoFactor);
+router.post("/profile/2fa/disable", protect, disableTwoFactor);
+router.post("/profile/2fa/backup-codes", protect, regenerateBackupCodes);
+router.get("/profile/export", protect, exportMyData);
 router
   .route("/profile")
   .get(protect, getUserProfile)
-  .put(protect, updateUserProfile);
+  .put(protect, updateUserProfile)
+  .delete(protect, deleteMyAccount);
 router.put("/verify-email/:token", verifyEmail);
 router.post("/resend-verification", emailLimiter, resendVerification);
 router.post("/forgot-password", emailLimiter, verifyCaptcha, forgotPassword);
