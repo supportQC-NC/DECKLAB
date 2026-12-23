@@ -280,18 +280,55 @@
   },
   "newsletter": {
     "admin": {
-      "campaignTitle": "Send a campaign",
+      "tabCampaign": "✍️ New campaign",
+      "tabHistory": "History",
+      "tabSubscribers": "Subscribers",
       "subject": "Email subject",
-      "body": "Email content (simple HTML accepted: <h2>, <p>, <a>…)",
-      "bodyHint": "The unsubscribe link is added automatically to every email. Sequential background sending (≈ 3 emails/second).",
+      "subjectPlaceholder": "e.g. 🎧 New course: harmonic mixing + December contest",
       "send": "Send to all subscribers",
-      "confirmSend": "Send this campaign to {{count}} subscribers?",
+      "sendTest": "✉️ Send me a test",
+      "confirmSend": "Send this campaign to ALL subscribers? (Consider sending yourself a test first.)",
+      "flowHint": "Tip: write, click \"Send me a test\" to check the rendering in your inbox, then send. The unsubscribe link is added automatically for every subscriber.",
+      "sentCount": "Sent",
+      "by": "By",
+      "state": "State",
+      "statuses": {
+        "sending": "Sending",
+        "done": "Done",
+        "failed": "Failed"
+      },
+      "noCampaigns": "No campaigns sent yet.",
       "search": "Search an email…",
       "total": "{{count}} subscriber(s)",
       "locale": "Language",
       "source": "Source",
       "empty": "No subscribers yet.",
       "remove": "Unsubscribe"
+    },
+    "editor": {
+      "placeholder": "Write your newsletter here, like in a word processor…",
+      "hint": "Everything is point-and-click: select text then hit a tool. \"Button\" inserts a clickable call-to-action, \"Preview\" shows the email exactly as subscribers will receive it.",
+      "undo": "Undo",
+      "redo": "Redo",
+      "heading": "Section heading",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "accent": "DeckLab violet color",
+      "list": "Bullet list",
+      "alignLeft": "Align left",
+      "alignCenter": "Center",
+      "link": "Insert link",
+      "image": "Insert image (by URL)",
+      "button": "Button",
+      "buttonTitle": "Insert a call-to-action button",
+      "divider": "Divider",
+      "clear": "Clear formatting",
+      "preview": "👁 Preview",
+      "editMode": "✏️ Edit",
+      "linkPrompt": "Link address:",
+      "imagePrompt": "Image address (full URL):",
+      "buttonLabelPrompt": "Button text:"
     }
   },
   "admin": {
@@ -313,6 +350,28 @@
       "reviews": "Reviews",
       "newsletter": "Newsletter",
       "contests": "Contests"
+    },
+    "navGroups": {
+      "pilot": "Overview",
+      "content": "Content",
+      "community": "Community",
+      "business": "Business",
+      "system": "System"
+    },
+    "dash": {
+      "newUsers": "+{{count}} in 7 days",
+      "venues": "Venues",
+      "venuesVerified": "{{count}} verified",
+      "courses": "Published courses",
+      "gigsOpen": "Open gigs",
+      "applications": "{{count}} pending applications",
+      "reviews": "Published reviews",
+      "reports": "Reports to handle",
+      "subscribers": "Newsletter subscribers",
+      "parties": "Live parties running",
+      "payments": "Captured payments",
+      "paymentsDetail": "{{xpf}} XPF · {{last7}} in 7 days",
+      "byRole": "Accounts by role"
     },
     "stats": {
       "total": "Accounts",

@@ -2,6 +2,15 @@ import asyncHandler from "../middleware/asyncHandler.js";
 import User, { ALL_ROLES } from "../models/UserModel.js";
 import Setting from "../models/SettingModel.js";
 import AdminLog from "../models/AdminLogModel.js";
+import Venue from "../models/VenueModel.js";
+import Gig from "../models/GigModel.js";
+import Application from "../models/ApplicationModel.js";
+import Course from "../models/CourseModel.js";
+import Review from "../models/ReviewModel.js";
+import Report from "../models/ReportModel.js";
+import Payment from "../models/PaymentModel.js";
+import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
+import Party from "../models/PartyModel.js";
 import logAdminAction from "../services/adminLogService.js";
 
 const PAGE_SIZE = 20;
@@ -27,6 +36,42 @@ const getDashboardStats = asyncHandler(async (req, res) => {
     }),
   ]);
 
+  // Indicateurs de TOUTE la plateforme (DEC-052) — chiffres réels uniquement.
+  const sevenDays = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const [
+    venuesTotal,
+    venuesVerified,
+    gigsOpen,
+    applicationsPending,
+    coursesPublished,
+    reviewsPublished,
+    reportsPending,
+    subscribers,
+    partiesOpen,
+    payments,
+  ] = await Promise.all([
+    Venue.countDocuments({ isPublished: true }),
+    Venue.countDocuments({ verificationStatus: "verified" }),
+    Gig.countDocuments({ status: "open", date: { $gte: new Date() } }),
+    Application.countDocuments({ status: "pending" }),
+    Course.countDocuments({ status: "published" }),
+    Review.countDocuments({ status: "published" }),
+    Report.countDocuments({ status: "pending" }),
+    NewsletterSubscriber.countDocuments(),
+    Party.countDocuments({ status: "open", expiresAt: { $gt: new Date() } }),
+    Payment.aggregate([
+      { $match: { status: "captured" } },
+      {
+        $group: {
+          _id: null,
+          count: { $sum: 1 },
+          totalXpf: { $sum: "$amountXpf" },
+          last7: { $sum: { $cond: [{ $gte: ["$createdAt", sevenDays] }, 1, 0] } },
+        },
+      },
+    ]),
+  ]);
+
   res.json({
     users: {
       total,
@@ -34,6 +79,20 @@ const getDashboardStats = asyncHandler(async (req, res) => {
       active,
       last7days,
       byRole: Object.fromEntries(byRole.map((r) => [r._id, r.count])),
+    },
+    platform: {
+      venuesTotal,
+      venuesVerified,
+      gigsOpen,
+      applicationsPending,
+      coursesPublished,
+      reviewsPublished,
+      reportsPending,
+      subscribers,
+      partiesOpen,
+      paymentsCaptured: payments[0]?.count || 0,
+      paymentsXpf: payments[0]?.totalXpf || 0,
+      paymentsLast7: payments[0]?.last7 || 0,
     },
   });
 });

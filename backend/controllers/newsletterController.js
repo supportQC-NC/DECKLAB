@@ -1,5 +1,6 @@
 import asyncHandler from "../middleware/asyncHandler.js";
 import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
+import Campaign from "../models/CampaignModel.js";
 import sendEmail from "../utils/sendEmail.js";
 import logAdminAction from "../services/adminLogService.js";
 
@@ -117,7 +118,7 @@ const deleteSubscriber = asyncHandler(async (req, res) => {
   res.json({ message: "Abonné supprimé" });
 });
 
-// @desc    Envoyer une campagne (admin) — envoi séquentiel en arrière-plan
+// @desc    Envoyer une campagne (admin) — historisée, envoi en arrière-plan
 // @route   POST /api/admin/newsletter/campaign
 // @access  Admin
 const sendCampaign = asyncHandler(async (req, res) => {
@@ -134,12 +135,21 @@ const sendCampaign = asyncHandler(async (req, res) => {
     throw new Error("Aucun abonné");
   }
 
+  const campaign = await Campaign.create({
+    subject,
+    html,
+    recipients: subscribers.length,
+    createdBy: req.user._id,
+  });
   await logAdminAction(req.user, "newsletter.campaign", {
+    targetType: "Campaign",
+    targetId: campaign._id,
     details: { subject, recipients: subscribers.length },
   });
   res.json({
     message: `Campagne lancée vers ${subscribers.length} abonné(s) — envoi en arrière-plan.`,
     recipients: subscribers.length,
+    campaignId: campaign._id,
   });
 
   // Envoi séquentiel throttlé APRÈS la réponse (ne bloque pas l'admin).
@@ -153,13 +163,60 @@ const sendCampaign = asyncHandler(async (req, res) => {
           html: html + unsubscribeFooter(subscriber.token, subscriber.locale),
         });
         sent++;
+        if (sent % 10 === 0) {
+          await Campaign.updateOne({ _id: campaign._id }, { sent });
+        }
       } catch (error) {
         console.error(`[newsletter] ${subscriber.email}: ${error.message}`);
       }
       await new Promise((r) => setTimeout(r, 300)); // ménage le SMTP
     }
+    await Campaign.updateOne(
+      { _id: campaign._id },
+      { sent, status: "done", finishedAt: new Date() }
+    );
     console.log(`[newsletter] Campagne « ${subject} » : ${sent}/${subscribers.length} envoyés`);
   });
 });
 
-export { subscribe, unsubscribe, getSubscribers, deleteSubscriber, sendCampaign };
+// @desc    M'envoyer un e-mail de TEST avant la vraie campagne (DEC-052)
+// @route   POST /api/admin/newsletter/test
+// @access  Admin
+const sendTest = asyncHandler(async (req, res) => {
+  const subject = String(req.body.subject || "").trim().slice(0, 150);
+  const html = String(req.body.html || "").trim();
+  if (subject.length < 3 || html.length < 20) {
+    res.status(400);
+    throw new Error("Sujet (3 car. min) et contenu (20 car. min) requis");
+  }
+  await sendEmail({
+    to: req.user.email,
+    subject: `[TEST] ${subject}`,
+    html:
+      html +
+      `<p style="color:#888;font-size:12px">⚠️ Ceci est un envoi de TEST vers votre adresse uniquement — la campagne n'a pas été envoyée aux abonnés.</p>`,
+  });
+  res.json({ message: `E-mail de test envoyé à ${req.user.email}` });
+});
+
+// @desc    Historique des campagnes (DEC-052)
+// @route   GET /api/admin/newsletter/campaigns
+// @access  Admin
+const getCampaigns = asyncHandler(async (req, res) => {
+  const campaigns = await Campaign.find()
+    .select("-html")
+    .populate("createdBy", "name")
+    .sort({ createdAt: -1 })
+    .limit(50);
+  res.json(campaigns);
+});
+
+export {
+  subscribe,
+  unsubscribe,
+  getSubscribers,
+  deleteSubscriber,
+  sendCampaign,
+  sendTest,
+  getCampaigns,
+};

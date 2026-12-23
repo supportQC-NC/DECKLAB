@@ -576,6 +576,20 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Décision retenue** : Outil `/tools/library` 100 % local : sélection d'un DOSSIER (webkitdirectory), analyse séquentielle jusqu'à 300 fichiers (BPM, clé Camelot, pic dBFS, durée — briques analysis.js), progression annulable, détection de doublons probables (nom normalisé + durée), tableau triable, export CSV. Préfigure le Library Manager desktop (§4.3).
 - **Statut** : Validée
 
+### DEC-052 — Refonte de l'administration : éditeur de newsletter visuel, dashboard global, navigation groupée
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire veut une admin utilisable par un non-développeur, en particulier pour créer des campagnes de newsletter sans écrire de HTML.
+- **Décision retenue** :
+  1. **Éditeur d'e-mail VISUEL** (zéro dépendance : contentEditable + execCommand) : barre d'outils complète (titres, gras/italique/souligné, couleur violette, listes, alignements, liens, images par URL, **bouton d'action** stylé, séparateur, annuler/rétablir, effacer la mise en forme), zone d'édition « fond clair » fidèle au rendu final, **aperçu en direct** dans le gabarit e-mail DeckLab (tableau HTML compatible clients mail, fond clair pour la délivrabilité, logo, pied de page).
+  2. **Flux sécurisé** : bouton « M'envoyer un test » (envoi à l'adresse de l'admin uniquement, préfixe [TEST]) avant l'envoi réel ; confirmation explicite.
+  3. **Campagnes historisées** (modèle Campaign : sujet, contenu, destinataires, envoyés, statut, auteur) avec onglet Historique ; progression d'envoi mise à jour pendant la campagne.
+  4. **Écran Newsletter réorganisé en onglets** : Nouvelle campagne / Historique / Abonnés.
+  5. **Dashboard global** : indicateurs réels de TOUTE la plateforme (utilisateurs, établissements/vérifiés, formations, offres/candidatures, avis, signalements en attente — alerte visuelle —, abonnés newsletter, soirées Live, paiements encaissés avec total XPF), cartes cliquables vers les sections.
+  6. **Navigation admin groupée** : sections Pilotage / Contenu / Communauté / Business / Système avec intertitres (desktop), filtrage modérateur conservé.
+- **Alternatives envisagées** : éditeur riche tiers type TipTap/Quill (écarté : dépendance à installer, execCommand couvre le besoin e-mail simple) ; stockage des brouillons de campagne (reporté).
+- **Statut** : Validée
+
 ---
 
 ## Points explicitement NON décidés à ce jour

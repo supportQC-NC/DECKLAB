@@ -54,6 +54,33 @@
     }
   }
 
+  // Sections de navigation (DEC-052) : en mobile, les groupes s'alignent
+  // horizontalement (intertitres masqués) ; en desktop, colonnes titrées.
+  &__group {
+    display: flex;
+    gap: 6px;
+
+    @include lg {
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+  }
+
+  &__group-label {
+    display: none;
+
+    @include lg {
+      @include label-mono;
+      display: block;
+      font-size: 0.56rem;
+      color: $muted;
+      opacity: 0.75;
+      padding: 0 12px;
+      margin-bottom: 6px;
+    }
+  }
+
   &__link {
     display: flex;
     align-items: center;
@@ -258,18 +285,42 @@
   padding: 20px;
   display: grid;
   gap: 6px;
+  color: $text;
+
+  &--link {
+    transition: border-color $transition, transform $transition;
+
+    &:hover {
+      border-color: rgba(162, 75, 255, 0.55);
+      transform: translateY(-2px);
+    }
+  }
+
+  &__icon {
+    font-size: 1.3rem;
+    color: $violet-electric;
+  }
 
   &__value {
     font-family: $font-mono;
     font-variant-numeric: tabular-nums;
     font-size: 1.9rem;
     color: $text;
+
+    &.is-alert {
+      color: #facc15;
+    }
   }
 
   &__label {
     @include label-mono;
     font-size: 0.66rem;
     color: $magenta;
+  }
+
+  &__sub {
+    color: $muted;
+    font-size: 0.76rem;
   }
 }
 

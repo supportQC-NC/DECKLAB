@@ -280,18 +280,55 @@
   },
   "newsletter": {
     "admin": {
-      "campaignTitle": "Envoyer une campagne",
+      "tabCampaign": "✍️ Nouvelle campagne",
+      "tabHistory": "Historique",
+      "tabSubscribers": "Abonnés",
       "subject": "Sujet de l'e-mail",
-      "body": "Contenu de l'e-mail (HTML simple accepté : <h2>, <p>, <a>…)",
-      "bodyHint": "Le lien de désinscription est ajouté automatiquement à chaque e-mail. Envoi séquentiel en arrière-plan (≈ 3 e-mails/seconde).",
+      "subjectPlaceholder": "ex. 🎧 Nouveau cours : le mix harmonique + concours de décembre",
       "send": "Envoyer à tous les abonnés",
-      "confirmSend": "Envoyer cette campagne aux {{count}} abonnés ?",
+      "sendTest": "✉️ M'envoyer un test",
+      "confirmSend": "Envoyer cette campagne à TOUS les abonnés ? (Pensez à vous envoyer un test d'abord.)",
+      "flowHint": "Conseil : rédigez, cliquez « M'envoyer un test » pour vérifier le rendu dans votre boîte mail, puis envoyez. Le lien de désinscription est ajouté automatiquement pour chaque abonné.",
+      "sentCount": "Envoyés",
+      "by": "Par",
+      "state": "État",
+      "statuses": {
+        "sending": "En cours d'envoi",
+        "done": "Terminée",
+        "failed": "Échec"
+      },
+      "noCampaigns": "Aucune campagne envoyée pour le moment.",
       "search": "Rechercher un e-mail…",
       "total": "{{count}} abonné(s)",
       "locale": "Langue",
       "source": "Source",
       "empty": "Aucun abonné pour le moment.",
       "remove": "Désinscrire"
+    },
+    "editor": {
+      "placeholder": "Écrivez votre newsletter ici, comme dans un traitement de texte…",
+      "hint": "Tout se fait à la souris : sélectionnez du texte puis cliquez un outil. « Bouton » insère un bouton d'action cliquable, « Aperçu » montre l'e-mail exactement comme vos abonnés le recevront.",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "heading": "Titre de section",
+      "bold": "Gras",
+      "italic": "Italique",
+      "underline": "Souligné",
+      "accent": "Couleur violette DeckLab",
+      "list": "Liste à puces",
+      "alignLeft": "Aligner à gauche",
+      "alignCenter": "Centrer",
+      "link": "Insérer un lien",
+      "image": "Insérer une image (par URL)",
+      "button": "Bouton",
+      "buttonTitle": "Insérer un bouton d'action",
+      "divider": "Séparateur",
+      "clear": "Effacer la mise en forme",
+      "preview": "👁 Aperçu",
+      "editMode": "✏️ Édition",
+      "linkPrompt": "Adresse du lien :",
+      "imagePrompt": "Adresse de l'image (URL complète) :",
+      "buttonLabelPrompt": "Texte du bouton :"
     }
   },
   "admin": {
@@ -313,6 +350,28 @@
       "reviews": "Avis",
       "newsletter": "Newsletter",
       "contests": "Concours"
+    },
+    "navGroups": {
+      "pilot": "Pilotage",
+      "content": "Contenu",
+      "community": "Communauté",
+      "business": "Business",
+      "system": "Système"
+    },
+    "dash": {
+      "newUsers": "+{{count}} sur 7 jours",
+      "venues": "Établissements",
+      "venuesVerified": "{{count}} vérifiés",
+      "courses": "Formations publiées",
+      "gigsOpen": "Offres ouvertes",
+      "applications": "{{count}} candidatures en attente",
+      "reviews": "Avis publiés",
+      "reports": "Signalements à traiter",
+      "subscribers": "Abonnés newsletter",
+      "parties": "Soirées Live en cours",
+      "payments": "Paiements encaissés",
+      "paymentsDetail": "{{xpf}} XPF · {{last7}} sur 7 jours",
+      "byRole": "Comptes par rôle"
     },
     "stats": {
       "total": "Comptes",

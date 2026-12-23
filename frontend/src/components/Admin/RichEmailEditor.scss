@@ -1,0 +1,132 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Éditeur d'e-mail visuel (DEC-052).
+.dl-remail {
+  display: grid;
+  gap: 10px;
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    background: $surface-2;
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 8px;
+
+    button {
+      display: grid;
+      place-items: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: $text;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: background $transition, border-color $transition;
+
+      strong {
+        font-size: 0.74rem;
+        letter-spacing: 0.04em;
+      }
+
+      &:hover {
+        background: rgba(139, 47, 245, 0.15);
+        border-color: rgba(162, 75, 255, 0.4);
+      }
+
+      &.is-accent svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__sep {
+    width: 1px;
+    height: 22px;
+    background: $line;
+    margin: 0 4px;
+  }
+
+  &__preview-toggle {
+    margin-left: auto !important;
+    font-family: $font-mono;
+    font-size: 0.66rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $magenta !important;
+    border-color: rgba(232, 121, 249, 0.4) !important;
+
+    &.is-on {
+      background: rgba(232, 121, 249, 0.14) !important;
+    }
+  }
+
+  // Zone d'édition : rendu « e-mail clair » pour du vrai WYSIWYG.
+  &__editor {
+    min-height: 320px;
+    background: #ffffff;
+    color: #241b31;
+    border: 1px solid $line;
+    border-radius: $radius;
+    padding: 24px 26px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    outline: none;
+    overflow-y: auto;
+
+    &:focus {
+      border-color: $violet-electric;
+    }
+
+    &:empty::before {
+      content: attr(data-placeholder);
+      color: #9b90ad;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      color: #1c1326;
+      margin: 14px 0 8px;
+    }
+
+    a {
+      color: #8b2ff5;
+    }
+
+    img {
+      max-width: 100%;
+      border-radius: 10px;
+    }
+
+    ul {
+      padding-left: 22px;
+      margin: 8px 0;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e6dff2;
+      margin: 18px 0;
+    }
+  }
+
+  &__frame {
+    width: 100%;
+    min-height: 420px;
+    border: 1px solid $line;
+    border-radius: $radius;
+    background: #f3f0f9;
+  }
+
+  &__hint {
+    color: $muted;
+    font-size: 0.78rem;
+  }
+}

@@ -48,6 +48,8 @@ import {
   getSubscribers,
   deleteSubscriber,
   sendCampaign,
+  sendTest,
+  getCampaigns,
 } from "../controllers/newsletterController.js";
 import {
   getAdminContests,
@@ -116,10 +118,12 @@ router.delete("/discovery/:id", deleteResource);
 router.get("/reviews", getAdminReviews);
 router.put("/reviews/:id", moderateReview);
 
-// ========== Newsletter (DEC-042) ==========
+// ========== Newsletter (DEC-042, éditeur & historique DEC-052) ==========
 router.get("/newsletter", getSubscribers);
+router.get("/newsletter/campaigns", getCampaigns);
 router.delete("/newsletter/:id", deleteSubscriber);
 router.post("/newsletter/campaign", sendCampaign);
+router.post("/newsletter/test", sendTest);
 
 // ========== Concours de mix (DEC-050) ==========
 router.get("/contests", getAdminContests);

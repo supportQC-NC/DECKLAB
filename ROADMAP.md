@@ -429,6 +429,15 @@ Dépend de : traitements audio (hors premières phases).
 
 **MobuPay sandbox intégré le 2026-12-22 (DEC-027), à valider.** Abonnements payés via lien de paiement hébergé (POST /payments/links), conversion EUR→XPF (parité CFP 119,332), webhook signé HMAC-SHA256 V2 (corps brut, tolérance 5 min, comparaison temps constant) → abonnement 30 jours sur l'utilisateur, modèle Payment tracé, page /payment/result (polling), boutons « S'abonner (test) » sur les offres payantes, admin /api/admin/payments. **Vérifié de bout en bout le 2026-12-22 en sandbox réelle : échec (challenge → FAILED → « Paiement refusé ») ET succès (frictionless → CAPTURED → abonnement DJ Pro actif jusqu'au 21/01/2027 + notification).** En local le webhook est remplacé par la relecture GET /payments/{id} (champ réel `linkUrl`, notificationUrl privée omise). Clés marchandes sk_test_/whsec_ fournies par le propriétaire (variables MOBUPAY_KEY acceptées) — **à régénérer avant la prod (transit par conversation)**. Rappel J-3 + expiration automatique par scheduler 6 h livrés (2026-12-22). Restent : webhook signé en conditions publiques, récurrence par prélèvement MobuPay, factures, quotas par offre, sk_live_.
 
+### Transverse — Administration v2 (livrée le 2026-12-23, à valider — DEC-052)
+
+| Fonctionnalité | Statut |
+|---|---|
+| Éditeur de newsletter visuel (barre d'outils, boutons d'action, aperçu gabarit e-mail, zéro code) | À valider |
+| Envoi de test à soi-même avant campagne + historique des campagnes (progression, statut, auteur) | À valider |
+| Dashboard global : 10 indicateurs réels de toute la plateforme, cartes cliquables | À valider |
+| Navigation admin groupée par sections (Pilotage/Contenu/Communauté/Business/Système) | À valider |
+
 ### Transverse — Pack « croissance » (livré le 2026-12-23, à valider — DEC-044 → DEC-051)
 
 | Fonctionnalité | Statut |

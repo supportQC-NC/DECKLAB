@@ -24,6 +24,19 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-23 — Refonte de l'administration : éditeur de newsletter visuel, dashboard global, navigation groupée (DEC-052)
+
+- **Phase concernée** : PHASE 3/4 (back-office — demande du propriétaire : une admin utilisable sans savoir coder).
+- **Fonctionnalités ajoutées** :
+  - **Éditeur de newsletter VISUEL** (zéro dépendance) : barre d'outils complète (titre, gras, italique, souligné, couleur DeckLab, listes, alignements, lien, image, **bouton d'action**, séparateur, annuler/rétablir), zone d'édition type traitement de texte au rendu e-mail fidèle (fond clair), **aperçu en direct** dans le gabarit DeckLab (tableau HTML compatible clients mail, logo, pied de page). Correction du piège contentEditable (curseur stable).
+  - **« M'envoyer un test »** avant envoi réel (à l'adresse de l'admin, préfixe [TEST]) + confirmation d'envoi.
+  - **Historique des campagnes** (modèle Campaign : destinataires, envoyés, statut, auteur, progression mise à jour pendant l'envoi) ; écran Newsletter en 3 onglets (Campagne / Historique / Abonnés).
+  - **Dashboard global** : 10 indicateurs réels de toute la plateforme (comptes, établissements/vérifiés, formations, offres + candidatures en attente, avis, signalements — alerte jaune si > 0 —, abonnés, soirées Live, paiements encaissés + total XPF/7 jours), cartes cliquables vers les sections, comptes par rôle conservés.
+  - **Navigation admin groupée** : Pilotage / Contenu / Communauté / Business / Système avec intertitres en desktop (défilement horizontal mobile conservé, filtre modérateur intact).
+- **Fichiers concernés** : backend : models/CampaignModel.js (créé), controllers/{admin,newsletter}Controller.js, routes/adminRoutes.js. Frontend : components/Admin/RichEmailEditor.{jsx,scss} (créés), screens/admin/{AdminNewsletterScreen,AdminDashboardScreen}.jsx (réécrits), components/Admin/AdminLayout.{jsx,scss}, locales FR/EN.
+- **Tests réalisés** : build CRA compilé ; **test interactif en navigateur** : saisie dans l'éditeur, bascule aperçu (gabarit e-mail rendu avec le texte saisi), dashboard affichant les chiffres réels (6 comptes, 9 établissements, 9 formations, 1 paiement 2 385 XPF…), navigation groupée rendue ; correctif de casse Windows (`admin/` → `Admin/`) appliqué après détection par le serveur de dev.
+- **Problèmes restant à résoudre** : brouillons de campagne non sauvegardés (perdus si l'onglet se ferme avant envoi) ; insertion d'images par URL uniquement (pas d'upload dédié newsletter).
+
 ## 2026-12-23 — Pack « croissance » : 8 fonctionnalités d'acquisition et de rétention (DEC-044 → DEC-051)
 
 - **Phase concernée** : PHASE 4 (IDEA-013 à 020 validées en bloc par le propriétaire).
