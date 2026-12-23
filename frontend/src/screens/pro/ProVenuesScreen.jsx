@@ -12,6 +12,7 @@ import {
   useGetMyClaimsQuery,
 } from "../../slices/venuesApiSlice";
 import VenueForm, { emptyVenue, venueToForm } from "../../components/venues/VenueForm";
+import VenueStatsPanel from "../../components/pro/VenueStatsPanel";
 import Button from "../../components/common/Button/Button";
 import "../../components/Admin/AdminLayout.scss";
 import "./ProVenues.scss";
@@ -27,6 +28,7 @@ const ProVenuesScreen = () => {
   const [claimVenue] = useClaimVenueMutation();
 
   const [form, setForm] = useState(null);
+  const [statsFor, setStatsFor] = useState(null); // fiche dont on affiche les stats
   const [query, setQuery] = useState("");
   const [claimTarget, setClaimTarget] = useState(null);
   const [claimMessage, setClaimMessage] = useState("");
@@ -141,6 +143,15 @@ const ProVenuesScreen = () => {
                         onClick={() => setForm(venueToForm(venue))}
                       >
                         {t("venues.pro.edit")}
+                      </button>{" "}
+                      <button
+                        type="button"
+                        className={`dl-pill${statsFor?._id === venue._id ? " dl-pill--ok" : ""}`}
+                        onClick={() =>
+                          setStatsFor(statsFor?._id === venue._id ? null : venue)
+                        }
+                      >
+                        {t("venues.stats.button")}
                       </button>
                     </td>
                   </tr>
@@ -148,6 +159,11 @@ const ProVenuesScreen = () => {
               </tbody>
             </table>
           </div>
+        )}
+
+        {/* ===== Statistiques de la fiche sélectionnée (DEC-040) ===== */}
+        {statsFor && (
+          <VenueStatsPanel venueId={statsFor._id} venueName={statsFor.name} />
         )}
 
         {/* ===== Revendication d'une fiche existante ===== */}

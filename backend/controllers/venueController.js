@@ -1,6 +1,9 @@
 import asyncHandler from "../middleware/asyncHandler.js";
 import Venue, { VENUE_TYPES, VERIFICATION_STATUSES } from "../models/VenueModel.js";
 import Claim from "../models/ClaimModel.js";
+import VenueDailyStat from "../models/VenueDailyStatModel.js";
+import Gig from "../models/GigModel.js";
+import Application from "../models/ApplicationModel.js";
 import geocodeAddress from "../services/geocodeService.js";
 import logAdminAction from "../services/adminLogService.js";
 
@@ -106,7 +109,61 @@ const getPublicVenue = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Établissement introuvable");
   }
+
+  // Compteur de vues quotidien (DEC-040) — fire-and-forget, jamais bloquant.
+  const today = new Date().toISOString().slice(0, 10);
+  VenueDailyStat.updateOne(
+    { venue: venue._id, date: today },
+    { $inc: { views: 1 } },
+    { upsert: true }
+  ).catch(() => {});
+
   res.json(venue);
+});
+
+// @desc    Statistiques d'une fiche (30 jours de vues + totaux)
+// @route   GET /api/venues/:id/stats
+// @access  Pro (sa fiche) / Admin — DEC-040
+const getVenueStats = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  if (!canManageVenue(req.user, venue)) {
+    res.status(403);
+    throw new Error("Vous ne contrôlez pas cette fiche");
+  }
+
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+  const daily = await VenueDailyStat.find({
+    venue: venue._id,
+    date: { $gte: since },
+  }).sort({ date: 1 });
+
+  const gigIds = await Gig.find({ venue: venue._id }).distinct("_id");
+  const [gigsOpen, applicationsTotal, applicationsPending] = await Promise.all([
+    Gig.countDocuments({ venue: venue._id, status: "open" }),
+    gigIds.length ? Application.countDocuments({ gig: { $in: gigIds } }) : 0,
+    gigIds.length
+      ? Application.countDocuments({ gig: { $in: gigIds }, status: "pending" })
+      : 0,
+  ]);
+
+  res.json({
+    views: daily.map((d) => ({ date: d.date, views: d.views })),
+    totals: {
+      views30: daily.reduce((sum, d) => sum + d.views, 0),
+      gigsOpen,
+      applicationsTotal,
+      applicationsPending,
+      reviews: venue.reviewStats?.count || 0,
+      ratingAvg: venue.reviewStats?.avg ?? null,
+      paymentOkPct: venue.reviewStats?.paymentOkPct ?? null,
+    },
+  });
 });
 
 // @desc    Géocodage public (recherche de ville sur la carte)
@@ -373,6 +430,7 @@ export {
   getMapConfig,
   getPublicMapVenues,
   getPublicVenue,
+  getVenueStats,
   publicGeocode,
   geocode,
   getMyVenues,

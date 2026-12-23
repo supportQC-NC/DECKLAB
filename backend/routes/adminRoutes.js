@@ -44,6 +44,17 @@ import {
   getAdminReviews,
   moderateReview,
 } from "../controllers/reviewController.js";
+import {
+  getSubscribers,
+  deleteSubscriber,
+  sendCampaign,
+} from "../controllers/newsletterController.js";
+import {
+  getAdminContests,
+  createContest,
+  updateContest,
+  deleteEntry,
+} from "../controllers/contestController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import { uploadBlogImage } from "../middleware/uploadMiddleware.js";
 
@@ -104,5 +115,16 @@ router.delete("/discovery/:id", deleteResource);
 // ========== Avis professionnels (DEC-034) ==========
 router.get("/reviews", getAdminReviews);
 router.put("/reviews/:id", moderateReview);
+
+// ========== Newsletter (DEC-042) ==========
+router.get("/newsletter", getSubscribers);
+router.delete("/newsletter/:id", deleteSubscriber);
+router.post("/newsletter/campaign", sendCampaign);
+
+// ========== Concours de mix (DEC-050) ==========
+router.get("/contests", getAdminContests);
+router.post("/contests", createContest);
+router.put("/contests/:id", updateContest);
+router.delete("/contests/entries/:entryId", deleteEntry);
 
 export default router;

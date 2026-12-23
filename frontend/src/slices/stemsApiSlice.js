@@ -14,7 +14,7 @@ export const stemsApiSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: formData,
       }),
-      invalidatesTags: ["StemJobs"],
+      invalidatesTags: ["StemJobs", "Credits"],
     }),
     deleteStemJob: builder.mutation({
       query: (id) => ({

@@ -1,0 +1,134 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Crédits IA (DEC-037) — panneau profil + bandeau compact des outils.
+.dl-credits {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 24px;
+  display: grid;
+  gap: 12px;
+
+  &__title {
+    @include display(1rem);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    svg {
+      color: $violet-electric;
+    }
+  }
+
+  &__balance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+
+    strong {
+      font-family: $font-mono;
+      font-variant-numeric: tabular-nums;
+      font-size: 2.4rem;
+      color: $violet-electric;
+    }
+
+    span {
+      @include label-mono;
+      font-size: 0.66rem;
+      color: $muted;
+    }
+  }
+
+  &__detail,
+  &__costs,
+  &__hint {
+    color: $muted;
+    font-size: 0.84rem;
+  }
+
+  &__subtitle {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $magenta;
+    margin-top: 8px;
+  }
+
+  &__packs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+
+  &__pack {
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 16px;
+    display: grid;
+    gap: 4px;
+    justify-items: center;
+    text-align: center;
+
+    strong {
+      font-family: $font-mono;
+      font-size: 1.5rem;
+      color: $text;
+    }
+
+    span {
+      @include label-mono;
+      font-size: 0.58rem;
+      color: $muted;
+    }
+
+    em {
+      color: $magenta;
+      font-weight: 700;
+      font-style: normal;
+      margin-bottom: 8px;
+    }
+  }
+
+  // ----- Bandeau compact des outils -----
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 10px 14px;
+    font-size: 0.84rem;
+  }
+
+  &__amount {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: $font-mono;
+    color: $text;
+
+    svg {
+      color: $violet-electric;
+    }
+  }
+
+  &__cost {
+    color: $muted;
+  }
+
+  &__recharge {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: $magenta;
+    font-weight: 700;
+
+    &:hover {
+      color: $violet-electric;
+    }
+  }
+}

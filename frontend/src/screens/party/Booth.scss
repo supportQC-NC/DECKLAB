@@ -1,0 +1,199 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Mode cabine (DEC-045) — l'écran du set, pensé tablette posée en cabine.
+.dl-booth-page {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+}
+
+.dl-booth {
+  background: $bg;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 18px;
+  display: grid;
+  gap: 18px;
+
+  &:fullscreen {
+    border: none;
+    border-radius: 0;
+    padding: 28px clamp(16px, 4vw, 60px);
+    overflow-y: auto;
+  }
+
+  &__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__brand {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $muted;
+
+    em {
+      font-style: normal;
+      color: $violet-electric;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 16px;
+
+    @include lg {
+      grid-template-columns: 1.1fr 1fr;
+      grid-template-areas:
+        "timer requests"
+        "notes requests";
+    }
+  }
+
+  &__panel {
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+
+    h2 {
+      @include label-mono;
+      font-size: 0.64rem;
+      color: $magenta;
+    }
+  }
+
+  &__timer {
+    @include lg {
+      grid-area: timer;
+    }
+  }
+
+  &__requests {
+    @include lg {
+      grid-area: requests;
+    }
+  }
+
+  &__notes {
+    @include lg {
+      grid-area: notes;
+    }
+
+    textarea {
+      min-height: 110px;
+      background: $surface-2;
+      border: 1px solid $line-soft;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      padding: 12px;
+      resize: vertical;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__clock {
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(3.4rem, 12vw, 7rem);
+    text-align: center;
+    line-height: 1;
+    color: $text;
+
+    &.is-warning {
+      color: $magenta;
+    }
+  }
+
+  &__presets {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+
+    .dl-pill {
+      cursor: pointer;
+    }
+  }
+
+  &__code {
+    font-size: 0.9rem;
+    color: $muted;
+
+    strong {
+      font-family: $font-mono;
+      color: $violet-electric;
+      letter-spacing: 0.14em;
+      font-size: 1.1rem;
+    }
+  }
+
+  &__queue {
+    display: grid;
+    gap: 8px;
+  }
+
+  &__request {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 10px 12px;
+
+    .dl-pill {
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  }
+
+  &__votes {
+    font-family: $font-mono;
+    font-size: 1.05rem;
+    color: $violet-electric;
+    min-width: 26px;
+    text-align: center;
+  }
+
+  &__req-body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.95rem;
+    }
+
+    span {
+      color: $muted;
+      font-size: 0.78rem;
+    }
+  }
+}

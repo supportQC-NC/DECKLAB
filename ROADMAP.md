@@ -198,6 +198,8 @@ Dépend de : DJ Map + Authentification + Modération. Conformité juridique à �
 
 ### Module — Espace professionnel établissements
 
+**Statistiques livrées le 2026-12-23 (DEC-040), à valider** : vues de fiche par jour (30 jours), offres ouvertes, candidatures, avis et fiabilité de paiement — panneau « Stats » dans Mes établissements.
+
 Dépend de : Authentification + DJ Map.
 
 | Fonctionnalité | Priorité |
@@ -238,6 +240,8 @@ Dépend de : Espace professionnel + profils DJ.
 | Paiement sécurisé des prestations (étude ultérieure, indépendant des abonnements) | P4 |
 
 ### Module — Monétisation
+
+**v2 développée le 2026-12-23 (DEC-037), à valider.** Offre « Academy » mensuelle créée (prix à fixer dans l'admin) ; palier gratuit Academy (2 premières leçons par cours, verrouillage serveur, droits acquis conservés) ; **crédits IA** par offre (inclus mensuels configurables + packs de recharge permanents payés via MobuPay, débit avant traitement, remboursement auto sur échec, journal complet, panneau profil + bandeaux outils). Restent : fixation des prix par le propriétaire, test de bout en bout de l'achat de pack en sandbox, quotas d'offres non-IA (nb d'offres de prestations…), campagnes sponsorisées.
 
 Dépend de : Administration (offres configurables) + Espace professionnel.
 
@@ -378,6 +382,8 @@ Dépend de : traitements Python/FFmpeg (hors premières phases). Exécution loca
 
 ### Module — Mix Analyzer
 
+**v1 développée le 2026-12-23 (DEC-039), à valider.** `/mix-analyzer` (connectés) : analyse 100 % locale des mixes enregistrés (BPM par segment + principal + stabilité, courbe d'énergie, loudness approché, pic, écrêtage) et rapport d'amélioration personnalisé par IA (métriques seules transmises, 2 crédits). Restent : analyse fréquentielle détaillée, historique des analyses.
+
 Dépend de : traitements audio (hors premières phases).
 
 | Fonctionnalité | Priorité |
@@ -422,6 +428,30 @@ Dépend de : traitements audio (hors premières phases).
 ### Transverse — Monétisation : paiement en ligne
 
 **MobuPay sandbox intégré le 2026-12-22 (DEC-027), à valider.** Abonnements payés via lien de paiement hébergé (POST /payments/links), conversion EUR→XPF (parité CFP 119,332), webhook signé HMAC-SHA256 V2 (corps brut, tolérance 5 min, comparaison temps constant) → abonnement 30 jours sur l'utilisateur, modèle Payment tracé, page /payment/result (polling), boutons « S'abonner (test) » sur les offres payantes, admin /api/admin/payments. **Vérifié de bout en bout le 2026-12-22 en sandbox réelle : échec (challenge → FAILED → « Paiement refusé ») ET succès (frictionless → CAPTURED → abonnement DJ Pro actif jusqu'au 21/01/2027 + notification).** En local le webhook est remplacé par la relecture GET /payments/{id} (champ réel `linkUrl`, notificationUrl privée omise). Clés marchandes sk_test_/whsec_ fournies par le propriétaire (variables MOBUPAY_KEY acceptées) — **à régénérer avant la prod (transit par conversation)**. Rappel J-3 + expiration automatique par scheduler 6 h livrés (2026-12-22). Restent : webhook signé en conditions publiques, récurrence par prélèvement MobuPay, factures, quotas par offre, sk_live_.
+
+### Transverse — Pack « croissance » (livré le 2026-12-23, à valider — DEC-044 → DEC-051)
+
+| Fonctionnalité | Statut |
+|---|---|
+| Live Requests : demandes du public par code/lien, sans compte, pilotage DJ (DEC-044) | À valider |
+| Mode cabine : minuteur + file de demandes + notes, plein écran (DEC-045) | À valider |
+| Matching offres ↔ DJs : alertes automatiques + DJs suggérés côté pro (DEC-046) | À valider |
+| Coach IA personnel nourri de la progression réelle (DEC-047) | À valider |
+| Gamification : XP, 6 niveaux, badges, séries, défi de la semaine (DEC-048) | À valider |
+| EPK : press kit public imprimable + bio améliorée par IA (DEC-049) | À valider |
+| Concours de mix mensuel : participations par lien, vote, palmarès, admin (DEC-050) | À valider |
+| Analyseur de bibliothèque local : dossier entier → BPM/clé/doublons/CSV (DEC-051) | À valider |
+
+### Transverse — PWA, newsletter, e-mails et légal (livrés le 2026-12-23, à valider)
+
+| Fonctionnalité | Statut |
+|---|---|
+| PWA : manifest, icônes originales, service worker (hors-ligne du shell, jamais /api ni fichiers privés), production uniquement (DEC-041) | À valider |
+| Newsletter publique (footer, sans compte) + bienvenue + désinscription par jeton (DEC-042) | À valider |
+| Admin Newsletter : abonnés, recherche, désinscription, campagnes HTML en arrière-plan (DEC-042) | À valider |
+| Relances de progression Academy par e-mail (opt-out profil, max 1/3 semaines) (DEC-042) | À valider |
+| Mentions légales, CGU, CGV : modèles seedés, éditables dans Paramètres, pages /legal/:doc + footer (DEC-043) — à compléter et faire valider juridiquement | À valider |
+| Bandeau cookies informatif à la première visite (cookies essentiels uniquement) (DEC-043) | À valider |
 
 ### Transverse — Internationalisation
 

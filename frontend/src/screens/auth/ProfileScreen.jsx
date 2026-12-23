@@ -16,7 +16,10 @@ import {
 } from "../../slices/bookingApiSlice";
 import { setCredentials } from "../../slices/authSlice";
 import { toast } from "../../components/common/Toaster/toast";
+import { useImproveBioMutation } from "../../slices/aiApiSlice";
 import Button from "../../components/common/Button/Button";
+import CreditsPanel from "../../components/credits/CreditsPanel";
+import GamifyPanel from "../../components/gamify/GamifyPanel";
 import "./AuthForm.scss";
 import "./Profile.scss";
 
@@ -25,6 +28,7 @@ const ProfileScreen = () => {
   const dispatch = useDispatch();
   const { userInfo } = useSelector((state) => state.auth);
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
+  const [improveBio, { isLoading: improvingBio }] = useImproveBioMutation();
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
   const { data: applications } = useGetMyApplicationsQuery();
   const [withdraw] = useWithdrawApplicationMutation();
@@ -37,6 +41,12 @@ const ProfileScreen = () => {
   const [language, setLanguage] = useState(userInfo?.preferences?.language || "fr");
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
+  const [emailLifecycle, setEmailLifecycle] = useState(
+    userInfo?.emailPrefs?.lifecycle !== false
+  );
+  const [emailGigAlerts, setEmailGigAlerts] = useState(
+    userInfo?.emailPrefs?.gigAlerts !== false
+  );
 
   // ----- Profil pro -----
   const [pro, setPro] = useState({
@@ -91,7 +101,7 @@ const ProfileScreen = () => {
 
   const submitAccount = async (e) => {
     e.preventDefault();
-    const payload = { name, language };
+    const payload = { name, language, emailLifecycle, emailGigAlerts };
     if (password) {
       payload.password = password;
       payload.currentPassword = currentPassword;
@@ -186,6 +196,22 @@ const ProfileScreen = () => {
               </select>
             </div>
           </div>
+          <label className="dl-profile__toggle">
+            <input
+              type="checkbox"
+              checked={emailLifecycle}
+              onChange={(e) => setEmailLifecycle(e.target.checked)}
+            />
+            {t("profile.emailLifecycle")}
+          </label>
+          <label className="dl-profile__toggle">
+            <input
+              type="checkbox"
+              checked={emailGigAlerts}
+              onChange={(e) => setEmailGigAlerts(e.target.checked)}
+            />
+            {t("profile.emailGigAlerts")}
+          </label>
           <div className="dl-admin-form__row">
             <div className="dl-tool__field">
               <label>{t("auth.profile.currentPassword")}</label>
@@ -202,6 +228,14 @@ const ProfileScreen = () => {
             </Button>
           </div>
         </form>
+      )}
+
+      {/* ===== Progression gamifiée (DEC-048) + Crédits IA (DEC-037) ===== */}
+      {tab === "account" && (
+        <div style={{ marginTop: 26, display: "grid", gap: 20 }}>
+          <GamifyPanel />
+          <CreditsPanel />
+        </div>
       )}
 
       {/* ===== Onglet Profil pro ===== */}
@@ -223,6 +257,30 @@ const ProfileScreen = () => {
           <div className="dl-tool__field">
             <label>{t("profile.bio")}</label>
             <textarea rows={4} value={pro.bio} onChange={setProField("bio")} maxLength={2000} />
+            <div className="dl-tool__row" style={{ marginTop: 6 }}>
+              <button
+                type="button"
+                className="dl-pill"
+                disabled={improvingBio}
+                onClick={async () => {
+                  setError(null);
+                  try {
+                    const res = await improveBio().unwrap();
+                    setPro((prev) => ({ ...prev, bio: res.bio.slice(0, 2000) }));
+                    toast(t("profile.bioImproved"));
+                  } catch (err) {
+                    setError(err?.data?.message || t("auth.errors.generic"));
+                  }
+                }}
+              >
+                ✨ {improvingBio ? t("admin.loading") : t("profile.improveBio")}
+              </button>
+              {userInfo?.isProfilePublic && (
+                <Link to={`/epk/${userInfo._id}`} className="dl-pill">
+                  📄 {t("profile.viewEpk")}
+                </Link>
+              )}
+            </div>
           </div>
 
           <div className="dl-admin-form__row">

@@ -103,7 +103,7 @@ const CourseScreen = () => {
             </div>
           )}
 
-          <div>
+          <div className="dl-course__hero-ctas">
             <Button
               variant="primary"
               to={`/academy/${course.slug}/${nextIndex === -1 ? 0 : nextIndex}`}
@@ -114,6 +114,11 @@ const CourseScreen = () => {
                 ? t("academy.review")
                 : t("academy.continue")}
             </Button>
+            {course.fullAccess === false && (
+              <Button variant="secondary" to="/#pricing">
+                {t("academy.unlockAll")}
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -151,6 +156,12 @@ const CourseScreen = () => {
                             {" · "}
                             <RiQuestionnaireLine aria-hidden="true" />{" "}
                             {t("academy.quizShort", { count: lesson.questionCount })}
+                          </>
+                        )}
+                        {lesson.premiumLocked && (
+                          <>
+                            {" · "}
+                            <em className="dl-pill">{t("academy.premium")}</em>
                           </>
                         )}
                         {isDone && (

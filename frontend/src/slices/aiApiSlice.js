@@ -9,8 +9,21 @@ export const aiApiSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: data,
       }),
+      invalidatesTags: ["Credits"],
+    }),
+    improveBio: builder.mutation({
+      query: () => ({ url: "/api/ai/bio", method: "POST" }),
+      invalidatesTags: ["Credits"],
+    }),
+    mixReport: builder.mutation({
+      query: (data) => ({
+        url: "/api/ai/mix-report",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Credits"],
     }),
   }),
 });
 
-export const { useBuildSetMutation } = aiApiSlice;
+export const { useBuildSetMutation, useMixReportMutation, useImproveBioMutation } = aiApiSlice;

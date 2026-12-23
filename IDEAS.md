@@ -1,4 +1,4 @@
-# DECKLAB — IDEAS
+﻿# DECKLAB — IDEAS
 
 Réservoir d'idées pour les évolutions futures du projet.
 
@@ -114,7 +114,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt pour les utilisateurs** : un prix d'entrée bas pour ceux qui ne veulent QUE se former.
 - **Potentiel commercial** : première brique de revenus récurrents ; les 9 formations publiées (16 h) constituent déjà un catalogue vendable.
 - **Complexité estimée** : Moyenne (verrouillage par offre dans academyController + offre Plan + homepage).
-- **Statut** : Acceptée (demande du propriétaire — plan d'implémentation à valider avant développement)
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-037)
 
 ### IDEA-010 — Crédits IA par abonnement, rechargeables à l'usage
 
@@ -124,7 +124,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt pour les utilisateurs** : jamais bloqué net ; les gros consommateurs paient leur usage.
 - **Potentiel commercial** : aligne le revenu sur les coûts variables (IA/CPU) ; upsell naturel vers les offres supérieures.
 - **Complexité estimée** : Élevée (modèle de solde + journal de transactions, service de débit/remboursement, reset mensuel, packs, UI solde, admin).
-- **Statut** : Acceptée (demande du propriétaire — plan d'implémentation à valider avant développement)
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-037)
 
 ### IDEA-011 — PWA : installer DeckLab sur mobile
 
@@ -134,7 +134,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt pour les utilisateurs** : les outils de cabine accessibles comme une app, même sans réseau.
 - **Potentiel commercial** : rétention et usage quotidien, différenciateur avant les apps natives.
 - **Complexité estimée** : Faible à Moyenne.
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-041)
 
 ### IDEA-012 — E-mails de cycle de vie (relances et nouveautés)
 
@@ -144,4 +144,84 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt pour les utilisateurs** : revenir au bon moment.
 - **Potentiel commercial** : rétention — le levier le moins cher qui existe.
 - **Complexité estimée** : Moyenne.
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-042, avec newsletter publique et campagnes admin)
+
+### IDEA-013 — DeckLab Live Requests : demandes du public par QR code
+
+- **Date** : 2026-12-23
+- **Description** : Le DJ (ou l'établissement) affiche un QR code en soirée ; le public le scanne et propose des titres / vote pour les demandes des autres, SANS créer de compte. Le DJ voit la file en direct dans un « mode cabine » plein écran (avec le minuteur de set). Options : filtres anti-doublons, modération d'un geste, clôture des demandes. Techniquement : session de soirée à code court, polling (socket.io plus tard), page publique mobile ultra-légère.
+- **Module concerné** : Nouveau (DJ Tools pro / établissements).
+- **Intérêt pour les utilisateurs** : le public participe (mariages, bars, clubs généralistes) ; le DJ lit sa piste en données réelles.
+- **Potentiel commercial** : ÉNORME viralité — chaque soirée expose DeckLab à tout le public présent (QR = acquisition gratuite). Fonction premium naturelle (DJ Pro / Établissement Premium).
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-044)
+
+### IDEA-014 — Matching intelligent offres ↔ DJs (alertes de gigs)
+
+- **Date** : 2026-12-23
+- **Description** : À la publication d'une offre de prestation, notification + e-mail automatiques aux DJs dont le profil correspond (styles musicaux, zone géographique, mobilité, niveau). Côté établissement : liste de DJs suggérés classés par score de correspondance dès la création de l'offre. Score simple v1 (styles communs, distance, expérience), explicable.
+- **Module concerné** : DJ Booking.
+- **Intérêt pour les utilisateurs** : les DJs ne ratent plus une offre pertinente ; les établissements reçoivent des candidatures qualifiées.
+- **Potentiel commercial** : c'est LE moteur du marketplace — la valeur qui justifie les abonnements des deux côtés.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-046)
+
+### IDEA-015 — Coach IA personnel (mentor DJ)
+
+- **Date** : 2026-12-23
+- **Description** : Chat coach propulsé par Claude qui CONNAÎT l'élève : progression Academy (cours, QCM), analyses Mix Analyzer, niveau déclaré — et produit plans d'entraînement hebdomadaires personnalisés, réponses techniques, choix du prochain cours. Prévu au cadrage (« Coach IA », offre DJ Plus §9). Consommateur de crédits ; contexte = données DeckLab uniquement.
+- **Module concerné** : DJ Academy / IA.
+- **Intérêt pour les utilisateurs** : un prof de DJ dans la poche, qui suit VRAIMENT ta progression.
+- **Potentiel commercial** : l'argument n°1 de l'abonnement DJ Plus ; différenciateur fort face aux écoles vidéo classiques.
+- **Complexité estimée** : Moyenne (briques IA et données déjà en place).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-047)
+
+### IDEA-016 — Gamification : XP, badges, défis hebdomadaires et séries
+
+- **Date** : 2026-12-23
+- **Description** : Points d'XP (leçons validées, QCM réussis, outils utilisés, jours consécutifs d'entraînement), niveaux de DJ (Rookie → Resident → Headliner…), badges de compétences, **défi de la semaine** (ex. « enchaîne 3 titres en restant dans 7A/8A, valide le QCM éclair ») et séries (streaks) visibles sur le profil public. Challenges prévus au cadrage (§4.1, §4.9).
+- **Module concerné** : Academy + Communauté + profils.
+- **Intérêt pour les utilisateurs** : revenir chaque jour, progression visible et valorisable.
+- **Potentiel commercial** : rétention massive (le levier des Duolingo & co), profils plus riches pour le booking.
+- **Complexité estimée** : Moyenne à Élevée.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-048)
+
+### IDEA-017 — EPK automatique : le press kit du DJ en un clic
+
+- **Date** : 2026-12-23
+- **Description** : Génération automatique d'un **press kit professionnel** à partir du profil DeckLab (bio réécrite par IA, styles, expérience, références, stats réelles de la plateforme, QR vers le profil public) — page publique partageable élégante + export PDF. Badge « Disponible pour booking » embarquable (lien bio Instagram).
+- **Module concerné** : DJ Booking / profils.
+- **Intérêt pour les utilisateurs** : démarcher les établissements avec un dossier pro sans savoir faire de la mise en page.
+- **Potentiel commercial** : chaque EPK partagé est une publicité DeckLab ; fonction DJ Pro évidente.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-049)
+
+### IDEA-018 — Analyseur de bibliothèque web (mini Library Manager)
+
+- **Date** : 2026-12-23
+- **Description** : Glisser un DOSSIER entier de morceaux dans le navigateur (File System Access API) : analyse en masse 100 % locale (BPM, clé Camelot, loudness, durée — briques analysis.js), détection de doublons par empreinte simple, tableau triable, export CSV/playlist ordonnée. Préfigure l'application desktop du cadrage (§4.3) sans installation.
+- **Module concerné** : DJ Tools / Music Library Manager.
+- **Intérêt pour les utilisateurs** : taguer une bibliothèque entière gratuitement, sans logiciel.
+- **Potentiel commercial** : aimant à inscriptions (« analyse 500 titres gratuitement ») ; pont vers DJ Plus.
+- **Complexité estimée** : Élevée (performance sur gros volumes, workers).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-051)
+
+### IDEA-019 — Concours de mix mensuel DeckLab
+
+- **Date** : 2026-12-23
+- **Description** : Chaque mois, un thème (« 20 minutes 100 % zouk rétro », « transition 90 → 174 BPM »…). Les participants soumettent un lien de mix (SoundCloud/Mixcloud — pas d'hébergement coûteux), la communauté vote, le Mix Analyzer fournit un volet technique objectif. Gagnant : badge, mise en avant homepage/newsletter, visibilité auprès des établissements.
+- **Module concerné** : Communauté + Academy.
+- **Intérêt pour les utilisateurs** : se mesurer, se montrer, progresser avec un objectif.
+- **Potentiel commercial** : rendez-vous récurrent qui ramène tout le monde chaque mois ; contenu newsletter naturel.
+- **Complexité estimée** : Moyenne (modération nécessaire).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-050)
+
+### IDEA-020 — Mode cabine (performance mode)
+
+- **Date** : 2026-12-23
+- **Description** : Un écran unique plein écran pensé pour la soirée : minuteur de set géant, demandes du public en direct (IDEA-013), pense-bête du plan de soirée (blocs d'énergie du cours « Mixer en soirée »), notes rapides, écran maintenu allumé. La PWA (DEC-041) le rend installable sur tablette/téléphone posé en cabine.
+- **Module concerné** : DJ Tools.
+- **Intérêt pour les utilisateurs** : DeckLab devient un outil DU set, pas seulement d'avant/après.
+- **Potentiel commercial** : usage hebdomadaire garanti pour tout DJ actif = rétention.
+- **Complexité estimée** : Faible à Moyenne (assemblage de briques existantes).
+- **Statut** : Acceptée — livrée le 2026-12-23 (DEC-045)

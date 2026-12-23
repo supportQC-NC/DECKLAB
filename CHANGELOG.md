@@ -24,6 +24,48 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-23 — Pack « croissance » : 8 fonctionnalités d'acquisition et de rétention (DEC-044 → DEC-051)
+
+- **Phase concernée** : PHASE 4 (IDEA-013 à 020 validées en bloc par le propriétaire).
+- **Fonctionnalités ajoutées** :
+  - **Live Requests (DEC-044)** : le public rejoint une soirée par code court/lien (`/p/CODE`, page hors layout, SANS compte), propose des titres et vote (jeton par appareil, doublon = vote, polling 5 s) ; côté DJ `/party` : code géant, partage natif, pause des demandes, joué/rejeté, file triée par votes. Anti-abus IP + plafond de file. TTL 24 h.
+  - **Mode cabine (DEC-045)** : `/booth` plein écran — minuteur, file Live Requests traitable, notes locales, Wake Lock.
+  - **Matching offres ↔ DJs (DEC-046)** : à la publication d'une offre, notification + e-mail aux 50 DJs au meilleur score (styles/zone/expérience, seuil 25, opt-out profil) ; bouton « DJs suggérés » avec raisons côté pro.
+  - **Coach IA (DEC-047)** : chat `/coach` (1 crédit/message) nourri de la progression Academy réelle et du profil ; anti-invention, périmètre DJing.
+  - **Gamification (DEC-048)** : XP sur événements réels, 6 niveaux, 8 badges, séries de jours, défi de la semaine (Paramètres `challenge.week`), panneau profil, stats publiques réelles sur le profil DJ.
+  - **EPK (DEC-049)** : press kit public imprimable `/epk/:id` (bio, styles, stats DeckLab, démos) + « Améliorer ma bio avec l'IA » (1 crédit).
+  - **Concours de mix mensuel (DEC-050)** : `/contest` (thème, participation par lien, vote communautaire, palmarès), écran admin Concours, +XP, lien footer.
+  - **Analyseur de bibliothèque (DEC-051)** : `/tools/library` — un dossier entier analysé en local (BPM, clé, pic, durée, doublons), tableau triable, export CSV, annulable.
+  - Le hub Outils passe à 22 cartes (Live Requests, Mode cabine, Analyseur) ; nouveaux coûts de crédits : coach 1, bio 1.
+- **Fichiers concernés** : backend : models {Party,PartyRequest,Contest,ContestEntry,ContestVote} + User (gamify, emailPrefs.gigAlerts) + Progress ; services {matching,coach,gamify,bio} ; controllers {party,contest} + booking/ai/academy/user hooks ; routes {party,gamify,contest} + gig/ai/admin ; server.js. Frontend : écrans {party×3, contest, epk, CoachScreen, LibraryTool} + styles ; composants {GigMatchesPanel, GamifyPanel} ; AdminContestsScreen ; slices {party,booking,ai,academy,apiSlice} ; ProfileScreen (alertes offres, bio IA, EPK, gamify) ; ToolsScreen/Footer/index.js ; locales FR/EN.
+- **Tests réalisés** : syntaxe backend validée (18 fichiers) ; builds CRA compilés ; smoke tests API (party 404 code inconnu + 401 création sans session, contests/current null, gamify/me 401) ; vérification visuelle en navigateur : page publique soirée (hors layout, marque DeckLab), page concours, footer avec lien concours.
+- **Problèmes restant à résoudre** : QR code image sur l'écran hôte — dépendance à installer par le propriétaire : `qrcode.react` (utilité : afficher le QR du lien public ; commande : `npm install qrcode.react --prefix frontend`), le code affiché + lien partageable couvrent l'usage en attendant ; premier concours à créer dans l'admin ; défi de la semaine à renseigner (Paramètres `challenge.week`) ; test Coach IA/bio avec la clé Claude en conditions réelles.
+
+## 2026-12-23 — Correctif : menu burger mobile invisible (passait sous le contenu)
+
+- **Phase concernée** : PHASE 1 (header) — bug signalé par le propriétaire.
+- **Corrections** :
+  - Le panneau de navigation mobile était en `position: fixed` à l'intérieur du header, qui porte un `backdrop-filter` : cette propriété fait du header le bloc englobant de ses descendants `fixed` → le panneau était écrasé dans la barre de 68 px (hauteur nulle) et semblait passer « sous » le contenu. Corrigé en ancrant le panneau en **`position: absolute; top: 100%`** sous la barre, hauteur `calc(100dvh - 68px)` avec défilement interne — il hérite du z-index du header (100) et couvre le contenu de façon fiable.
+  - Bandeau cookies abaissé de z-index 1000 → 95 pour que le menu mobile ouvert passe devant.
+- **Fichiers concernés** : frontend : components/layout/Header/Header.scss, components/common/CookieNotice/CookieNotice.scss.
+- **Tests réalisés** : règles CSS compilées vérifiées dans le navigateur (base mobile + reset ≥ 1024 px) ; à confirmer visuellement sur mobile par le propriétaire.
+- **Problèmes restant à résoudre** : aucun connu.
+
+## 2026-12-23 — Lot « application complète » : monétisation v2, Mix Analyzer, stats pro, PWA, newsletter, légal (DEC-037 → DEC-043)
+
+- **Phase concernée** : PHASE 4 (6 chantiers validés en bloc par le propriétaire).
+- **Fonctionnalités ajoutées** :
+  - **Monétisation v2 (DEC-037)** : offre « Academy » créée (prix à fixer dans l'admin) ; palier gratuit Academy = 2 premières leçons de chaque cours, le reste réservé aux abonnés Academy/DJ Plus/DJ Pro (verrouillage serveur sur lecture, QCM et validation ; droits acquis conservés pour les cours entamés) ; **crédits IA** (inclus mensuels par offre 10/20/60/200 + packs achetés permanents 50/150/400, coûts par action configurables : Set Builder 1, stems 5, rapport mix 2), débit avant traitement, remboursement auto sur échec, journal CreditTransaction, achat de packs via MobuPay (Payment type credits), panneau Crédits dans le profil + bandeau solde/coût sur les outils, anciens plafonds journaliers supprimés. Scripts `credits:setup` (exécuté).
+  - **Finitions Academy (DEC-038)** : 8 covers SVG originales posées + « Ce que tu sauras faire » rédigés pour les 9 cours (`academy:finitions`, exécuté).
+  - **Mix Analyzer v1 (DEC-039)** : `/mix-analyzer` (connectés) — analyse 100 % locale des mixes longs (BPM/segment + principal + stabilité, courbe d'énergie, LUFS approché, pic, écrêtage ; rendu mono 11 kHz économe en mémoire) ; **rapport d'amélioration personnalisé par Claude** à partir des métriques seules (2 crédits), avec points forts/problèmes/exercices et note technique /10. Carte ajoutée au hub Outils, lien footer actif.
+  - **Stats établissements (DEC-040)** : vues quotidiennes des fiches publiques comptées (upsert non bloquant) ; panneau « Stats » dans Mes établissements : vues 30 jours (graphique), offres ouvertes, candidatures, avis/fiabilité paiement.
+  - **PWA (DEC-041)** : manifest complet, icônes 192/512 + favicon générés (waveform violette originale), service worker (navigation réseau-d'abord + repli hors-ligne, cache des assets, jamais /api ni fichiers privés), enregistrement en production uniquement.
+  - **Newsletter + cycle de vie (DEC-042)** : inscription publique (footer, sans compte, 5/h/IP), bienvenue + désinscription par jeton dans chaque e-mail, admin Newsletter (liste, recherche, désinscription, **campagnes** HTML envoyées en arrière-plan throttlé) ; **relances de progression Academy** (inactif 7 j, max 1/3 semaines, 40/passage, scheduler 12 h) avec opt-out dans le profil.
+  - **Légal + cookies (DEC-043)** : mentions légales, CGU, CGV — modèles sérieux avec [À COMPLÉTER], éditables dans Paramètres (`legal:seed` exécuté), pages `/legal/:doc`, liens footer ; bandeau cookies informatif à la première visite (cookies essentiels uniquement).
+- **Fichiers concernés** : backend : models/{CreditTransaction,NewsletterSubscriber,VenueDailyStat}Model.js, services/{credit,mixReport,lifecycle}Service.js, controllers/newsletterController.js, routes/{credit,newsletter}Routes.js, data/legalTemplates.js, scripts/{applyCreditsSetup,applyAcademyFinitions,seedLegal}.js (créés) ; User/Plan/Payment/StemJob/Progress models, payment/academy/ai/stem/venue/user controllers, ai/stem/venue/admin/config routes, server.js, data/plans.js, package.json (modifiés). Frontend : slices/{credits,newsletter}ApiSlice.js, components/credits/*, components/pro/VenueStats*, components/common/CookieNotice/*, screens/ai/MixAnalyzer*, screens/legal/LegalScreen.jsx, screens/admin/AdminNewsletterScreen.jsx (créés) ; public/{manifest.json,sw.js,icônes}, index.html, index.js, App.js, Footer, ProfileScreen, ProVenuesScreen, ToolsScreen, CourseScreen, LessonScreen, AcademyScreen (badges), apiSlice, ai/stems/venues/config slices, locales FR/EN (modifiés). uploads/academy/covers/*.svg (8 créés).
+- **Tests réalisés** : builds CRA successifs compilés sans erreur ; `credits:setup`, `academy:finitions`, `legal:seed` exécutés (idempotents) ; paywall Academy vérifié en visiteur (leçon 3 premiumLocked, fullAccess false) ; /api/credits/me protégé (401) ; /api/config/legal/cgu servi ; inscription newsletter réelle testée (e-mail de bienvenue reçu par le propriétaire) ; icônes PWA vérifiées visuellement.
+- **Problèmes restant à résoudre** : prix des offres et des packs à fixer dans l'admin (aucun affiché tant que priceMonthly est vide) ; documents légaux à compléter ([À COMPLÉTER]) et à faire valider juridiquement ; paiement d'un pack de crédits à tester de bout en bout en sandbox MobuPay ; rapport IA Mix Analyzer à tester avec un vrai mix ; double opt-in newsletter à réévaluer avec le volume.
+
 ## 2026-12-23 — Refonte de l'Academy : catalogue immersif, fiche cours hero + timeline (DEC-035)
 
 - **Phase concernée** : PHASE 4 (DJ Academy — refonte UX inspirée de digitalpainting.school, adaptée à la charte Néon Club).

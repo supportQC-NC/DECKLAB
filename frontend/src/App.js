@@ -5,6 +5,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Header from "./components/layout/Header/Header";
 import Footer from "./components/layout/Footer/Footer";
 import Toaster from "./components/common/Toaster/Toaster";
+import CookieNotice from "./components/common/CookieNotice/CookieNotice";
 
 const App = () => {
   const { pathname } = useLocation();
@@ -21,6 +22,7 @@ const App = () => {
       </main>
       <Footer />
       <Toaster />
+      <CookieNotice />
     </>
   );
 };

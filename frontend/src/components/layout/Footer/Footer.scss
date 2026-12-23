@@ -12,7 +12,7 @@
     padding-block: 48px;
 
     @include md {
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
       gap: 48px;
     }
   }
@@ -53,6 +53,74 @@
         color: $magenta;
       }
     }
+  }
+
+  // ===== Newsletter (DEC-042) =====
+  &__newsletter {
+    margin-top: 22px;
+    display: grid;
+    gap: 8px;
+
+    label {
+      @include label-mono;
+      font-size: 0.62rem;
+      color: $magenta;
+    }
+  }
+
+  &__newsletter-row {
+    display: flex;
+    gap: 8px;
+    max-width: 380px;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button {
+      background: $violet;
+      border: none;
+      border-radius: $radius;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 10px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+
+      &:hover {
+        background: $violet-electric;
+      }
+    }
+  }
+
+  &__nl-ok {
+    color: #9af0c8;
+    font-size: 0.82rem;
+  }
+
+  &__nl-err {
+    color: #ff8aa8;
+    font-size: 0.82rem;
+  }
+
+  &__nl-hint {
+    color: $muted;
+    font-size: 0.74rem;
+    max-width: 42ch;
   }
 
   &__soon-item {

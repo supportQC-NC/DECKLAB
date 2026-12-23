@@ -1,0 +1,45 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Analyseur de bibliothèque (DEC-051).
+.dl-library {
+  &__progress {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+
+    .dl-stems__progress {
+      width: 100%;
+    }
+  }
+
+  &__table {
+    th {
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+
+      &:hover {
+        color: $text;
+      }
+    }
+
+    tr.is-duplicate td {
+      background: rgba(250, 204, 21, 0.05);
+    }
+  }
+
+  &__dup {
+    @include label-mono;
+    font-size: 0.56rem;
+    color: #facc15;
+    font-style: normal;
+  }
+
+  &__err {
+    @include label-mono;
+    font-size: 0.56rem;
+    color: #ff8aa8;
+    font-style: normal;
+  }
+}

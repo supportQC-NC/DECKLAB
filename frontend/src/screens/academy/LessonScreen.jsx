@@ -49,11 +49,25 @@ const LessonScreen = () => {
     );
   }
 
-  // Leçon verrouillée : on renvoie vers la page du cours.
+  // Leçon verrouillée : séquentielle (valider la précédente) ou réservée
+  // aux abonnés (palier gratuit — DEC-037).
   if (!lesson.unlocked) {
     return (
       <div className="dl-lesson container">
-        <p className="dl-admin-page__error">🔒 {t("academy.locked")}</p>
+        {lesson.premiumLocked ? (
+          <>
+            <p className="dl-admin-page__error">
+              🔒 {t("academy.premiumGate", { count: course.freeLessons || 2 })}
+            </p>
+            <p>
+              <Button variant="primary" to="/#pricing">
+                {t("academy.unlockAll")}
+              </Button>
+            </p>
+          </>
+        ) : (
+          <p className="dl-admin-page__error">🔒 {t("academy.locked")}</p>
+        )}
         <Link to={`/academy/${course.slug}`}>← {course.title}</Link>
       </div>
     );

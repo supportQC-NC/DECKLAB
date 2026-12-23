@@ -11,6 +11,11 @@ import {
   verifyWebhookSignature,
 } from "../services/mobupayService.js";
 import { notify } from "../services/notificationService.js";
+import {
+  getCreditPacks,
+  addPurchasedCredits,
+  resetMonthlyToPlan,
+} from "../services/creditService.js";
 
 const clientUrl = () => process.env.CLIENT_URL || "http://localhost:3000";
 const serverUrl = () => process.env.PUBLIC_SERVER_URL || "http://localhost:5000";
@@ -19,21 +24,44 @@ const serverUrl = () => process.env.PUBLIC_SERVER_URL || "http://localhost:5000"
 // @route   POST /api/payments/checkout
 // @access  Privé
 const checkout = asyncHandler(async (req, res) => {
-  const plan = await Plan.findOne({ key: req.body.plan, isEnabled: true });
-  if (!plan || !plan.priceMonthly || plan.priceMonthly <= 0) {
-    res.status(400);
-    throw new Error("Offre introuvable ou gratuite");
+  // Deux achats possibles : un abonnement (plan) OU un pack de crédits (DEC-037).
+  let type = "subscription";
+  let planKey;
+  let priceEur;
+  let packCredits;
+
+  if (req.body.creditPack !== undefined) {
+    const packs = await getCreditPacks();
+    const pack = packs[Number(req.body.creditPack)];
+    if (!pack) {
+      res.status(400);
+      throw new Error("Pack de crédits introuvable");
+    }
+    type = "credits";
+    planKey = `credits_${pack.credits}`;
+    priceEur = pack.priceEur;
+    packCredits = pack.credits;
+  } else {
+    const plan = await Plan.findOne({ key: req.body.plan, isEnabled: true });
+    if (!plan || !plan.priceMonthly || plan.priceMonthly <= 0) {
+      res.status(400);
+      throw new Error("Offre introuvable ou gratuite");
+    }
+    planKey = plan.key;
+    priceEur = plan.priceMonthly;
   }
 
   const reference = `DL-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
-  const amountXpf = eurToXpf(plan.priceMonthly);
+  const amountXpf = eurToXpf(priceEur);
 
   const payment = await Payment.create({
     user: req.user._id,
-    plan: plan.key,
+    type,
+    plan: planKey,
+    credits: packCredits,
     reference,
     amountXpf,
-    priceEur: plan.priceMonthly,
+    priceEur,
     sandbox: isSandbox(),
   });
 
@@ -61,8 +89,18 @@ const checkout = asyncHandler(async (req, res) => {
   res.json({ checkoutUrl: link.checkoutUrl, reference, amountXpf });
 });
 
-// Active/prolonge l'abonnement après encaissement (webhook OU relecture).
+// Applique un paiement encaissé : crédits OU abonnement (webhook / relecture).
 const activateSubscription = async (payment) => {
+  if (payment.type === "credits") {
+    await addPurchasedCredits(payment.user, payment.credits, payment.reference);
+    await notify(payment.user, {
+      type: "subscription",
+      title: `✅ ${payment.credits} crédits ajoutés à votre compte — merci !`,
+      link: "/profile",
+    });
+    console.log(`[mobupay] Pack ${payment.credits} crédits appliqué (${payment.reference})`);
+    return;
+  }
   const user = await User.findById(payment.user).select("subscription");
   const currentUntil = user?.subscription?.until ? new Date(user.subscription.until) : null;
   const base = currentUntil && currentUntil > new Date() ? currentUntil : new Date();
@@ -79,6 +117,8 @@ const activateSubscription = async (payment) => {
       },
     }
   );
+  // Crédits mensuels alignés immédiatement sur la nouvelle offre (DEC-037).
+  await resetMonthlyToPlan(payment.user);
   await notify(payment.user, {
     type: "subscription",
     title: `\u2705 Abonnement ${payment.plan} activé — merci !`,

@@ -254,8 +254,45 @@
     "community": "Community",
     "equipment": "DJ Gear",
     "mixanalyzer": "Mix Analyzer",
+    "contest": "Monthly contest",
+    "legalCol": "Legal",
+    "newsletterTitle": "DeckLab newsletter",
+    "newsletterPlaceholder": "your@email.com",
+    "newsletterButton": "Subscribe",
+    "newsletterHint": "New courses, new tools, platform updates. One-click unsubscribe in every email.",
     "legal": "Platform under construction — modules flagged “coming soon” are not yet available.",
     "rights": "All rights reserved."
+  },
+  "legal": {
+    "docs": {
+      "mentions": "Legal notice",
+      "cgu": "Terms of Use",
+      "cgv": "Terms of Sale"
+    },
+    "notFound": "Document not found.",
+    "updatedAt": "Last updated: {{date}}"
+  },
+  "cookies": {
+    "title": "Cookies",
+    "text": "DeckLab only uses cookies strictly necessary for the site to work (secure sign-in, preferences). No advertising tracking.",
+    "more": "Learn more",
+    "ok": "Got it"
+  },
+  "newsletter": {
+    "admin": {
+      "campaignTitle": "Send a campaign",
+      "subject": "Email subject",
+      "body": "Email content (simple HTML accepted: <h2>, <p>, <a>…)",
+      "bodyHint": "The unsubscribe link is added automatically to every email. Sequential background sending (≈ 3 emails/second).",
+      "send": "Send to all subscribers",
+      "confirmSend": "Send this campaign to {{count}} subscribers?",
+      "search": "Search an email…",
+      "total": "{{count}} subscriber(s)",
+      "locale": "Language",
+      "source": "Source",
+      "empty": "No subscribers yet.",
+      "remove": "Unsubscribe"
+    }
   },
   "admin": {
     "title": "Admin",
@@ -273,7 +310,9 @@
       "plans": "Plans",
       "courses": "Courses",
       "discovery": "Discovery",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "newsletter": "Newsletter",
+      "contests": "Contests"
     },
     "stats": {
       "total": "Accounts",
@@ -417,6 +456,17 @@
       "claimSend": "Send request",
       "myClaims": "My claims"
     },
+    "stats": {
+      "button": "Stats",
+      "title": "Statistics — {{name}}",
+      "views30": "Views (30 days)",
+      "gigsOpen": "Open gigs",
+      "applications": "Applications (pending)",
+      "reviews": "{{count}} reviews",
+      "viewsCurve": "Daily listing views",
+      "noViews": "No views recorded over the last 30 days (counting starts today).",
+      "hint": "Views count every public visit of your listing on the map and booking pages."
+    },
     "admin": {
       "search": "Search (name, city, country)…",
       "allTypes": "All types",
@@ -558,6 +608,22 @@
       "fee": {
         "title": "Fee calculator",
         "desc": "Estimate a fee range for your gig."
+      },
+      "mixanalyzer": {
+        "title": "Mix Analyzer",
+        "desc": "Analyse your recorded mixes and get an AI improvement report."
+      },
+      "party": {
+        "title": "Live Requests",
+        "desc": "The crowd requests and votes tracks via a code — you run the queue."
+      },
+      "booth": {
+        "title": "Booth mode",
+        "desc": "Giant timer + crowd requests + notes: your set's screen."
+      },
+      "library": {
+        "title": "Library analyser",
+        "desc": "Drop a folder: BPM, key and duplicates for all your tracks, locally."
       },
       "tapbpm": {
         "title": "Tap BPM",
@@ -792,6 +858,23 @@
       "copied": "Copied!",
       "disclaimer": "Purely indicative amounts: adjust for your experience, the venue and the local market. This is neither a quote nor legal or tax advice."
     },
+    "library": {
+      "hint": "Pick a FOLDER of tracks: each title is analysed locally (BPM, Camelot key, peak, length) and probable duplicates are flagged. Up to 300 files per session.",
+      "drop": "Click to choose a music folder",
+      "cancel": "Stop the analysis",
+      "summary": "{{count}} tracks analysed",
+      "duplicates": "{{count}} probable duplicates",
+      "export": "Export as CSV",
+      "tooBig": "file too large (40 MB max)",
+      "unreadable": "undecodable format",
+      "dupFlag": "DUPLICATE?",
+      "cols": {
+        "title": "Title",
+        "duration": "Length",
+        "key": "Key",
+        "peak": "Peak dBFS"
+      }
+    },
     "stems": {
       "hint": "Upload a track: the Demucs AI splits it into stems right on the DeckLab server. Heavy processing — expect several minutes per track.",
       "drop": "Click or drop an audio file (MP3, WAV, FLAC, OGG — 50 MB max)",
@@ -835,6 +918,177 @@
     "energy": "Energy",
     "whyHere": "Why here",
     "transition": "Transition to next"
+  },
+  "party": {
+    "tagline": "Request a track or vote for others — you make the party!",
+    "titlePlaceholder": "Track title *",
+    "artistPlaceholder": "Artist (optional)",
+    "send": "Send my request",
+    "sent": "Request sent to the DJ 🎧",
+    "closed": "Requests are closed for now.",
+    "notFound": "This party doesn't exist or has ended.",
+    "queue": "Request queue ({{count}})",
+    "empty": "No requests yet — start the first one!",
+    "played": "Already played",
+    "vote": "Vote",
+    "mine": "My request",
+    "poweredBy": "Powered by DeckLab — the DJ platform",
+    "host": {
+      "title": "Live Requests",
+      "hint": "Open a party, display the code (or share the link): the crowd scans, requests tracks and votes — no account needed. You run the queue live.",
+      "name": "Party name",
+      "namePlaceholder": "e.g. Lea & Hugo's wedding",
+      "create": "Open a party",
+      "share": "Share the link",
+      "copied": "Link copied!",
+      "booth": "Booth mode",
+      "displayHint": "Display this code big (screen, print) — the crowd joins at decklab…/p/CODE.",
+      "pauseRequests": "⏸ Pause requests",
+      "resumeRequests": "▶ Reopen requests",
+      "close": "End the party",
+      "confirmClose": "End this party? The crowd won't be able to participate anymore.",
+      "markPlayed": "Mark played",
+      "reject": "Reject",
+      "restore": "Back to queue",
+      "handled": "Handled"
+    }
+  },
+  "booth": {
+    "title": "Booth mode",
+    "timer": "Set timer",
+    "requests": "Crowd requests",
+    "noParty": "No Live Requests party running.",
+    "code": "Public code",
+    "notes": "Night notes",
+    "notesPlaceholder": "Energy plan, tracks to drop, reminders… (saved on this device)"
+  },
+  "coach": {
+    "title": "AI Coach",
+    "hint": "Your personal DJ mentor: it knows your real course progress and profile, and answers accordingly — training plans, technical advice, what to learn next.",
+    "placeholder": "Ask your coach…",
+    "send": "Send",
+    "thinking": "Coach is thinking…",
+    "starters": {
+      "plan": "Build me a training plan for this week",
+      "next": "Which course should I take next?",
+      "stuck": "I'm stuck on beatmatching, help me"
+    }
+  },
+  "gamify": {
+    "levels": {
+      "rookie": "Rookie",
+      "opening_act": "Opening Act",
+      "selector": "Selector",
+      "resident": "Resident",
+      "headliner": "Headliner",
+      "icon": "Icon"
+    },
+    "streak": "{{count}}-day streak",
+    "next": "{{xp}} XP to reach {{level}}",
+    "challenge": "Weekly challenge",
+    "badges": {
+      "first_lesson": "First lesson",
+      "course_complete": "Course completed",
+      "five_courses": "5 courses",
+      "streak_7": "7-day streak",
+      "streak_30": "30-day streak",
+      "first_mix_report": "Mix analysed",
+      "first_party": "First Live party",
+      "level_resident": "Resident"
+    }
+  },
+  "epk": {
+    "kicker": "DJ press kit — DeckLab",
+    "notFound": "This press kit doesn't exist or the profile is private.",
+    "print": "Print / PDF",
+    "copy": "Copy link",
+    "fullProfile": "Full profile",
+    "experience": "{{count}} year(s) of experience",
+    "travel": "Available internationally",
+    "bio": "Biography",
+    "stats": "On DeckLab (real data)",
+    "level": "Level",
+    "courses": "Courses completed",
+    "badges": "Badges",
+    "demos": "Demo mixes",
+    "references": "References",
+    "contact": "Contact & booking via",
+    "generated": "Press kit generated by DeckLab"
+  },
+  "contest": {
+    "eyebrow": "Community",
+    "title": "Monthly mix contest",
+    "desc": "A theme every month, the community votes, the winner gets featured on DeckLab.",
+    "none": "No contest running — the next one is coming soon, watch the newsletter!",
+    "statusOpen": "Entries open",
+    "statusVoting": "Voting in progress",
+    "participate": "Enter",
+    "loginToEnter": "Sign in to enter.",
+    "alreadyIn": "Your mix is in — voting opens at the end of the month!",
+    "mixUrl": "Link to your mix (SoundCloud, Mixcloud, YouTube…) *",
+    "description": "A few words about your mix (optional)",
+    "submit": "Submit my mix",
+    "submitted": "Mix submitted — good luck! 🍀",
+    "entries": "Entries ({{count}})",
+    "noEntries": "No entries yet — go first!",
+    "listen": "Listen to the mix",
+    "vote": "Vote for this mix",
+    "loginToVote": "Sign in to vote",
+    "lastWinner": "Winner of the last contest \"{{title}}\": {{name}} 🏆",
+    "admin": {
+      "titlePlaceholder": "Contest title (e.g. December — 100% retro zouk)",
+      "themePlaceholder": "Theme and rules (markdown): mix length, style, criteria…",
+      "create": "Create contest",
+      "month": "Month",
+      "entries": "Mixes",
+      "status": "Status (click to change)",
+      "statuses": {
+        "draft": "Draft",
+        "open": "Open",
+        "voting": "Voting",
+        "closed": "Closed"
+      },
+      "empty": "No contests.",
+      "hint": "Closing a contest automatically picks the winner (most votes) and grants them 150 XP. Only one 'open' or 'voting' contest is shown to the public at a time."
+    }
+  },
+  "mixanalyzer": {
+    "title": "Mix Analyzer",
+    "hint": "Drop a recorded mix (30 minutes to 2 hours): the analysis is 100% local — per-segment BPM, energy curve, estimated loudness, clipping. Only the AI report uses the server (and your credits).",
+    "analyzing": "Analysing the mix — expect a few dozen seconds for a one-hour mix…",
+    "failed": "Could not analyse this file (undecodable format or insufficient browser memory).",
+    "tooShort": "This file is too short to be a mix (2 minutes minimum).",
+    "mainBpm": "Main BPM",
+    "peak": "Peak (dBFS)",
+    "duration": "Length",
+    "clipping": "Clipped samples",
+    "plr": "PLR (peak − loudness)",
+    "bpmStability": "BPM stability (std dev)",
+    "energyCurve": "Energy curve",
+    "curveHint": "A healthy night rises in waves: look for energy holes and monotone plateaus. Hover the bars for details.",
+    "getReport": "Get my AI improvement report",
+    "reporting": "Writing the report…",
+    "reportTitle": "Improvement report",
+    "strengths": "Strengths",
+    "issues": "Things to fix",
+    "exercises": "Recommended exercises"
+  },
+  "credits": {
+    "title": "AI credits",
+    "unit": "credits",
+    "detail": "{{monthly}} included this month + {{purchased}} purchased",
+    "resetOn": "included credits reset on {{date}}",
+    "costs": "Pricing",
+    "actions": {
+      "setbuilder": "Set Builder:",
+      "stems": "Stem separation:",
+      "mixreport": "Mix Analyzer report:"
+    },
+    "rechargeTitle": "Top up my credits",
+    "buy": "Buy",
+    "hint": "Purchased credits never expire. Credits included in your plan renew every 30 days.",
+    "recharge": "Top up",
+    "actionCost": "Cost: {{count}} credit(s)"
   },
   "reviews": {
     "title": "DJ reviews",
@@ -941,18 +1195,21 @@
     "filterLabel": "Filter by level",
     "moreLessons": "+ {{count}} more lessons",
     "badges": {
-      "free": "Free",
-      "firstLesson": "Lesson 1 free to access",
+      "free": "Free to start",
+      "firstLesson": "First 2 lessons free",
       "quiz": "{{count}} quiz questions",
       "updated": "Updated {{date}}"
     },
-    "guestHint": "First lesson free to access",
+    "guestHint": "First 2 lessons free",
+    "premium": "Members",
+    "unlockAll": "Unlock every lesson",
+    "premiumGate": "This lesson is for Academy, DJ Plus and DJ Pro members. The first {{count}} lessons of every course are free.",
     "program": "Curriculum",
     "quizShort": "{{count}} question(s)",
     "outcomes": "What you'll be able to do",
     "how": {
       "title": "How it works",
-      "free": "All courses are free, lesson 1 is open to everyone.",
+      "free": "The first 2 lessons of every course are free; full access is included in the Academy, DJ Plus and DJ Pro plans.",
       "quiz": "Each lesson is validated by a server-graded quiz (70% threshold).",
       "unlock": "The next lesson unlocks once the previous one is validated.",
       "progress": "Signed in, your progress is saved across all your devices."
@@ -1001,6 +1258,14 @@
     "eyebrow": "Find gigs",
     "title": "DJ Booking",
     "desc": "Venues post their dates, DJs apply with their profile. No opaque middleman.",
+    "matches": {
+      "button": "Suggested DJs",
+      "hint": "Automatic suggestions based on styles, area and experience of public profiles — matching DJs were alerted when the gig was posted.",
+      "empty": "No DJ matches well enough yet (public profiles only).",
+      "score": "Score {{score}}",
+      "years": "years of experience",
+      "why": "Why"
+    },
     "search": "Search gigs…",
     "allLevels": "All levels",
     "levels": {
@@ -1060,6 +1325,11 @@
       "pro": "Pro profile",
       "applications": "My applications"
     },
+    "emailLifecycle": "Receive follow-up emails (Academy progress reminders)",
+    "emailGigAlerts": "Receive alerts for gigs matching my profile",
+    "improveBio": "Improve my bio with AI (1 credit)",
+    "bioImproved": "Bio rewritten — review, adjust, then save.",
+    "viewEpk": "View my press kit (EPK)",
     "displayName": "Display name",
     "changePhoto": "Change photo",
     "viewPublic": "View my public profile",

@@ -52,7 +52,10 @@ import TracklistTool from "./screens/tools/TracklistTool";
 import SetTimerTool from "./screens/tools/SetTimerTool";
 import LoudnessTool from "./screens/tools/LoudnessTool";
 import FeeTool from "./screens/tools/FeeTool";
+import LibraryTool from "./screens/tools/LibraryTool";
 import SetBuilderScreen from "./screens/ai/SetBuilderScreen";
+import MixAnalyzerScreen from "./screens/ai/MixAnalyzerScreen";
+import CoachScreen from "./screens/ai/CoachScreen";
 import AcademyScreen from "./screens/academy/AcademyScreen";
 import CourseScreen from "./screens/academy/CourseScreen";
 import LessonScreen from "./screens/academy/LessonScreen";
@@ -73,6 +76,14 @@ import AdminVenuesScreen from "./screens/admin/AdminVenuesScreen";
 import AdminClaimsScreen from "./screens/admin/AdminClaimsScreen";
 import AdminReportsScreen from "./screens/admin/AdminReportsScreen";
 import AdminReviewsScreen from "./screens/admin/AdminReviewsScreen";
+import AdminNewsletterScreen from "./screens/admin/AdminNewsletterScreen";
+import LegalScreen from "./screens/legal/LegalScreen";
+import EpkScreen from "./screens/epk/EpkScreen";
+import ContestScreen from "./screens/contest/ContestScreen";
+import AdminContestsScreen from "./screens/admin/AdminContestsScreen";
+import PartyScreen from "./screens/party/PartyScreen";
+import PartyHostScreen from "./screens/party/PartyHostScreen";
+import BoothScreen from "./screens/party/BoothScreen";
 import AdminPlansScreen from "./screens/admin/AdminPlansScreen";
 
 // Les écrans passeront en chargement à la demande (React.lazy) quand leur
@@ -80,13 +91,18 @@ import AdminPlansScreen from "./screens/admin/AdminPlansScreen";
 
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route path="/" element={<App />} errorElement={<RouteErrorScreen />}>
+    <>
+      {/* Page publique Live Requests (DEC-044) : HORS layout (ni header ni
+          footer) — le public de la soirée n'a besoin que de l'essentiel. */}
+      <Route path="/p/:code" element={<PartyScreen />} />
+      <Route path="/" element={<App />} errorElement={<RouteErrorScreen />}>
       <Route index element={<HomeScreen />} />
       <Route path="map" element={<MapScreen />} />
       <Route path="discovery" element={<DiscoveryScreen />} />
       <Route path="booking" element={<BookingScreen />} />
       <Route path="booking/:id" element={<GigScreen />} />
       <Route path="dj/:id" element={<DjProfileScreen />} />
+      <Route path="epk/:id" element={<EpkScreen />} />
       <Route path="academy" element={<AcademyScreen />} />
       <Route path="academy/:slug" element={<CourseScreen />} />
       <Route path="academy/:slug/:index" element={<LessonScreen />} />
@@ -108,6 +124,9 @@ const router = createBrowserRouter(
       <Route path="tools/settimer" element={<SetTimerTool />} />
       <Route path="tools/loudness" element={<LoudnessTool />} />
       <Route path="tools/fee" element={<FeeTool />} />
+      <Route path="tools/library" element={<LibraryTool />} />
+      <Route path="legal/:doc" element={<LegalScreen />} />
+      <Route path="contest" element={<ContestScreen />} />
       <Route path="blog" element={<BlogScreen />} />
       <Route path="blog/:slug" element={<ArticleScreen />} />
       <Route path="register" element={<RegisterScreen />} />
@@ -118,6 +137,10 @@ const router = createBrowserRouter(
       <Route element={<PrivateRoute />}>
         <Route path="profile" element={<ProfileScreen />} />
         <Route path="set-builder" element={<SetBuilderScreen />} />
+        <Route path="mix-analyzer" element={<MixAnalyzerScreen />} />
+        <Route path="coach" element={<CoachScreen />} />
+        <Route path="party" element={<PartyHostScreen />} />
+        <Route path="booth" element={<BoothScreen />} />
         <Route path="tools/stems" element={<StemsTool />} />
         <Route path="payment/result" element={<PaymentResultScreen />} />
         <Route path="messages" element={<MessagesScreen />} />
@@ -137,6 +160,8 @@ const router = createBrowserRouter(
           <Route path="claims" element={<AdminClaimsScreen />} />
           <Route path="reviews" element={<AdminReviewsScreen />} />
           <Route path="reports" element={<AdminReportsScreen />} />
+          <Route path="newsletter" element={<AdminNewsletterScreen />} />
+          <Route path="contests" element={<AdminContestsScreen />} />
           <Route path="plans" element={<AdminPlansScreen />} />
           <Route path="courses" element={<AdminCoursesScreen />} />
           <Route path="discovery" element={<AdminDiscoveryScreen />} />
@@ -145,7 +170,8 @@ const router = createBrowserRouter(
         </Route>
       </Route>
       <Route path="*" element={<NotFoundScreen />} />
-    </Route>
+      </Route>
+    </>
   )
 );
 
@@ -157,3 +183,11 @@ root.render(
     </Provider>
   </React.StrictMode>
 );
+
+// PWA (DEC-041) : service worker enregistré en PRODUCTION uniquement
+// (en dev, il fausserait le rechargement à chaud).
+if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}

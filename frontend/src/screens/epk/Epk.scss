@@ -1,0 +1,211 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// EPK — press kit public (DEC-049), élégant à l'écran ET à l'impression.
+.dl-epk {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  max-width: 880px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+
+    .dl-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  &__sheet {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: clamp(22px, 5vw, 48px);
+    display: grid;
+    gap: 26px;
+  }
+
+  &__head {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    h1 {
+      @include display(clamp(1.6rem, 5vw, 2.6rem));
+    }
+  }
+
+  &__photo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid $violet-electric;
+  }
+
+  &__kicker {
+    @include label-mono;
+    font-size: 0.62rem;
+    color: $magenta;
+  }
+
+  &__meta {
+    color: $muted;
+    margin-top: 6px;
+  }
+
+  &__styles {
+    margin-top: 8px;
+    color: $violet-electric;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__section {
+    display: grid;
+    gap: 10px;
+
+    h2 {
+      @include label-mono;
+      font-size: 0.66rem;
+      color: $magenta;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    p {
+      line-height: 1.65;
+    }
+  }
+
+  &__bio {
+    white-space: pre-wrap;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+
+    @include md {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    div {
+      background: $surface-2;
+      border: 1px solid $line-soft;
+      border-radius: $radius-card;
+      padding: 14px;
+      display: grid;
+      gap: 4px;
+
+      strong {
+        font-family: $font-mono;
+        font-size: 1.2rem;
+        color: $violet-electric;
+        text-transform: capitalize;
+      }
+
+      span {
+        @include label-mono;
+        font-size: 0.54rem;
+        color: $muted;
+      }
+    }
+  }
+
+  &__links {
+    list-style: none;
+    display: grid;
+    gap: 6px;
+
+    a {
+      color: $magenta;
+      word-break: break-all;
+      font-size: 0.9rem;
+    }
+  }
+
+  &__foot {
+    border-top: 1px solid $line-soft;
+    padding-top: 18px;
+    display: grid;
+    gap: 8px;
+    color: $muted;
+    font-size: 0.88rem;
+
+    a {
+      color: $magenta;
+      font-weight: 600;
+    }
+  }
+
+  &__brand {
+    @include label-mono;
+    font-size: 0.56rem;
+  }
+}
+
+// ===== Impression : feuille claire, actions masquées =====
+@media print {
+  .dl-header,
+  .dl-footer,
+  .dl-cookies,
+  .dl-epk__actions {
+    display: none !important;
+  }
+
+  body,
+  .dl-epk {
+    background: #fff !important;
+    padding: 0 !important;
+    max-width: none;
+  }
+
+  .dl-epk__sheet {
+    border: none;
+    background: #fff;
+    color: #111;
+
+    h1,
+    strong,
+    p,
+    li,
+    span {
+      color: #111 !important;
+      text-shadow: none !important;
+    }
+
+    .dl-epk__kicker,
+    .dl-epk__section h2 {
+      color: #7a1fd0 !important;
+    }
+
+    .dl-epk__styles {
+      color: #7a1fd0 !important;
+    }
+
+    .dl-epk__stats div {
+      background: #f4f0fa;
+      border-color: #ddd;
+    }
+
+    a {
+      color: #7a1fd0 !important;
+    }
+  }
+}

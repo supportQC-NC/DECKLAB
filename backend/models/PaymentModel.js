@@ -5,7 +5,10 @@ import mongoose from "mongoose";
 const paymentSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    plan: { type: String, required: true }, // clé de l'offre (dj_plus…)
+    // "subscription" = abonnement 30 j ; "credits" = pack de recharge (DEC-037).
+    type: { type: String, enum: ["subscription", "credits"], default: "subscription" },
+    plan: { type: String, required: true }, // clé de l'offre, ou "credits_<n>"
+    credits: Number, // nombre de crédits du pack (type credits)
     reference: { type: String, required: true, unique: true }, // DL-…
     amountXpf: { type: Number, required: true }, // montant facturé (XPF)
     priceEur: { type: Number, required: true }, // tarif affiché (EUR)

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { RiSparkling2Line } from "react-icons/ri";
 import { useBuildSetMutation } from "../../slices/aiApiSlice";
 import Button from "../../components/common/Button/Button";
+import { CreditsBar } from "../../components/credits/CreditsPanel";
 import { downloadBlob } from "../../utils/audio";
 import "../tools/Tools.scss";
 
@@ -76,6 +77,7 @@ const SetBuilderScreen = () => {
           <RiSparkling2Line aria-hidden="true" /> {t("setbuilder.title")}
         </h1>
         <p className="dl-tool__hint">{t("setbuilder.hint")}</p>
+        <CreditsBar action="setbuilder" />
 
         <form onSubmit={submit} style={{ display: "grid", gap: 16 }}>
           <textarea

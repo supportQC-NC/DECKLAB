@@ -18,6 +18,8 @@ import {
   RiGraduationCapLine,
   RiCompassDiscoverLine,
   RiStarSmileLine,
+  RiMailSendLine,
+  RiTrophyLine,
 } from "react-icons/ri";
 import "./AdminLayout.scss";
 
@@ -34,6 +36,8 @@ const LINKS = [
   { to: "/admin/courses", key: "admin.nav.courses", Icon: RiGraduationCapLine },
   { to: "/admin/discovery", key: "admin.nav.discovery", Icon: RiCompassDiscoverLine },
   { to: "/admin/plans", key: "admin.nav.plans", Icon: RiVipCrown2Line },
+  { to: "/admin/newsletter", key: "admin.nav.newsletter", Icon: RiMailSendLine },
+  { to: "/admin/contests", key: "admin.nav.contests", Icon: RiTrophyLine },
   { to: "/admin/settings", key: "admin.nav.settings", Icon: RiSettings4Line },
   { to: "/admin/logs", key: "admin.nav.logs", Icon: RiFileList3Line },
 ];

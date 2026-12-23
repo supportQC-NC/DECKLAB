@@ -7,6 +7,7 @@ import {
   removeJobFiles,
   stemFileAbsPath,
 } from "../services/stemService.js";
+import { spendCredits, refundCredits } from "../services/creditService.js";
 
 // File d'attente plafonnée : le traitement est lourd (CPU), au-delà on
 // demande de revenir plus tard plutôt que d'empiler des heures de calcul.
@@ -44,12 +45,29 @@ const createStemJob = asyncHandler(async (req, res) => {
 
   const mode = req.body.mode === "two" ? "two" : "four";
 
-  const job = await StemJob.create({
-    user: req.user._id,
-    originalName: String(req.file.originalname || "morceau").slice(0, 120),
-    inputPath: req.file.path,
-    mode,
-  });
+  // Crédits IA (DEC-037) : débit au lancement, remboursé si échec technique.
+  let cost = 0;
+  try {
+    ({ cost } = await spendCredits(req.user._id, "stems"));
+  } catch (error) {
+    fs.rmSync(req.file.path, { force: true });
+    throw error;
+  }
+
+  let job;
+  try {
+    job = await StemJob.create({
+      user: req.user._id,
+      originalName: String(req.file.originalname || "morceau").slice(0, 120),
+      inputPath: req.file.path,
+      mode,
+      creditCost: cost,
+    });
+  } catch (error) {
+    await refundCredits(req.user._id, "stems", cost, "création du job échouée");
+    fs.rmSync(req.file.path, { force: true });
+    throw error;
+  }
 
   enqueueStemJob(job._id);
   res.status(201).json(publicJob(job));

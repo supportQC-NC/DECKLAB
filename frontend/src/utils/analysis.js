@@ -27,6 +27,62 @@ const monoMiddle = (buffer, maxSeconds) => {
 // Filtre passe-bas (kick) → détection de pics d'énergie → histogramme des
 // intervalles entre pics, replié dans la plage 85-170 BPM.
 
+// Cœur de l'algorithme, réutilisé par l'analyse de mix (DEC-039) :
+// pics d'énergie + histogramme d'intervalles sur un tableau de samples.
+const bpmFromData = (data, sr) => {
+  let max = 0;
+  for (let i = 0; i < data.length; i++) {
+    const v = Math.abs(data[i]);
+    if (v > max) max = v;
+  }
+  if (max === 0) return null;
+
+  const minGap = Math.floor(sr * 0.25);
+  let peaks = [];
+  for (let thr = 0.9; thr >= 0.3 && peaks.length < 60; thr -= 0.05) {
+    peaks = [];
+    let i = 0;
+    while (i < data.length) {
+      if (Math.abs(data[i]) > thr * max) {
+        peaks.push(i);
+        i += minGap;
+      } else {
+        i++;
+      }
+    }
+  }
+  if (peaks.length < 8) return null;
+
+  const counts = new Map();
+  let total = 0;
+  for (let i = 0; i < peaks.length; i++) {
+    for (let j = i + 1; j < Math.min(peaks.length, i + 10); j++) {
+      const seconds = (peaks[j] - peaks[i]) / sr;
+      if (seconds <= 0) continue;
+      let tempo = 60 / seconds;
+      while (tempo < 85) tempo *= 2;
+      while (tempo > 170) tempo /= 2;
+      const rounded = Math.round(tempo);
+      counts.set(rounded, (counts.get(rounded) || 0) + 1);
+      total++;
+    }
+  }
+  const grouped = [...counts.entries()]
+    .map(([bpm, count]) => ({
+      bpm,
+      count:
+        count + (counts.get(bpm - 1) || 0) / 2 + (counts.get(bpm + 1) || 0) / 2,
+    }))
+    .sort((a, b) => b.count - a.count);
+  if (!grouped.length) return null;
+  return {
+    bpm: grouped[0].bpm,
+    confidence: Math.min(1, grouped[0].count / Math.max(1, total * 0.25)),
+    grouped,
+    total,
+  };
+};
+
 export const detectBpm = async (buffer) => {
   const ctx = new OfflineAudioContext(1, buffer.length, buffer.sampleRate);
   const src = ctx.createBufferSource();
@@ -304,4 +360,118 @@ export const computeLoudness = async (buffer) => {
 
   const peakDb = toDb(getPeak(buffer));
   return { lufs, peakDb, plr: peakDb - lufs };
+};
+
+// ===== Analyse de mix complet (Mix Analyzer v1 — DEC-039) =====
+// Pensée pour des fichiers LONGS (30 min - 2 h) : un seul rendu mono
+// basse fréquence (11 025 Hz) pour contenir la mémoire, puis analyses
+// par segments. Tout reste local au navigateur.
+
+export const analyzeMix = async (buffer) => {
+  const duration = buffer.duration;
+  if (duration < 120) return null; // en dessous de 2 min, ce n'est pas un mix
+
+  // --- Écrêtage : balayage du fichier original (1 sample sur 4) ---
+  let clipped = 0;
+  let scanned = 0;
+  for (let c = 0; c < buffer.numberOfChannels; c++) {
+    const data = buffer.getChannelData(c);
+    for (let i = 0; i < data.length; i += 4) {
+      if (Math.abs(data[i]) >= 0.999) clipped++;
+      scanned++;
+    }
+  }
+  const clipPct = scanned ? (clipped / scanned) * 100 : 0;
+  const peakDb = toDb(getPeak(buffer));
+
+  // --- Rendu mono 11 025 Hz (ré-échantillonnage natif du navigateur) ---
+  const lowRate = 11025;
+  const ctx = new OfflineAudioContext(1, Math.ceil(duration * lowRate), lowRate);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.connect(ctx.destination);
+  src.start();
+  const mono = (await ctx.startRendering()).getChannelData(0);
+
+  // Passe-bas 150 Hz « un pôle » maison pour isoler les kicks (pas de 2e rendu).
+  const low = new Float32Array(mono.length);
+  const alpha = 1 - Math.exp((-2 * Math.PI * 150) / lowRate);
+  let acc = 0;
+  for (let i = 0; i < mono.length; i++) {
+    acc += alpha * (mono[i] - acc);
+    low[i] = acc;
+  }
+
+  // --- Segments (60 s, 30 s pour les mixes courts) ---
+  const segSeconds = duration < 900 ? 30 : 60;
+  const segLen = segSeconds * lowRate;
+  const segments = [];
+  for (let start = 0; start + segLen <= mono.length; start += segLen) {
+    let sum = 0;
+    for (let i = start; i < start + segLen; i++) sum += mono[i] * mono[i];
+    const rms = Math.sqrt(sum / segLen);
+    const bpmRes = bpmFromData(low.subarray(start, start + segLen), lowRate);
+    segments.push({
+      start: Math.round(start / lowRate),
+      energyDb: rms > 0 ? Math.round(toDb(rms) * 10) / 10 : -90,
+      bpm: bpmRes && bpmRes.confidence > 0.15 ? bpmRes.bpm : null,
+    });
+  }
+  if (!segments.length) return null;
+
+  // --- BPM principal (médiane) et stabilité (écart-type) ---
+  const bpms = segments.map((s) => s.bpm).filter((b) => b !== null);
+  let bpmMain = null;
+  let bpmStability = null;
+  if (bpms.length >= 3) {
+    const sorted = [...bpms].sort((a, b) => a - b);
+    bpmMain = sorted[Math.floor(sorted.length / 2)];
+    const mean = bpms.reduce((s, b) => s + b, 0) / bpms.length;
+    bpmStability =
+      Math.round(
+        Math.sqrt(bpms.reduce((s, b) => s + (b - mean) ** 2, 0) / bpms.length) * 10
+      ) / 10;
+  }
+
+  // --- Loudness intégré approché : blocs 400 ms sur le mono K-pondéré « light »
+  // (pondération simplifiée : passe-haut un pôle 60 Hz, estimation honnête) ---
+  const hp = new Float32Array(mono.length);
+  const beta = Math.exp((-2 * Math.PI * 60) / lowRate);
+  let prevIn = 0;
+  let prevOut = 0;
+  for (let i = 0; i < mono.length; i++) {
+    prevOut = beta * (prevOut + mono[i] - prevIn);
+    prevIn = mono[i];
+    hp[i] = prevOut;
+  }
+  const blockLen = Math.floor(0.4 * lowRate);
+  const hopLen = Math.floor(0.1 * lowRate);
+  const blocks = [];
+  for (let start = 0; start + blockLen <= hp.length; start += hopLen) {
+    let acc2 = 0;
+    for (let i = start; i < start + blockLen; i++) acc2 += hp[i] * hp[i];
+    const ms = acc2 / blockLen;
+    if (ms > 0) blocks.push({ ms, l: -0.691 + 10 * Math.log10(ms) });
+  }
+  let lufs = null;
+  const gated1 = blocks.filter((b) => b.l > -70);
+  if (gated1.length) {
+    const mean1 = gated1.reduce((s, b) => s + b.ms, 0) / gated1.length;
+    const relGate = -0.691 + 10 * Math.log10(mean1) - 10;
+    const pool = gated1.filter((b) => b.l > relGate);
+    const final = pool.length ? pool : gated1;
+    const mean2 = final.reduce((s, b) => s + b.ms, 0) / final.length;
+    lufs = Math.round((-0.691 + 10 * Math.log10(mean2)) * 10) / 10;
+  }
+
+  return {
+    durationSec: Math.round(duration),
+    peakDb: Math.round(peakDb * 100) / 100,
+    clipPct: Math.round(clipPct * 1000) / 1000,
+    lufs,
+    plr: lufs !== null ? Math.round((peakDb - lufs) * 10) / 10 : null,
+    bpmMain,
+    bpmStability,
+    segments,
+  };
 };

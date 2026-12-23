@@ -1,0 +1,97 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Statistiques d'une fiche établissement (DEC-040).
+.dl-vstats {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 22px;
+  margin: 16px 0 26px;
+  display: grid;
+  gap: 14px;
+
+  &__title {
+    @include display(0.9rem);
+  }
+
+  &__totals {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+
+    @include md {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__total {
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 14px;
+    display: grid;
+    gap: 4px;
+
+    svg {
+      color: $violet-electric;
+      font-size: 1.2rem;
+    }
+
+    strong {
+      font-family: $font-mono;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.4rem;
+
+      em {
+        font-style: normal;
+        font-size: 0.85rem;
+        color: $magenta;
+      }
+    }
+
+    span {
+      @include label-mono;
+      font-size: 0.56rem;
+      color: $muted;
+    }
+  }
+
+  &__rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $muted;
+    font-size: 0.84rem;
+  }
+
+  &__subtitle {
+    @include label-mono;
+    font-size: 0.62rem;
+    color: $magenta;
+  }
+
+  &__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 110px;
+    background: $surface-2;
+    border: 1px solid $line-soft;
+    border-radius: $radius;
+    padding: 8px;
+
+    i {
+      flex: 1;
+      min-width: 4px;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, $magenta, $violet);
+    }
+  }
+
+  &__empty,
+  &__hint {
+    color: $muted;
+    font-size: 0.8rem;
+  }
+}

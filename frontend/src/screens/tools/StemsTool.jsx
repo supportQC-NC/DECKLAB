@@ -15,6 +15,7 @@ import {
   useDeleteStemJobMutation,
 } from "../../slices/stemsApiSlice";
 import ToolLayout from "./ToolLayout";
+import { CreditsBar } from "../../components/credits/CreditsPanel";
 
 const MAX_SIZE = 50 * 1024 * 1024;
 const ACCEPT = ".mp3,.wav,.flac,.ogg,audio/mpeg,audio/wav,audio/flac,audio/ogg";
@@ -77,6 +78,7 @@ const StemsTool = () => {
 
   return (
     <ToolLayout titleKey="tools.items.stems.title" hintKey="tools.stems.hint">
+      <CreditsBar action="stems" />
       <form onSubmit={submit} className="dl-stems__form">
         <div className="dl-filepicker">
           <button

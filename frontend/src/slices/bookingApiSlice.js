@@ -58,6 +58,10 @@ export const bookingApiSlice = apiSlice.injectEndpoints({
       query: (id) => ({ url: `${GIGS_URL}/${id}/applications` }),
       providesTags: ["GigApplications"],
     }),
+    // Matching (DEC-046) : DJs suggérés pour une offre.
+    getGigMatches: builder.query({
+      query: (id) => ({ url: `${GIGS_URL}/${id}/matches` }),
+    }),
     handleApplication: builder.mutation({
       query: ({ id, decision }) => ({
         url: `${GIGS_URL}/applications/${id}`,
@@ -72,6 +76,7 @@ export const bookingApiSlice = apiSlice.injectEndpoints({
 export const {
   useGetGigsQuery,
   useGetGigDetailQuery,
+  useGetGigMatchesQuery,
   useApplyToGigMutation,
   useGetMyApplicationsQuery,
   useWithdrawApplicationMutation,

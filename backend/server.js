@@ -30,7 +30,13 @@ import notificationRoutes from "./routes/notificationRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
 import stemRoutes from "./routes/stemRoutes.js";
 import reviewRoutes from "./routes/reviewRoutes.js";
+import creditRoutes from "./routes/creditRoutes.js";
+import newsletterRoutes from "./routes/newsletterRoutes.js";
+import partyRoutes from "./routes/partyRoutes.js";
+import gamifyRoutes from "./routes/gamifyRoutes.js";
+import contestRoutes from "./routes/contestRoutes.js";
 import { startStemService } from "./services/stemService.js";
+import { startLifecycleScheduler } from "./services/lifecycleService.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -76,6 +82,11 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/stems", stemRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/credits", creditRoutes);
+app.use("/api/newsletter", newsletterRoutes);
+app.use("/api/party", partyRoutes);
+app.use("/api/gamify", gamifyRoutes);
+app.use("/api/contests", contestRoutes);
 
 // Fichiers uploadés (photos établissements, etc.)
 const __dirname = path.resolve();
@@ -112,4 +123,6 @@ app.listen(PORT, () => {
   startSubscriptionScheduler();
   // Séparation de stems : purge des jobs interrompus + nettoyage 24 h (DEC-031).
   startStemService();
+  // E-mails de cycle de vie : relances de progression Academy (DEC-042).
+  startLifecycleScheduler();
 });

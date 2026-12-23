@@ -24,6 +24,8 @@ const stemJobSchema = new mongoose.Schema(
     },
     progress: { type: Number, default: 0, min: 0, max: 100 },
     error: { type: String },
+    // Crédits débités au lancement (DEC-037) — remboursés si échec technique.
+    creditCost: { type: Number, default: 0 },
     // Stems produits — fichiers sur disque : uploads/stems/<jobId>/<name>.mp3
     stems: [
       {

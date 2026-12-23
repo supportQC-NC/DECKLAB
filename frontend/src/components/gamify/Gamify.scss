@@ -1,0 +1,112 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Gamification (DEC-048) — panneau niveau/XP/badges.
+.dl-gamify {
+  background: linear-gradient(160deg, $surface-2, $surface 60%);
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 22px;
+  display: grid;
+  gap: 12px;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__level {
+    @include label-mono;
+    display: block;
+    font-size: 0.62rem;
+    color: $magenta;
+    margin-bottom: 4px;
+  }
+
+  &__xp {
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.7rem;
+    color: $violet-electric;
+  }
+
+  &__streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: #facc15;
+    font-size: 0.92rem;
+  }
+
+  &__bar {
+    height: 9px;
+    border-radius: 99px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, $violet, $magenta);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+  }
+
+  &__next {
+    color: $muted;
+    font-size: 0.8rem;
+  }
+
+  &__challenge {
+    border-left: 3px solid $magenta;
+    background: rgba(232, 121, 249, 0.07);
+    border-radius: 0 $radius $radius 0;
+    padding: 10px 14px;
+    display: grid;
+    gap: 5px;
+
+    strong {
+      @include label-mono;
+      font-size: 0.6rem;
+      color: $magenta;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    p {
+      font-size: 0.88rem;
+    }
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: $font-mono;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $text;
+    background: rgba(139, 47, 245, 0.14);
+    border: 1px solid rgba(162, 75, 255, 0.4);
+    border-radius: 99px;
+    padding: 5px 11px;
+
+    svg {
+      color: #facc15;
+    }
+  }
+}

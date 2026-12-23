@@ -1,0 +1,118 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Coach IA personnel (DEC-047) — chat sobre à la charte.
+.dl-coach {
+  &__thread {
+    display: grid;
+    gap: 12px;
+    min-height: 280px;
+    max-height: 56vh;
+    overflow-y: auto;
+    padding: 6px 2px;
+  }
+
+  &__starters {
+    display: grid;
+    gap: 10px;
+    align-content: center;
+    justify-items: start;
+    min-height: 240px;
+
+    button {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: 99px;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: border-color $transition;
+
+      &:hover {
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__msg {
+    max-width: 85%;
+    border-radius: $radius-card;
+    padding: 12px 16px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+
+    p + p,
+    ul,
+    ol {
+      margin-top: 8px;
+    }
+
+    ul,
+    ol {
+      padding-left: 20px;
+    }
+
+    strong {
+      color: $violet-electric;
+    }
+
+    &--user {
+      justify-self: end;
+      background: rgba(139, 47, 245, 0.2);
+      border: 1px solid rgba(162, 75, 255, 0.4);
+    }
+
+    &--assistant {
+      justify-self: start;
+      background: $surface-2;
+      border: 1px solid $line-soft;
+    }
+
+    &.is-typing p {
+      color: $muted;
+      font-style: italic;
+    }
+  }
+
+  &__input {
+    display: flex;
+    gap: 10px;
+
+    input {
+      flex: 1;
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: 99px;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.95rem;
+      padding: 13px 20px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: $violet;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: $glow-violet;
+
+      &:disabled {
+        opacity: 0.5;
+        box-shadow: none;
+      }
+    }
+  }
+}

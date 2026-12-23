@@ -1,0 +1,165 @@
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+// Concours de mix mensuel (DEC-050).
+.dl-contest {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  max-width: 980px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__winner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    border-radius: $radius-card;
+    padding: 14px 18px;
+    margin-bottom: 22px;
+
+    svg {
+      color: #facc15;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    a {
+      color: $magenta;
+      font-weight: 700;
+    }
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    padding: 24px;
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+
+    h2 {
+      @include display(1.2rem);
+    }
+
+    h3 {
+      @include display(0.9rem);
+    }
+
+    .dl-pill {
+      justify-self: start;
+    }
+  }
+
+  &__theme {
+    color: $muted;
+    line-height: 1.65;
+
+    p + p {
+      margin-top: 8px;
+    }
+  }
+
+  &__form {
+    display: grid;
+    gap: 10px;
+
+    input {
+      background: $surface-2;
+      border: 1px solid $line;
+      border-radius: $radius;
+      color: $text;
+      font-family: $font-body;
+      font-size: 0.95rem;
+      padding: 12px 14px;
+
+      &:focus {
+        outline: none;
+        border-color: $violet-electric;
+      }
+    }
+  }
+
+  &__entries {
+    display: grid;
+    gap: 12px;
+
+    h3 {
+      @include label-mono;
+      font-size: 0.66rem;
+      color: $magenta;
+    }
+  }
+
+  &__entry {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: $surface;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    padding: 16px 18px;
+  }
+
+  &__entry-icon {
+    color: $violet-electric;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  &__entry-body {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 4px;
+
+    a {
+      color: $magenta;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    p {
+      color: $muted;
+      font-size: 0.86rem;
+    }
+  }
+
+  &__vote {
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    width: 58px;
+    height: 58px;
+    border-radius: $radius-card;
+    background: $surface-2;
+    border: 1px solid $line;
+    color: $violet-electric;
+    cursor: pointer;
+    font-size: 1.1rem;
+
+    strong {
+      font-family: $font-mono;
+      font-size: 0.85rem;
+      color: $text;
+    }
+
+    &.is-voted {
+      background: rgba(139, 47, 245, 0.25);
+      border-color: $violet-electric;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &__empty {
+    color: $muted;
+  }
+}

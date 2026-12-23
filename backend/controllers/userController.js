@@ -14,6 +14,7 @@ const publicProfile = (user) => ({
   role: user.role,
   isEmailVerified: user.isEmailVerified,
   preferences: user.preferences,
+  emailPrefs: user.emailPrefs,
   avatar: user.avatar,
   isProfilePublic: user.isProfilePublic,
   profile: user.profile,
@@ -187,6 +188,15 @@ const updateUserProfile = asyncHandler(async (req, res) => {
   if (name) user.name = name;
   if (language) user.preferences.language = language === "en" ? "en" : "fr";
   if (isProfilePublic !== undefined) user.isProfilePublic = Boolean(isProfilePublic);
+  // Opt-out des e-mails de cycle de vie (DEC-042) et alertes d'offres (DEC-046).
+  if (req.body.emailLifecycle !== undefined) {
+    user.emailPrefs = user.emailPrefs || {};
+    user.emailPrefs.lifecycle = Boolean(req.body.emailLifecycle);
+  }
+  if (req.body.emailGigAlerts !== undefined) {
+    user.emailPrefs = user.emailPrefs || {};
+    user.emailPrefs.gigAlerts = Boolean(req.body.emailGigAlerts);
+  }
 
   if (profile && typeof profile === "object") {
     user.profile = user.profile || {};
@@ -323,12 +333,41 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
     _id: req.params.id,
     isProfilePublic: true,
     isActive: { $ne: false },
-  }).select("name avatar role profile createdAt");
+  }).select("name avatar role profile createdAt gamify");
   if (!user) {
     res.status(404);
     throw new Error("Profil introuvable ou privé");
   }
-  res.json(user);
+  // Stats publiques RÉELLES pour le profil et l'EPK (DEC-048/049) :
+  // niveau/XP/badges + nombre de formations terminées sur DeckLab.
+  const { default: Progress } = await import("../models/ProgressModel.js");
+  const { default: Course } = await import("../models/CourseModel.js");
+  const { levelFor } = await import("../services/gamifyService.js");
+  const [progressList, courses] = await Promise.all([
+    Progress.find({ user: user._id }),
+    Course.find({ status: "published" }).select("lessons"),
+  ]);
+  const lessonCounts = new Map(courses.map((c) => [String(c._id), c.lessons.length]));
+  const coursesCompleted = progressList.filter(
+    (p) =>
+      lessonCounts.has(String(p.course)) &&
+      p.completedLessons.length >= lessonCounts.get(String(p.course))
+  ).length;
+
+  res.json({
+    _id: user._id,
+    name: user.name,
+    avatar: user.avatar,
+    role: user.role,
+    profile: user.profile,
+    createdAt: user.createdAt,
+    stats: {
+      xp: user.gamify?.xp || 0,
+      level: levelFor(user.gamify?.xp || 0).key,
+      badges: (user.gamify?.badges || []).length,
+      coursesCompleted,
+    },
+  });
 });
 
 export {

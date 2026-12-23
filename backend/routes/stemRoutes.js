@@ -1,5 +1,4 @@
 import express from "express";
-import { rateLimit } from "express-rate-limit";
 import {
   createStemJob,
   listMyStemJobs,
@@ -14,24 +13,12 @@ const router = express.Router();
 
 router.use(protect);
 
-// Quota v1 : 3 séparations / 24 h / utilisateur (DEC-031). Les quotas par
-// offre (CLAUDE.md §9) remplaceront ce plafond.
-const stemLimiter = rateLimit({
-  windowMs: 24 * 60 * 60 * 1000,
-  limit: 3,
-  standardHeaders: true,
-  legacyHeaders: false,
-  keyGenerator: (req) => String(req.user._id),
-  message: {
-    message:
-      "Quota du jour atteint (3 séparations). Revenez demain — les quotas par offre arrivent bientôt.",
-  },
-});
-
+// Depuis DEC-037, le quota journalier est remplacé par les crédits IA
+// (débit au lancement, remboursement si le traitement échoue).
 router
   .route("/")
   .get(listMyStemJobs)
-  .post(stemLimiter, uploadStemTrack.single("track"), createStemJob);
+  .post(uploadStemTrack.single("track"), createStemJob);
 
 router.route("/:id").get(getStemJob).delete(deleteStemJob);
 router.get("/:id/files/:stem", streamStemFile);

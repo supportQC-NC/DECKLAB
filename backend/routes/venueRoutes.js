@@ -3,6 +3,7 @@ import {
   getMapConfig,
   getPublicMapVenues,
   getPublicVenue,
+  getVenueStats,
   publicGeocode,
   geocode,
   getMyVenues,
@@ -41,6 +42,7 @@ router.get("/mine", getMyVenues);
 router.get("/search", searchVenues);
 router.get("/claims/mine", getMyClaims);
 router.post("/", createVenue);
+router.get("/:id/stats", getVenueStats);
 router.put("/:id", updateVenue);
 router.post("/:id/claim", claimVenue);
 router.post("/upload", uploadVenueImage.single("image"), uploadVenuePhoto);

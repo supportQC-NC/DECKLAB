@@ -21,9 +21,13 @@ import {
   RiArrowRightLine,
   RiKey2Line,
   RiExchangeLine,
+  RiSoundModuleLine,
   RiFileList3Line,
   RiTimerFlashLine,
   RiMoneyEuroCircleLine,
+  RiQrCodeLine,
+  RiDashboard3Line,
+  RiFolderMusicLine,
 } from "react-icons/ri";
 import SectionTitle from "../../components/common/SectionTitle/SectionTitle";
 import "./Tools.scss";
@@ -57,6 +61,8 @@ const GROUPS = [
       { to: "/tools/normalize", key: "normalize", Icon: RiEqualizer2Line, badges: ["local"] },
       { to: "/tools/loudness", key: "loudness", Icon: RiVolumeUpLine, badges: ["local"] },
       { to: "/tools/stems", key: "stems", Icon: RiSplitCellsHorizontal, badges: ["ai", "auth"] },
+      { to: "/mix-analyzer", key: "mixanalyzer", Icon: RiSoundModuleLine, badges: ["ai", "auth"] },
+      { to: "/tools/library", key: "library", Icon: RiFolderMusicLine, badges: ["local"] },
     ],
   },
   {
@@ -68,6 +74,8 @@ const GROUPS = [
       { to: "/tools/settimer", key: "settimer", Icon: RiTimerFlashLine, badges: ["local"] },
       { to: "/tools/fee", key: "fee", Icon: RiMoneyEuroCircleLine, badges: ["local"] },
       { to: "/set-builder", key: "setbuilder", Icon: RiSparkling2Line, badges: ["ai", "auth"] },
+      { to: "/party", key: "party", Icon: RiQrCodeLine, badges: ["auth"] },
+      { to: "/booth", key: "booth", Icon: RiDashboard3Line, badges: ["auth"] },
     ],
   },
 ];

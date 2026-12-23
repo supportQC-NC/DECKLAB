@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-export const PLAN_KEYS = ["free", "dj_plus", "dj_pro", "venue_free", "venue_premium"];
+export const PLAN_KEYS = ["free", "academy", "dj_plus", "dj_pro", "venue_free", "venue_premium"];
 
 // Offres d'abonnement (CLAUDE.md §9) : noms, accroches et fonctionnalités
 // bilingues configurables depuis l'administration. Pas de tarif : non défini.

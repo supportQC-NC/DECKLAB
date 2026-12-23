@@ -1,0 +1,59 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+// Bandeau cookies essentiels (DEC-043).
+.dl-cookies {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  // Sous le header (100) pour que le menu mobile ouvert passe devant.
+  z-index: 95;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  background: $surface-2;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  box-shadow: $glow-violet-soft;
+  padding: 14px 18px;
+
+  @include md {
+    left: auto;
+    max-width: 480px;
+  }
+
+  p {
+    flex: 1;
+    min-width: 220px;
+    font-size: 0.84rem;
+    color: $muted;
+    line-height: 1.5;
+
+    strong {
+      color: $text;
+    }
+
+    a {
+      color: $magenta;
+      font-weight: 700;
+    }
+  }
+
+  button {
+    background: $violet;
+    border: none;
+    border-radius: $radius;
+    color: #fff;
+    font-family: $font-body;
+    font-weight: 700;
+    font-size: 0.86rem;
+    padding: 10px 20px;
+    cursor: pointer;
+
+    &:hover {
+      background: $violet-electric;
+    }
+  }
+}

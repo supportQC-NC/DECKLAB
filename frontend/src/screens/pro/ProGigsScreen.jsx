@@ -15,6 +15,7 @@ import {
 import { useGetMyVenuesQuery } from "../../slices/venuesApiSlice";
 import { useStartConversationMutation } from "../../slices/messagesApiSlice";
 import Button from "../../components/common/Button/Button";
+import GigMatchesPanel from "../../components/pro/GigMatchesPanel";
 import "../../components/Admin/AdminLayout.scss";
 import "./ProVenues.scss";
 
@@ -46,6 +47,7 @@ const ProGigsScreen = () => {
 
   const [form, setForm] = useState(null);
   const [openGigId, setOpenGigId] = useState(null);
+  const [matchGigId, setMatchGigId] = useState(null); // DJs suggérés (DEC-046)
   const [error, setError] = useState(null);
 
   const { data: applications } = useGetGigApplicationsQuery(openGigId, {
@@ -183,6 +185,15 @@ const ProGigsScreen = () => {
                   type="button"
                   className="dl-pill"
                   onClick={() =>
+                    setMatchGigId(matchGigId === gig._id ? null : gig._id)
+                  }
+                >
+                  ✨ {t("booking.matches.button")}
+                </button>
+                <button
+                  type="button"
+                  className="dl-pill"
+                  onClick={() =>
                     updateGig({ id: gig._id, status: gig.status === "open" ? "closed" : "open" })
                   }
                 >
@@ -190,6 +201,8 @@ const ProGigsScreen = () => {
                 </button>
               </div>
             </div>
+
+            {matchGigId === gig._id && <GigMatchesPanel gigId={gig._id} />}
 
             {openGigId === gig._id && (
               <div style={{ marginTop: 14 }}>

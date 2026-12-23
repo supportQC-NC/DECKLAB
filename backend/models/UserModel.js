@@ -44,6 +44,24 @@ const userSchema = new mongoose.Schema(
     preferences: {
       language: { type: String, enum: ["fr", "en"], default: "fr" },
     },
+    // Gamification (DEC-048) : XP, série de jours actifs, badges.
+    gamify: {
+      xp: { type: Number, default: 0, min: 0 },
+      streakDays: { type: Number, default: 0, min: 0 },
+      lastActivityDate: String, // "AAAA-MM-JJ"
+      badges: { type: [String], default: [] },
+    },
+    // Crédits IA (DEC-037) : inclus mensuels (réinitialisés) + achetés (permanents).
+    credits: {
+      monthly: { type: Number, default: 0, min: 0 },
+      purchased: { type: Number, default: 0, min: 0 },
+      monthlyResetAt: Date, // prochaine réinitialisation des crédits inclus
+    },
+    // Préférences e-mail (DEC-042) : relances de progression, nouveautés.
+    emailPrefs: {
+      lifecycle: { type: Boolean, default: true },
+      gigAlerts: { type: Boolean, default: true }, // alertes d'offres (DEC-046)
+    },
     // Abonnement courant (MobuPay — DEC-027)
     subscription: {
       plan: String,

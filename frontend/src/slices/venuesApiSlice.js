@@ -10,6 +10,10 @@ export const venuesApiSlice = apiSlice.injectEndpoints({
     getMapConfig: builder.query({
       query: () => ({ url: `${VENUES_URL}/public/config` }),
     }),
+    // Statistiques d'une fiche (espace pro — DEC-040)
+    getVenueStats: builder.query({
+      query: (id) => ({ url: `${VENUES_URL}/${id}/stats` }),
+    }),
     getMapVenues: builder.query({
       query: (params = {}) => ({ url: `${VENUES_URL}/public/map`, params }),
     }),
@@ -103,6 +107,7 @@ export const venuesApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetMapConfigQuery,
+  useGetVenueStatsQuery,
   useLazyGetMapVenuesQuery,
   useGetPublicVenueQuery,
   usePublicGeocodeMutation,

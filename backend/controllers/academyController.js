@@ -2,6 +2,30 @@ import asyncHandler from "../middleware/asyncHandler.js";
 import Course, { COURSE_LEVELS } from "../models/CourseModel.js";
 import Progress from "../models/ProgressModel.js";
 import logAdminAction from "../services/adminLogService.js";
+import { addXp } from "../services/gamifyService.js";
+
+// ============================== ACCÈS (DEC-037) ==============================
+
+// Palier gratuit : les N premières leçons de chaque cours sont libres.
+export const FREE_LESSONS = 2;
+const ACADEMY_PLANS = ["academy", "dj_plus", "dj_pro"];
+
+// Accès complet : abonnement incluant l'Academy, ou rôle d'équipe.
+const hasAcademyPlan = (user) =>
+  Boolean(
+    user &&
+      (["moderateur", "admin", "superadmin"].includes(user.role) ||
+        (user.subscription?.status === "active" &&
+          ACADEMY_PLANS.includes(user.subscription?.plan)))
+  );
+
+// Droits acquis : un élève qui avait déjà validé des leçons payantes AVANT
+// l'introduction du palier (DEC-037) conserve l'accès à CE cours.
+const isGrandfathered = (completed) =>
+  completed.some((index) => index >= FREE_LESSONS);
+
+const hasFullCourseAccess = (user, completed) =>
+  hasAcademyPlan(user) || isGrandfathered(completed);
 
 // ============================== PUBLIC ==============================
 
@@ -104,17 +128,23 @@ const getCourseBySlug = asyncHandler(async (req, res) => {
     completed = progress?.completedLessons || [];
   }
   const done = new Set(completed);
+  const fullAccess = hasFullCourseAccess(req.user, completed);
 
   const lessons = course.lessons.map((lesson, index) => {
-    // Débloquée si : première leçon, déjà validée, ou précédente validée (connecté).
-    const unlocked =
+    // Palier gratuit (DEC-037) : au-delà de FREE_LESSONS, abonnement requis.
+    const premiumLocked = index >= FREE_LESSONS && !fullAccess;
+    // Débloquée si : première leçon, déjà validée, ou précédente validée (connecté)
+    // — ET non verrouillée par le palier.
+    const sequentialOk =
       index === 0 || (req.user && (done.has(index) || done.has(index - 1)));
+    const unlocked = Boolean(sequentialOk) && !premiumLocked;
     return {
       title: lesson.title,
       duration: lesson.duration,
       hasQuiz: (lesson.quiz || []).length > 0,
       questionCount: (lesson.quiz || []).length,
-      unlocked: Boolean(unlocked),
+      unlocked,
+      premiumLocked,
       completed: done.has(index),
       content: unlocked ? lesson.content : undefined,
       quiz: unlocked
@@ -139,6 +169,8 @@ const getCourseBySlug = asyncHandler(async (req, res) => {
     updatedAt: course.updatedAt,
     lessons,
     completedLessons: completed,
+    fullAccess,
+    freeLessons: FREE_LESSONS,
   });
 });
 
@@ -170,6 +202,14 @@ const submitQuiz = asyncHandler(async (req, res) => {
     res.status(403);
     throw new Error("Validez d'abord la leçon précédente");
   }
+  // Palier gratuit (DEC-037) : la validation des leçons payantes exige l'accès.
+  if (
+    index >= FREE_LESSONS &&
+    !hasFullCourseAccess(req.user, progress.completedLessons)
+  ) {
+    res.status(403);
+    throw new Error("Cette leçon est réservée aux abonnés Academy, DJ Plus et DJ Pro");
+  }
 
   const answers = req.body.answers;
   if (!Array.isArray(answers) || answers.length !== lesson.quiz.length) {
@@ -191,6 +231,11 @@ const submitQuiz = asyncHandler(async (req, res) => {
     done.add(index);
     progress.completedLessons = [...done].sort((a, b) => a - b);
     await progress.save();
+    // Gamification (DEC-048) : XP de leçon + bonus de fin de cours.
+    const courseDone = done.size === course.lessons.length;
+    await addXp(req.user._id, courseDone ? 120 : 20, {
+      badges: courseDone ? ["first_lesson", "course_complete"] : ["first_lesson"],
+    });
   }
 
   res.json({ score, passed, results });
@@ -233,11 +278,29 @@ const toggleLesson = asyncHandler(async (req, res) => {
     (await Progress.findOne({ user: req.user._id, course: course._id })) ||
     new Progress({ user: req.user._id, course: course._id, completedLessons: [] });
 
+  // Palier gratuit (DEC-037) : même règle que pour les QCM.
+  if (
+    done !== false &&
+    index >= FREE_LESSONS &&
+    !hasFullCourseAccess(req.user, progress.completedLessons)
+  ) {
+    res.status(403);
+    throw new Error("Cette leçon est réservée aux abonnés Academy, DJ Plus et DJ Pro");
+  }
+
   const set = new Set(progress.completedLessons);
+  const isNew = done !== false && !set.has(index);
   if (done === false) set.delete(index);
   else set.add(index);
   progress.completedLessons = [...set].sort((a, b) => a - b);
   await progress.save();
+
+  if (isNew) {
+    const courseDone = set.size === course.lessons.length;
+    await addXp(req.user._id, courseDone ? 120 : 20, {
+      badges: courseDone ? ["first_lesson", "course_complete"] : ["first_lesson"],
+    });
+  }
 
   res.json(progress);
 });

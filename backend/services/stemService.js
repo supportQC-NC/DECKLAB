@@ -2,6 +2,7 @@ import path from "path";
 import fs from "fs";
 import { spawn } from "child_process";
 import StemJob from "../models/StemJobModel.js";
+import { refundCredits } from "./creditService.js";
 
 // Séparation de stems (DEC-031) — Demucs (htdemucs) exécuté localement via le
 // venv Python du projet. Traitement très gourmand en CPU : file d'attente
@@ -118,6 +119,10 @@ const runJob = async (jobId) => {
     job.error =
       "La séparation a échoué. Vérifiez le fichier audio et réessayez.";
     await job.save().catch(() => {});
+    // Échec technique : les crédits débités sont remboursés (DEC-037).
+    if (job.creditCost > 0) {
+      await refundCredits(job.user, "stems", job.creditCost, "séparation échouée");
+    }
   } finally {
     // Nettoyage : dossier de travail + fichier source (plus nécessaire).
     fs.rmSync(workDir, { recursive: true, force: true });

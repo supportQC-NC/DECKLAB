@@ -1,9 +1,26 @@
 {
   "short_name": "DeckLab",
   "name": "DeckLab — Plateforme pour DJs",
-  "icons": [],
-  "start_url": ".",
+  "description": "Formation DJ, outils professionnels, cartographie des établissements et booking.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#0d0a14",
-  "background_color": "#0d0a14"
+  "orientation": "portrait-primary",
+  "theme_color": "#06040b",
+  "background_color": "#06040b",
+  "lang": "fr"
 }

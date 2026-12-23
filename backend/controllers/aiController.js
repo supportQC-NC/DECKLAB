@@ -1,5 +1,10 @@
 import asyncHandler from "../middleware/asyncHandler.js";
 import buildSetService from "../services/aiSetBuilderService.js";
+import buildMixReport from "../services/mixReportService.js";
+import buildCoach from "../services/coachService.js";
+import buildBio from "../services/bioService.js";
+import { spendCredits, refundCredits } from "../services/creditService.js";
+import { addXp } from "../services/gamifyService.js";
 
 const KEY_RX = /^(1[0-2]|[1-9])[ABab]$/;
 const MAX_TRACKS = 40;
@@ -36,6 +41,9 @@ const setBuilder = asyncHandler(async (req, res) => {
     };
   });
 
+  // Crédits IA (DEC-037) : débit avant l'appel, remboursement si échec technique.
+  const { cost } = await spendCredits(req.user._id, "setbuilder");
+
   try {
     const result = await buildSetService(cleaned, {
       durationMinutes: Number(durationMinutes) || undefined,
@@ -44,6 +52,7 @@ const setBuilder = asyncHandler(async (req, res) => {
     });
     res.json(result);
   } catch (error) {
+    await refundCredits(req.user._id, "setbuilder", cost);
     console.error(`[ai] Set builder: ${error.message}`);
     res.status(error.statusCode || 502);
     throw new Error(
@@ -54,4 +63,106 @@ const setBuilder = asyncHandler(async (req, res) => {
   }
 });
 
-export { setBuilder };
+// @desc    Rapport d'amélioration personnalisé du Mix Analyzer (DEC-039)
+// @route   POST /api/ai/mix-report
+// @access  Privé (crédits IA)
+const mixReport = asyncHandler(async (req, res) => {
+  const m = req.body?.metrics;
+  if (
+    !m ||
+    !Array.isArray(m.segments) ||
+    m.segments.length < 2 ||
+    m.segments.length > 300 ||
+    !Number.isFinite(Number(m.durationSec))
+  ) {
+    res.status(400);
+    throw new Error("Métriques d'analyse invalides — relancez l'analyse locale");
+  }
+
+  // On ne transmet à l'IA que des valeurs numériques assainies.
+  const metrics = {
+    durationSec: Math.round(Number(m.durationSec)),
+    peakDb: Number(m.peakDb) || 0,
+    clipPct: Number(m.clipPct) || 0,
+    lufs: m.lufs === null ? null : Number(m.lufs),
+    plr: m.plr === null ? null : Number(m.plr),
+    bpmMain: m.bpmMain === null ? null : Number(m.bpmMain),
+    bpmStability: m.bpmStability === null ? null : Number(m.bpmStability),
+    segments: m.segments.slice(0, 300).map((s) => ({
+      start: Math.round(Number(s.start) || 0),
+      energyDb: Number(s.energyDb) || -90,
+      bpm: s.bpm === null || s.bpm === undefined ? null : Number(s.bpm),
+    })),
+  };
+
+  const { cost } = await spendCredits(req.user._id, "mixreport");
+  try {
+    const result = await buildMixReport(
+      metrics,
+      req.user.preferences?.language || "fr"
+    );
+    await addXp(req.user._id, 15, { badges: ["first_mix_report"] });
+    res.json(result);
+  } catch (error) {
+    await refundCredits(req.user._id, "mixreport", cost);
+    console.error(`[ai] Mix report: ${error.message}`);
+    res.status(error.statusCode || 502);
+    throw new Error(
+      error.statusCode
+        ? error.message
+        : "Le service IA est momentanément indisponible. Réessayez."
+    );
+  }
+});
+
+// @desc    Coach IA personnel (DEC-047)
+// @route   POST /api/ai/coach
+// @access  Privé (crédits IA)
+const coach = asyncHandler(async (req, res) => {
+  const message = String(req.body.message || "").trim();
+  if (message.length < 2 || message.length > 2000) {
+    res.status(400);
+    throw new Error("Message entre 2 et 2000 caractères");
+  }
+  const history = Array.isArray(req.body.history) ? req.body.history.slice(-10) : [];
+
+  const { cost } = await spendCredits(req.user._id, "coach");
+  try {
+    const result = await buildCoach(
+      req.user,
+      message,
+      history,
+      req.user.preferences?.language || "fr"
+    );
+    res.json(result);
+  } catch (error) {
+    await refundCredits(req.user._id, "coach", cost);
+    console.error(`[ai] Coach: ${error.message}`);
+    res.status(error.statusCode || 502);
+    throw new Error(
+      error.statusCode
+        ? error.message
+        : "Le coach est momentanément indisponible. Réessayez."
+    );
+  }
+});
+
+// @desc    Bio de press kit améliorée par l'IA (EPK — DEC-049)
+// @route   POST /api/ai/bio
+// @access  Privé (crédits IA)
+const improveBio = asyncHandler(async (req, res) => {
+  const { cost } = await spendCredits(req.user._id, "bio");
+  try {
+    const result = await buildBio(req.user, req.user.preferences?.language || "fr");
+    res.json(result);
+  } catch (error) {
+    await refundCredits(req.user._id, "bio", cost);
+    console.error(`[ai] Bio: ${error.message}`);
+    res.status(error.statusCode || 502);
+    throw new Error(
+      error.statusCode ? error.message : "Le service IA est momentanément indisponible."
+    );
+  }
+});
+
+export { setBuilder, mixReport, coach, improveBio };

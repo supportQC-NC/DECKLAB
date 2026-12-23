@@ -31,7 +31,7 @@ export const academyApiSlice = apiSlice.injectEndpoints({
         method: "POST",
         body: { answers },
       }),
-      invalidatesTags: ["Progress", "Courses"],
+      invalidatesTags: ["Progress", "Courses", "Gamify"],
     }),
     toggleLesson: builder.mutation({
       query: ({ courseId, lessonIndex, done }) => ({
@@ -39,7 +39,7 @@ export const academyApiSlice = apiSlice.injectEndpoints({
         method: "PUT",
         body: { lessonIndex, done },
       }),
-      invalidatesTags: ["Progress"],
+      invalidatesTags: ["Progress", "Gamify"],
     }),
 
     // ===== Admin =====

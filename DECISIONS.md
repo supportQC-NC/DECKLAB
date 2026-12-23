@@ -473,6 +473,109 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Conséquences éventuelles** : champ `outcomes` vide sur les cours existants tant que le propriétaire ne le remplit pas (section masquée dans ce cas).
 - **Statut** : Validée
 
+### DEC-037 — Monétisation v2 : offre Academy, palier gratuit et crédits IA rechargeables
+
+- **Date** : 2026-12-23
+- **Contexte** : Le propriétaire demande un abonnement mensuel dédié à l'Academy (IDEA-009) et des quotas IA par offre avec recharge payante à l'épuisement, sans jamais perdre d'argent (IDEA-010).
+- **Décision retenue** :
+  1. **Offre « Academy »** ajoutée au système de plans (prix à fixer dans l'admin, paiement MobuPay existant). **Palier gratuit : les 2 premières leçons de chaque cours** ; l'intégralité est réservée aux abonnés Academy, DJ Plus, DJ Pro (vérification côté serveur dans le contrôleur Academy : lecture, QCM et validation). **Droits acquis** : un élève ayant déjà validé des leçons payantes avant ce changement conserve l'accès aux cours entamés.
+  2. **Crédits IA** : solde par utilisateur (inclus mensuels réinitialisés tous les 30 j selon l'offre — free 10, academy 20, dj_plus 60, dj_pro 200, configurables via quotas.monthlyCredits — + crédits ACHETÉS permanents). Coûts par action configurables (Paramètres `credits.costs`, défauts : Set Builder 1, stems 5, rapport Mix Analyzer 2). **Packs de recharge** payés via MobuPay (Paramètres `credits.packs`, défauts 50/5 €, 150/12 €, 400/25 €). Garde-fous : débit AVANT traitement, remboursement automatique sur échec technique, jamais de solde négatif (débits conditionnels atomiques), journal complet (CreditTransaction). Les anciens plafonds journaliers (10 set builder, 3 stems) sont supprimés au profit des crédits.
+  3. UI : panneau Crédits dans le profil (solde, barème, packs), bandeau solde + coût sur chaque outil consommateur, erreurs 402 explicites.
+- **Alternatives envisagées** : facturation à l'acte sans abonnements (écartée : le cadrage §9 repose sur les abonnements) ; crédits achetés expirants (écartés : argent encaissé = acquis, condition d'acceptabilité de la recharge).
+- **Conséquences éventuelles** : scripts `credits:setup` exécuté ; prix des offres/packs à calibrer par le propriétaire au-dessus des coûts réels (API Claude + CPU).
+- **Statut** : Validée
+
+### DEC-038 — Finitions Academy : covers originales et acquis
+
+- **Date** : 2026-12-23
+- **Décision retenue** : 8 covers SVG originales DeckLab (identité Néon Club, motifs par thème de cours) posées sur les cours sans cover, et « Ce que tu sauras faire » (outcomes) rédigés pour les 9 formations. Script idempotent `academy:finitions` (ne remplace jamais un réglage admin).
+- **Statut** : Validée
+
+### DEC-039 — Mix Analyzer v1 (local + rapport IA en crédits)
+
+- **Date** : 2026-12-23
+- **Contexte** : CLAUDE.md §4.8 ; la bibliothèque analysis.js (DEC-033) fournit déjà les briques.
+- **Décision retenue** : Page `/mix-analyzer` (connectés). **L'audio ne quitte jamais le navigateur** : analyse locale économe en mémoire (rendu mono 11 025 Hz unique, passe-bas maison) — BPM par segment de 60 s + BPM principal/stabilité, courbe d'énergie RMS, loudness intégré approché, pic, % d'échantillons écrêtés. Le **« Rapport d'amélioration personnalisé »** est généré par Claude à partir des MÉTRIQUES uniquement (jamais l'audio), coûte des crédits (défaut 2), avec garde-fou anti-invention (le prompt impose de ne s'appuyer que sur les mesures).
+- **Alternatives envisagées** : upload du mix au serveur (écarté : coût de bande passante/stockage, confidentialité, et inutile — les métriques suffisent à l'IA).
+- **Statut** : Validée
+
+### DEC-040 — Statistiques de fiche pour l'espace pro
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Comptage des vues quotidiennes des fiches publiques (VenueDailyStat, upsert non bloquant), endpoint `/api/venues/:id/stats` réservé au gestionnaire de la fiche : vues sur 30 jours (graphique), offres ouvertes, candidatures (totales/en attente), avis et fiabilité de paiement. Panneau « Stats » dans Mes établissements. Socle des statistiques de campagnes (§8).
+- **Statut** : Validée
+
+### DEC-041 — PWA : DeckLab installable
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Manifest complet (icônes 192/512 originales générées — carré sombre arrondi + waveform violette —, favicon), service worker simple et sûr : navigations réseau-d'abord avec repli hors-ligne sur le shell, assets statiques cache-d'abord, **jamais de cache sur /api ni sur les fichiers privés** (stems, justificatifs). Enregistré en production uniquement.
+- **Statut** : Validée
+
+### DEC-042 — Newsletter publique et e-mails de cycle de vie
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : inscription newsletter SANS compte, gérée depuis l'admin (IDEA-012 élargie).
+- **Décision retenue** :
+  1. **Newsletter** : formulaire public dans le footer (rate-limité 5/h/IP), e-mail de bienvenue avec **lien de désinscription signé par jeton** dans chaque envoi, réponse identique si déjà inscrit (anti-énumération). Admin : liste/recherche/désinscription + **envoi de campagnes** (HTML simple, envoi séquentiel throttlé en arrière-plan, journalisé).
+  2. **Cycle de vie** : relance de progression Academy (cours commencé, inactif 7 jours, non terminé) — maximum un e-mail par 3 semaines par progression, 40 par passage, opt-out dans le profil (`emailPrefs.lifecycle`), scheduler 12 h.
+- **Alternatives envisagées** : double opt-in (reporté : simple opt-in + bienvenue + désinscription un clic, suffisant au lancement ; à réévaluer avec le volume) ; annonces automatiques de nouveaux cours (reporté : passe par les campagnes manuelles).
+- **Statut** : Validée
+
+### DEC-043 — Documents légaux et bandeau cookies
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : mentions légales, CGV, CGU et information cookies à la première visite.
+- **Décision retenue** : Trois documents en markdown **éditables dans Administration → Paramètres** (clés legal.mentions/cgu/cgv), amorcés par des MODÈLES sérieux adaptés à DeckLab (avis, booking, abonnements 30 j sans tacite reconduction, crédits, XPF/MobuPay) avec des champs [À COMPLÉTER] (identité, RIDET, hébergeur, droit applicable) — **à faire valider par un professionnel du droit avant production** (chaque modèle l'affiche). Pages publiques `/legal/:doc` + liens footer. **Bandeau cookies informatif** à la première visite : DeckLab n'utilisant que des cookies strictement nécessaires (session, préférences), pas de consentement requis — le bandeau informe et renvoie aux mentions.
+- **Statut** : Validée
+
+### DEC-044 — Live Requests : demandes du public par code/QR (IDEA-013)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Sessions de soirée à code court (6 caractères sans ambiguïté, TTL 24 h, 3 max par hôte). Page publique `/p/CODE` **hors layout** (ultra-légère, mobile), SANS compte : proposer un titre, voter (jeton local par appareil, un titre identique devient un vote), polling 5 s. Côté DJ `/party` : code géant à afficher, partage natif/copie, suspension des demandes, marquer joué/rejeté, file triée par votes. Anti-abus : 20 actions/10 min/IP, 150 demandes en attente max. Gratuit en v1 (adoption d'abord) — QR image à ajouter quand le propriétaire installera `qrcode.react` (noté).
+- **Statut** : Validée
+
+### DEC-045 — Mode cabine (IDEA-020)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Écran `/booth` plein-écran pensé tablette en cabine : minuteur compact, file Live Requests de la soirée active (traitable en un geste), notes de soirée (localStorage), Wake Lock. Carte dans le hub Outils.
+- **Statut** : Validée
+
+### DEC-046 — Matching offres ↔ DJs (IDEA-014)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Score simple et EXPLICABLE (styles communs ×15, même ville +25 / pays +15 / mobilité +8, expérience vs niveau, profil complet +6 ; seuil 25). À la publication d'une offre : notification + e-mail (opt-out `emailPrefs.gigAlerts`, préférence dans le profil) aux 50 meilleurs DJs correspondants, en arrière-plan throttlé. Côté pro : bouton « DJs suggérés » par offre (profils publics, raisons affichées).
+- **Statut** : Validée
+
+### DEC-047 — Coach IA personnel (IDEA-015, « Coach IA » du cadrage §9)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Chat `/coach` (connectés, 1 crédit/message). Le serveur construit le contexte RÉEL (progression par formation, prochaine leçon, profil) et l'injecte en système ; règles anti-invention et périmètre DJing strict ; historique conservé côté client (serveur sans état). Suggestions de départ (plan de la semaine, prochain cours…).
+- **Statut** : Validée
+
+### DEC-048 — Gamification : XP, niveaux, badges, séries (IDEA-016)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : XP serveur sur événements réels (leçon validée +20, formation terminée +120, rapport mix +15, soirée Live +10, participation concours +25, victoire +150). 6 niveaux (Rookie → Icon), série de jours actifs, 8 badges, notifications de passage de niveau/badge. Panneau dans le profil (barre d'XP, flamme de série, badges) + **défi de la semaine** éditable dans Paramètres (clé `challenge.week`). Stats publiques (niveau, XP, formations terminées) exposées sur le profil DJ public — données réelles uniquement.
+- **Statut** : Validée
+
+### DEC-049 — EPK : press kit automatique (IDEA-017)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Page publique `/epk/:id` (profils publics) élégante et **imprimable en PDF** (CSS print clair) : bio, styles, zone, stats DeckLab réelles, démos, références, lien de contact. Bouton « Améliorer ma bio avec l'IA » dans le profil (1 crédit, réécriture SANS invention de faits, l'utilisateur relit avant d'enregistrer).
+- **Statut** : Validée
+
+### DEC-050 — Concours de mix mensuel (IDEA-019)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Concours par mois (thème markdown), participations par LIEN externe (SoundCloud/Mixcloud/YouTube — pas d'hébergement audio), 1 mix/utilisateur, phase de vote (1 voix/utilisateur, déplaçable, pas d'auto-vote), clôture = vainqueur automatique au plus de votes (+150 XP) sauf choix admin. Page publique `/contest` + palmarès du mois précédent + lien footer ; écran admin Concours (création, statuts, suppression de participation).
+- **Statut** : Validée
+
+### DEC-051 — Analyseur de bibliothèque web (IDEA-018)
+
+- **Date** : 2026-12-23
+- **Décision retenue** : Outil `/tools/library` 100 % local : sélection d'un DOSSIER (webkitdirectory), analyse séquentielle jusqu'à 300 fichiers (BPM, clé Camelot, pic dBFS, durée — briques analysis.js), progression annulable, détection de doublons probables (nom normalisé + durée), tableau triable, export CSV. Préfigure le Library Manager desktop (§4.3).
+- **Statut** : Validée
+
 ---
 
 ## Points explicitement NON décidés à ce jour

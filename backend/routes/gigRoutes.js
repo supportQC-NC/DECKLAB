@@ -6,6 +6,7 @@ import {
   getMyApplications,
   withdrawApplication,
   createGig,
+  getGigMatches,
   getMyGigs,
   updateGig,
   getGigApplications,
@@ -39,6 +40,13 @@ router.get(
   protect,
   authorize("pro", "admin", "superadmin"),
   getGigApplications
+);
+// Matching (DEC-046) : DJs suggérés pour une offre.
+router.get(
+  "/:id/matches",
+  protect,
+  authorize("pro", "admin", "superadmin"),
+  getGigMatches
 );
 
 // ===== Public / DJ =====

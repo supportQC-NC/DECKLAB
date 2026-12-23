@@ -35,14 +35,23 @@
   }
 
   // ===== Navigation : panneau plein écran en mobile, barre en desktop =====
+  // IMPORTANT : le header a un backdrop-filter, qui fait de lui le bloc
+  // englobant de ses descendants `fixed` (le panneau se retrouvait écrasé
+  // dans la barre et passait « sous » le contenu). On ancre donc le panneau
+  // en ABSOLU sous la barre : fiable, et il hérite du z-index du header.
   &__nav {
-    position: fixed;
-    inset: 68px 0 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100vh - 68px);
+    height: calc(100dvh - 68px);
+    overflow-y: auto;
     background: rgba(6, 4, 11, 0.97);
     display: none;
     flex-direction: column;
     gap: 6px;
-    padding: 28px $container-pad;
+    padding: 28px $container-pad 48px;
 
     &.is-open {
       display: flex;
@@ -50,7 +59,11 @@
 
     @include lg {
       position: static;
-      inset: auto;
+      top: auto;
+      left: auto;
+      right: auto;
+      height: auto;
+      overflow: visible;
       background: transparent;
       display: flex;
       flex-direction: row;

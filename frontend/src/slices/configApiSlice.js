@@ -6,7 +6,11 @@ export const configApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: "/api/config" }),
       providesTags: ["Config"],
     }),
+    getLegalDoc: builder.query({
+      query: (doc) => ({ url: `/api/config/legal/${doc}` }),
+      providesTags: ["Config"],
+    }),
   }),
 });
 
-export const { useGetPublicConfigQuery } = configApiSlice;
+export const { useGetPublicConfigQuery, useGetLegalDocQuery } = configApiSlice;

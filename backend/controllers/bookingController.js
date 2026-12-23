@@ -3,6 +3,7 @@ import Gig, { GIG_LEVELS } from "../models/GigModel.js";
 import Application from "../models/ApplicationModel.js";
 import Venue from "../models/VenueModel.js";
 import logAdminAction from "../services/adminLogService.js";
+import { alertMatchingDjs, suggestDjsForGig } from "../services/matchingService.js";
 
 const PAGE_SIZE = 12;
 const isAdmin = (user) => ["admin", "superadmin"].includes(user.role);
@@ -170,7 +171,28 @@ const createGig = asyncHandler(async (req, res) => {
   const gig = new Gig({ venue: venue._id, createdBy: req.user._id });
   applyGigBody(gig, req.body);
   await gig.save();
+
+  // Matching (DEC-046) : alerte les DJs pertinents en arrière-plan.
+  if (gig.status === "open") alertMatchingDjs(gig, venue);
+
   res.status(201).json(gig);
+});
+
+// @desc    DJs suggérés pour une de mes offres (matching — DEC-046)
+// @route   GET /api/gigs/:id/matches
+// @access  Pro (créateur) / Admin
+const getGigMatches = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id).populate("venue", "name city country");
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  if (String(gig.createdBy) !== String(req.user._id) && !isAdmin(req.user)) {
+    res.status(403);
+    throw new Error("Cette offre n'est pas la vôtre");
+  }
+  const matches = await suggestDjsForGig(gig, gig.venue);
+  res.json(matches);
 });
 
 // @desc    Mes offres (avec compte de candidatures en attente)
@@ -301,6 +323,7 @@ export {
   getMyApplications,
   withdrawApplication,
   createGig,
+  getGigMatches,
   getMyGigs,
   updateGig,
   getGigApplications,
