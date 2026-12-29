@@ -1,10 +1,18 @@
 // screens/tools/LibraryTool.jsx — analyseur de bibliothèque (DEC-051).
 // Glissez un DOSSIER entier : BPM, clé Camelot, pic et durée de chaque titre,
 // détection de doublons — 100 % local, rien n'est envoyé au serveur.
+// Absorbe les anciens outils Détection BPM / Détection de clé / Playlists
+// (DEC-077 : fusion des outils redondants avec Rekordbox/Serato).
 // Préfigure le Music Library Manager desktop (CLAUDE.md §4.3).
 import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { RiFolderMusicLine, RiStopCircleLine, RiFileExcel2Line } from "react-icons/ri";
+import {
+  RiFolderMusicLine,
+  RiStopCircleLine,
+  RiFileExcel2Line,
+  RiSparkling2Line,
+} from "react-icons/ri";
 import ToolLayout from "./ToolLayout";
 import Button from "../../components/common/Button/Button";
 import { decodeAudioFile, downloadBlob, getPeak, toDb } from "../../utils/audio";
@@ -23,6 +31,7 @@ const fmtDuration = (seconds) => {
 
 const LibraryTool = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const inputRef = useRef(null);
   const cancelRef = useRef(false);
 
@@ -132,6 +141,16 @@ const LibraryTool = () => {
 
   const duplicates = rows.filter((row) => row.duplicate).length;
 
+  // Pont vers l'AI Set Builder (DEC-077) : les titres analysés (BPM + clé)
+  // pré-remplissent le formulaire au format « titre ; BPM ; clé ».
+  const analyzedTracks = rows.filter((row) => row.bpm && row.key);
+  const sendToSetBuilder = () => {
+    const text = analyzedTracks
+      .map((row) => `${row.name} ; ${row.bpm} ; ${row.key}`)
+      .join("\n");
+    navigate("/set-builder", { state: { tracksText: text } });
+  };
+
   return (
     <ToolLayout titleKey="tools.items.library.title" hintKey="tools.library.hint">
       <div className="dl-filepicker">
@@ -177,6 +196,12 @@ const LibraryTool = () => {
           <Button variant="secondary" onClick={exportCsv}>
             <RiFileExcel2Line aria-hidden="true" /> {t("tools.library.export")}
           </Button>
+          {analyzedTracks.length >= 2 && (
+            <Button variant="primary" onClick={sendToSetBuilder}>
+              <RiSparkling2Line aria-hidden="true" />{" "}
+              {t("tools.library.toSetBuilder", { count: analyzedTracks.length })}
+            </Button>
+          )}
         </div>
       )}
 

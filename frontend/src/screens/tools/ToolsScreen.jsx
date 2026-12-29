@@ -7,21 +7,17 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   RiFingerprint2Line,
-  RiPulseLine,
   RiDonutChartLine,
   RiSpeedUpLine,
   RiTimer2Line,
   RiRhythmLine,
   RiFileMusicLine,
   RiScissorsCutLine,
-  RiEqualizer2Line,
   RiVolumeUpLine,
   RiSplitCellsHorizontal,
-  RiPlayListLine,
   RiMagicLine,
   RiSparkling2Line,
   RiArrowRightLine,
-  RiKey2Line,
   RiExchangeLine,
   RiSoundModuleLine,
   RiFileList3Line,
@@ -41,7 +37,6 @@ const GROUPS = [
     key: "rhythm",
     tools: [
       { to: "/tools/tap-bpm", key: "tapbpm", Icon: RiFingerprint2Line, badges: ["local"] },
-      { to: "/tools/bpm-detect", key: "bpmdetect", Icon: RiPulseLine, badges: ["local"] },
       { to: "/tools/pitch", key: "pitch", Icon: RiSpeedUpLine, badges: ["local"] },
       { to: "/tools/bars", key: "bars", Icon: RiTimer2Line, badges: ["local"] },
       { to: "/tools/metronome", key: "metronome", Icon: RiRhythmLine, badges: ["local"] },
@@ -51,7 +46,6 @@ const GROUPS = [
     key: "harmony",
     tools: [
       { to: "/tools/camelot", key: "camelot", Icon: RiDonutChartLine, badges: ["local"] },
-      { to: "/tools/key-detect", key: "keydetect", Icon: RiKey2Line, badges: ["local"] },
       { to: "/tools/keys", key: "keys", Icon: RiExchangeLine, badges: ["local"] },
     ],
   },
@@ -60,7 +54,6 @@ const GROUPS = [
     tools: [
       { to: "/tools/converter", key: "converter", Icon: RiFileMusicLine, badges: ["local"] },
       { to: "/tools/sampler", key: "sampler", Icon: RiScissorsCutLine, badges: ["local"] },
-      { to: "/tools/normalize", key: "normalize", Icon: RiEqualizer2Line, badges: ["local"] },
       { to: "/tools/loudness", key: "loudness", Icon: RiVolumeUpLine, badges: ["local"] },
       { to: "/tools/stems", key: "stems", Icon: RiSplitCellsHorizontal, badges: ["ai", "auth"] },
       { to: "/mix-analyzer", key: "mixanalyzer", Icon: RiSoundModuleLine, badges: ["ai", "auth"] },
@@ -70,7 +63,6 @@ const GROUPS = [
   {
     key: "prep",
     tools: [
-      { to: "/tools/playlists", key: "playlists", Icon: RiPlayListLine, badges: ["local"] },
       { to: "/tools/tracklist", key: "tracklist", Icon: RiFileList3Line, badges: ["local"] },
       { to: "/tools/routines", key: "routines", Icon: RiMagicLine, badges: ["local"] },
       { to: "/tools/settimer", key: "settimer", Icon: RiTimerFlashLine, badges: ["local"] },

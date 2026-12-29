@@ -24,6 +24,20 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-30 — Recentrage des DJ Tools face à Rekordbox/Serato (DEC-077)
+
+- **Phase concernée** : Transverse — analyse produit demandée puis validée par le propriétaire (« oui fait tout ça »).
+- **Fonctionnalités ajoutées** :
+  - **Pont Analyseur → AI Set Builder** : bouton « Construire un set avec ces titres » dans l'Analyseur de bibliothèque (/tools/library) et le Music Library Manager (/library) dès que ≥ 2 titres ont BPM + clé ; le Set Builder se pré-remplit via location.state (format titre ; BPM ; clé).
+  - **Export Rekordbox XML** depuis le Library Manager : format DJ_PLAYLISTS (collection + playlist « DeckLab »), tonalité convertie Camelot → notation classique, Location file://localhost/ construite avec un champ « dossier parent » (le navigateur ne connaît que les chemins relatifs ; sans chemin, Rekordbox demande de relocaliser).
+- **Modifications** :
+  - **Retrait** : Normalisation (/tools/normalize → redirection /tools) — redondante avec l'auto-gain et contre-productive (casse beatgrids/cues).
+  - **Fusion** : Détection de BPM, Détection de clé, Génération de playlists → absorbées par l'Analyseur de bibliothèque ; anciennes URLs redirigées vers /tools/library ; 4 écrans supprimés, cartes du hub et entrées de la recherche globale retirées, clés de traduction purgées (tools.playlist réduit aux 3 clés encore utilisées par le Set Builder).
+  - **Repositionnement** (textes FR/EN) : Stems → préparation de mashups/edits/acapellas ; Sampler → pads/finger drumming ; sous-titre du hub Tools → « en complément de votre logiciel DJ (Rekordbox, Serato…), pas en remplacement ».
+- **Fichiers concernés** : frontend : index.js (4 redirections, import Navigate), screens/tools/{NormalizeTool,PlaylistTool,BpmDetectTool,KeyDetectTool}.jsx (supprimés), ToolsScreen.jsx, LibraryTool.jsx, screens/library/LibraryManagerScreen.jsx, screens/ai/SetBuilderScreen.jsx, components/common/GlobalSearch/GlobalSearch.jsx, locales/{fr,en}.json ; docs : DECISIONS.md (DEC-077), ROADMAP.md.
+- **Tests réalisés** : build CRA production OK (exit 0) ; parsing + parité FR/EN vérifiés (1829 = 1829 clés) ; grep de contrôle : zéro référence restante aux écrans et clés supprimés.
+- **Problèmes restant à résoudre** : l'export Rekordbox XML reste à valider par un import réel dans Rekordbox par le propriétaire ; export Serato crates reporté à l'app desktop (§4.3).
+
 ## 2026-12-30 — Retrait des mentions « plateforme en construction / version bêta » de l'interface
 
 - **Phase concernée** : Transverse — demande du propriétaire (« enlève tous les textes où il est écrit que c'est une version de développement, interface comme si nous étions en ligne »).

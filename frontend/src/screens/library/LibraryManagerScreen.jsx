@@ -4,7 +4,7 @@
 // analyse BPM/clé — aucun fichier audio ne quitte la machine.
 // Réservé aux offres DJ Plus / DJ Pro (fonctionnalité d'abonnement).
 import { useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,6 +14,8 @@ import {
   RiPlayListLine,
   RiToolsLine,
   RiVipCrownLine,
+  RiSparkling2Line,
+  RiDiscLine,
 } from "react-icons/ri";
 import Button from "../../components/common/Button/Button";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -38,10 +40,31 @@ const fmtDuration = (seconds) => {
 
 const TABS = ["files", "duplicates", "cleanup", "organize"];
 
+// Conversion Camelot → tonalité classique (attribut Tonality de Rekordbox).
+const CAMELOT_TO_TONALITY = {
+  "1A": "Abm", "2A": "Ebm", "3A": "Bbm", "4A": "Fm", "5A": "Cm", "6A": "Gm",
+  "7A": "Dm", "8A": "Am", "9A": "Em", "10A": "Bm", "11A": "F#m", "12A": "Dbm",
+  "1B": "B", "2B": "F#", "3B": "Db", "4B": "Ab", "5B": "Eb", "6B": "Bb",
+  "7B": "F", "8B": "C", "9B": "G", "10B": "D", "11B": "A", "12B": "E",
+};
+const toTonality = (key) => {
+  if (!key) return "";
+  return CAMELOT_TO_TONALITY[String(key).toUpperCase()] || String(key);
+};
+
+// Échappement des valeurs d'attributs XML (export Rekordbox).
+const xmlEsc = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+
 const LibraryManagerScreen = () => {
   const { t } = useTranslation();
   usePageTitle("Music Library Manager");
   const { userInfo } = useSelector((state) => state.auth);
+  const navigate = useNavigate();
   const inputRef = useRef(null);
   const cancelRef = useRef(false);
 
@@ -49,6 +72,7 @@ const LibraryManagerScreen = () => {
   const [phase, setPhase] = useState("idle"); // idle | scanning | ready | deep
   const [progress, setProgress] = useState(null);
   const [tab, setTab] = useState("files");
+  const [rootPath, setRootPath] = useState(""); // dossier parent (export Rekordbox)
 
   const isPaid =
     (userInfo?.subscription?.status === "active" &&
@@ -243,6 +267,70 @@ const LibraryManagerScreen = () => {
     downloadBlob(new Blob([lines.join("\n")], { type: "audio/x-mpegurl" }), "decklab-bibliotheque.m3u8");
   };
 
+  // ===== Export Rekordbox XML (DEC-077) =====
+  // Format DJ_PLAYLISTS : la bibliothèque nettoyée dans DeckLab s'importe
+  // dans Rekordbox (Préférences → Avancé → rekordbox xml). Le navigateur ne
+  // connaît que les chemins relatifs : l'utilisateur fournit le dossier
+  // parent pour construire des Location absolues ; sans lui, Rekordbox
+  // demandera de relocaliser les fichiers.
+  const exportRekordboxXml = () => {
+    const root = rootPath.trim().replace(/\\/g, "/").replace(/\/+$/, "");
+    const tracks = items.map((row, i) => {
+      const id = i + 1;
+      const name = row.tags?.title || row.name.replace(/\.[^.]+$/, "");
+      const bpm = row.bpm ?? row.tags?.bpm ?? "";
+      const key = row.key ?? row.tags?.key ?? "";
+      const full = root ? `${root}/${row.path}` : row.path;
+      const location = `file://localhost/${encodeURI(full).replace(/#/g, "%23")}`;
+      const attrs = [
+        `TrackID="${id}"`,
+        `Name="${xmlEsc(name)}"`,
+        `Artist="${xmlEsc(row.tags?.artist || "")}"`,
+        `Album="${xmlEsc(row.tags?.album || "")}"`,
+        `Kind="${xmlEsc(row.ext.slice(1).toUpperCase())} File"`,
+        `Size="${row.size}"`,
+        row.duration ? `TotalTime="${Math.round(row.duration)}"` : "",
+        bpm ? `AverageBpm="${xmlEsc(bpm)}"` : "",
+        key ? `Tonality="${xmlEsc(toTonality(key))}"` : "",
+        `Location="${xmlEsc(location)}"`,
+      ].filter(Boolean);
+      return { id, line: `    <TRACK ${attrs.join(" ")}/>` };
+    });
+    const xml = [
+      `<?xml version="1.0" encoding="UTF-8"?>`,
+      `<DJ_PLAYLISTS Version="1.0.0">`,
+      `  <PRODUCT Name="DeckLab" Version="1.0" Company="DeckLab"/>`,
+      `  <COLLECTION Entries="${tracks.length}">`,
+      ...tracks.map((track) => track.line),
+      `  </COLLECTION>`,
+      `  <PLAYLISTS>`,
+      `    <NODE Type="0" Name="ROOT" Count="1">`,
+      `      <NODE Name="DeckLab" Type="1" KeyType="0" Entries="${tracks.length}">`,
+      ...tracks.map((track) => `        <TRACK Key="${track.id}"/>`),
+      `      </NODE>`,
+      `    </NODE>`,
+      `  </PLAYLISTS>`,
+      `</DJ_PLAYLISTS>`,
+    ].join("\n");
+    downloadBlob(new Blob([xml], { type: "text/xml;charset=utf-8" }), "decklab-rekordbox.xml");
+  };
+
+  // ===== Pont vers l'AI Set Builder (DEC-077) =====
+  const setBuilderTracks = items.filter(
+    (row) => (row.bpm ?? row.tags?.bpm) && (row.key ?? row.tags?.key)
+  );
+  const sendToSetBuilder = () => {
+    const text = setBuilderTracks
+      .map((row) => {
+        const name = row.tags?.artist
+          ? `${row.tags.artist} - ${row.tags.title || row.name.replace(/\.[^.]+$/, "")}`
+          : row.name.replace(/\.[^.]+$/, "");
+        return `${name} ; ${row.bpm ?? row.tags?.bpm} ; ${row.key ?? row.tags?.key}`;
+      })
+      .join("\n");
+    navigate("/set-builder", { state: { tracksText: text } });
+  };
+
   // ===== Portes d'accès =====
   if (!userInfo) {
     return (
@@ -324,9 +412,28 @@ const LibraryManagerScreen = () => {
             </Button>
             <Button variant="secondary" onClick={exportCsv}><RiFileExcel2Line aria-hidden="true" /> {t("libman.exportCsv")}</Button>
             <Button variant="secondary" onClick={exportPlaylist}><RiPlayListLine aria-hidden="true" /> {t("libman.exportM3u")}</Button>
+            <Button variant="secondary" onClick={exportRekordboxXml}><RiDiscLine aria-hidden="true" /> {t("libman.exportRekordbox")}</Button>
+            {setBuilderTracks.length >= 2 && (
+              <Button variant="primary" onClick={sendToSetBuilder}>
+                <RiSparkling2Line aria-hidden="true" /> {t("tools.library.toSetBuilder", { count: setBuilderTracks.length })}
+              </Button>
+            )}
             {stats.renames > 0 && (
               <Button variant="ghost" onClick={exportRenameScript}>{t("libman.exportBat", { count: stats.renames })}</Button>
             )}
+          </div>
+
+          {/* ===== Chemin racine pour l'export Rekordbox ===== */}
+          <div className="dl-tool__field" style={{ marginTop: 10, maxWidth: 520 }}>
+            <label htmlFor="libman-root">{t("libman.rekordboxRoot")}</label>
+            <input
+              id="libman-root"
+              type="text"
+              placeholder="C:\Users\moi\Music"
+              value={rootPath}
+              onChange={(e) => setRootPath(e.target.value)}
+            />
+            <p className="dl-tool__hint">{t("libman.rekordboxHint")}</p>
           </div>
 
           {/* ===== Onglets ===== */}

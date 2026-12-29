@@ -1,7 +1,10 @@
 // screens/ai/SetBuilderScreen.jsx — AI Set Builder v1 (DEC-023).
 // L'utilisateur fournit ses morceaux, l'IA construit l'ordre du set avec
 // progression d'énergie et conseils de transition. Réservé aux connectés.
+// Peut être pré-rempli par l'analyseur de bibliothèque via location.state
+// (pont DEC-077 : « Construire un set avec ces titres »).
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { RiSparkling2Line } from "react-icons/ri";
 import { useBuildSetMutation } from "../../slices/aiApiSlice";
@@ -33,9 +36,10 @@ const parseTracks = (text) =>
 
 const SetBuilderScreen = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const [buildSet, { isLoading }] = useBuildSetMutation();
 
-  const [text, setText] = useState("");
+  const [text, setText] = useState(() => location.state?.tracksText || "");
   const [duration, setDuration] = useState("60");
   const [vibe, setVibe] = useState("");
   const [result, setResult] = useState(null);

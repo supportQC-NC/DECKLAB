@@ -472,7 +472,14 @@
       "system": "Système"
     },
     "dash": {
-      "signupsTrend": "Inscriptions (8 sem.)", "revenueTrend": "Revenus (8 sem.)", "weeks": "sem.", "exports": "Exports CSV", "exportUsers": "Utilisateurs", "exportSubscribers": "Abonnés newsletter", "exportPayments": "Paiements", "newUsers": "+{{count}} sur 7 jours",
+      "signupsTrend": "Inscriptions (8 sem.)",
+      "revenueTrend": "Revenus (8 sem.)",
+      "weeks": "sem.",
+      "exports": "Exports CSV",
+      "exportUsers": "Utilisateurs",
+      "exportSubscribers": "Abonnés newsletter",
+      "exportPayments": "Paiements",
+      "newUsers": "+{{count}} sur 7 jours",
       "venues": "Établissements",
       "venuesVerified": "{{count}} vérifiés",
       "courses": "Formations publiées",
@@ -753,9 +760,11 @@
     }
   },
   "tools": {
-    "eyebrow": "Boîte à outils", "fav": "Favori", "pinned": "Favoris & récents",
+    "eyebrow": "Boîte à outils",
+    "fav": "Favori",
+    "pinned": "Favoris & récents",
     "title": "DJ Tools",
-    "desc": "Les outils essentiels du DJ — gratuits, et pour la plupart traités directement dans votre navigateur.",
+    "desc": "Les outils essentiels du DJ — gratuits, traités pour la plupart dans votre navigateur, et pensés en complément de votre logiciel DJ (Rekordbox, Serato…), pas en remplacement.",
     "back": "Tous les outils",
     "groups": {
       "rhythm": "Tempo & rythme",
@@ -772,14 +781,6 @@
       "setbuilder": {
         "title": "AI Set Builder",
         "desc": "L'IA ordonne vos morceaux avec progression d'énergie et transitions."
-      },
-      "bpmdetect": {
-        "title": "Détection de BPM",
-        "desc": "Déposez un fichier, le tempo est détecté automatiquement."
-      },
-      "keydetect": {
-        "title": "Détection de clé",
-        "desc": "Estimez la tonalité Camelot d'un morceau pour le mix harmonique."
       },
       "keys": {
         "title": "Notations de clés",
@@ -843,19 +844,11 @@
       },
       "sampler": {
         "title": "Découpe de samples",
-        "desc": "Isolez et exportez des passages."
-      },
-      "normalize": {
-        "title": "Normalisation",
-        "desc": "Uniformisez le volume de vos morceaux."
+        "desc": "Isolez et exportez des passages — préparez vos samples pour les pads et le finger drumming."
       },
       "stems": {
         "title": "Séparation de stems",
-        "desc": "Isolez voix, batterie, basse et instruments grâce à l'IA (Demucs)."
-      },
-      "playlists": {
-        "title": "Génération de playlists",
-        "desc": "Des playlists construites intelligemment."
+        "desc": "Exportez voix, batterie, basse et instruments en fichiers séparés (IA Demucs) — la matière première de vos mashups, edits et acapellas."
       },
       "routines": {
         "title": "Générateur de routines",
@@ -913,13 +906,6 @@
       "export": "Exporter en WAV",
       "mp3Note": "L'export MP3/AAC arrivera avec le traitement audio serveur."
     },
-    "normalize": {
-      "hint": "Analysez le pic du fichier et ramenez-le à la cible choisie — idéal pour homogénéiser des téléchargements d'origines diverses.",
-      "currentPeak": "Pic actuel",
-      "appliedGain": "Gain appliqué",
-      "target": "Cible",
-      "export": "Exporter le WAV normalisé"
-    },
     "sampler": {
       "hint": "Sélectionnez un passage sur la waveform, pré-écoutez, exportez le sample en WAV.",
       "start": "Début (s)",
@@ -930,15 +916,9 @@
       "export": "Exporter le sample"
     },
     "playlist": {
-      "hint": "Un morceau par ligne : titre ; BPM ; clé Camelot (ex. 8A). L'outil ordonne votre liste selon les règles du mix harmonique et la proximité de BPM.",
-      "generate": "Ordonner la playlist",
-      "example": "Exemple",
-      "parseErrors": "{{count}} ligne(s) ignorée(s), ex. :",
       "track": "Titre",
       "key": "Clé",
-      "transition": "Transition",
-      "export": "Exporter en CSV",
-      "legend": "= même clé · ±1/rel. compatible · +2 energy · +7 quinte · ✗ non harmonique (BPM le plus proche)"
+      "export": "Exporter en CSV"
     },
     "routine": {
       "hint": "Choisissez niveau, durée et axe de travail — la routine est bâtie depuis une banque d'exercices concrets.",
@@ -963,24 +943,6 @@
       "exercise": "Exercice",
       "minutes": "Durée",
       "total": "Total : {{count}} minutes d'entraînement."
-    },
-    "bpmdetect": {
-      "hint": "Déposez un fichier audio : l'outil isole les basses et analyse les pics d'énergie pour estimer le tempo. Tout reste dans votre navigateur.",
-      "analyzing": "Analyse du tempo en cours…",
-      "failed": "Impossible de détecter un tempo fiable sur ce fichier.",
-      "candidate": "Tempo candidat",
-      "share": "Poids",
-      "halfDouble": "Estimation sur la plage 85-170 BPM : pour certains styles, le tempo réel peut être la moitié ou le double de la valeur détectée."
-    },
-    "keydetect": {
-      "hint": "Déposez un fichier audio : l'outil calcule son empreinte harmonique et l'associe à la tonalité la plus probable. Tout reste dans votre navigateur.",
-      "analyzing": "Analyse de la tonalité en cours…",
-      "failed": "Impossible d'estimer la tonalité de ce fichier.",
-      "major": "majeur",
-      "minor": "mineur",
-      "alternative": "Autre possibilité",
-      "estimate": "C'est une estimation : vérifiez à l'oreille sur un passage mélodique.",
-      "wheelLink": "Ouvrir la roue Camelot"
     },
     "keys": {
       "hint": "La même tonalité dans les trois notations : Camelot (Mixed In Key, Serato), Open Key (Traktor) et notation classique.",
@@ -1065,10 +1027,11 @@
         "duration": "Durée",
         "key": "Clé",
         "peak": "Pic dBFS"
-      }
+      },
+      "toSetBuilder": "Construire un set avec ces titres ({{count}})"
     },
     "stems": {
-      "hint": "Envoyez un morceau : l'IA Demucs le sépare en pistes directement sur le serveur DeckLab. Traitement lourd — comptez plusieurs minutes par morceau.",
+      "hint": "Envoyez un morceau : l'IA Demucs le sépare en pistes (voix, batterie, basse, instruments) sur le serveur DeckLab — idéal pour préparer acapellas, mashups et edits. Traitement lourd — comptez plusieurs minutes par morceau.",
       "drop": "Cliquez ou déposez un fichier audio (MP3, WAV, FLAC, OGG — 50 Mo max)",
       "mode": "Mode de séparation",
       "modeTwo": "2 stems — acapella / instrumental",
@@ -1143,14 +1106,26 @@
       "suspects": "Fichiers à vérifier",
       "suspectsSub": "trop petits ou illisibles"
     },
-    "tabs": { "files": "Fichiers", "duplicates": "Doublons", "cleanup": "Nettoyage", "organize": "Rangement" },
-    "cols": { "file": "Fichier", "artist": "Artiste", "title": "Titre" },
+    "tabs": {
+      "files": "Fichiers",
+      "duplicates": "Doublons",
+      "cleanup": "Nettoyage",
+      "organize": "Rangement"
+    },
+    "cols": {
+      "file": "Fichier",
+      "artist": "Artiste",
+      "title": "Titre"
+    },
     "gate": {
       "f1": "Détection des doublons exacts (empreinte) et probables",
       "f2": "Lecture des métadonnées MP3 et suggestions de renommage",
       "f3": "Analyse BPM et clé Camelot, détection des fichiers illisibles",
       "f4": "Exports : rapport CSV, playlist M3U, script de renommage"
-    }
+    },
+    "exportRekordbox": "Export Rekordbox (XML)",
+    "rekordboxRoot": "Dossier parent sur votre disque (pour l'export Rekordbox)",
+    "rekordboxHint": "Indiquez le dossier qui contient le dossier scanné (ex. C:UsersmoiMusic) pour générer des chemins absolus, puis importez le fichier dans Rekordbox : Préférences → Avancé → rekordbox xml. Sans chemin, Rekordbox vous demandera de localiser les fichiers."
   },
   "feature": {
     "eyebrow": "Module DeckLab",
@@ -1164,85 +1139,191 @@
     "academy": {
       "tagline": "Progresse chaque semaine, du premier enchaînement à la performance.",
       "intro": "Des parcours structurés avec leçons, vidéos, QCM corrigés et certificats. Tu sais toujours quoi travailler ensuite — et ta progression est suivie, leçon par leçon.",
-      "chips": ["Parcours guidés", "Vidéos + QCM", "Certificats", "Reprendre où j'en étais", "2 leçons offertes par cours"],
-      "b1e": "🧭", "b1t": "Un chemin clair, pas 400 tutos YouTube", "b1": "Chaque formation est une suite ordonnée de leçons qui se répondent : bases, enchaînements, mix harmonique, scratch… Tu avances dans l'ordre qui fait progresser.",
-      "b2e": "📈", "b2t": "Une progression qui se voit", "b2": "QCM corrigés à chaque leçon, suivi de progression, badge et XP à la clé : tu mesures ce que tu maîtrises vraiment — et ton profil public le montre.",
-      "b3e": "🎓", "b3t": "Des certificats qui appuient ton profil", "b3": "Chaque formation terminée délivre un certificat visible sur ton profil DJ. Les établissements voient ce que tu as travaillé, pas ce que tu racontes.",
-      "s1t": "Choisis un parcours", "s1": "Débutant, enchaînements, mix harmonique, scratch… Les deux premières leçons de chaque cours sont offertes pour te faire une idée.",
-      "s2t": "Apprends à ton rythme", "s2": "Leçons écrites et vidéos, exercices concrets à refaire derrière tes platines, QCM pour valider. Le bouton « Reprendre où j'en étais » te ramène toujours au bon endroit.",
-      "s3t": "Valide et affiche-le", "s3": "Formation terminée = certificat + XP. Ton profil public raconte ta progression à ta place.",
+      "chips": [
+        "Parcours guidés",
+        "Vidéos + QCM",
+        "Certificats",
+        "Reprendre où j'en étais",
+        "2 leçons offertes par cours"
+      ],
+      "b1e": "🧭",
+      "b1t": "Un chemin clair, pas 400 tutos YouTube",
+      "b1": "Chaque formation est une suite ordonnée de leçons qui se répondent : bases, enchaînements, mix harmonique, scratch… Tu avances dans l'ordre qui fait progresser.",
+      "b2e": "📈",
+      "b2t": "Une progression qui se voit",
+      "b2": "QCM corrigés à chaque leçon, suivi de progression, badge et XP à la clé : tu mesures ce que tu maîtrises vraiment — et ton profil public le montre.",
+      "b3e": "🎓",
+      "b3t": "Des certificats qui appuient ton profil",
+      "b3": "Chaque formation terminée délivre un certificat visible sur ton profil DJ. Les établissements voient ce que tu as travaillé, pas ce que tu racontes.",
+      "s1t": "Choisis un parcours",
+      "s1": "Débutant, enchaînements, mix harmonique, scratch… Les deux premières leçons de chaque cours sont offertes pour te faire une idée.",
+      "s2t": "Apprends à ton rythme",
+      "s2": "Leçons écrites et vidéos, exercices concrets à refaire derrière tes platines, QCM pour valider. Le bouton « Reprendre où j'en étais » te ramène toujours au bon endroit.",
+      "s3t": "Valide et affiche-le",
+      "s3": "Formation terminée = certificat + XP. Ton profil public raconte ta progression à ta place.",
       "ctaTitle": "La première leçon est à deux clics — et elle est offerte."
     },
     "tools": {
       "tagline": "Le couteau suisse du DJ, dans ton navigateur — même en cabine.",
       "intro": "Tap BPM, roue Camelot interactive, calculateurs de pitch et de mesures, métronome, minuteur de set, analyse de fichiers… Des outils rapides, précis, et 100 % utilisables hors ligne.",
-      "chips": ["Tap BPM", "Roue Camelot", "Calculateurs", "Métronome", "Minuteur de set", "Hors ligne"],
-      "b1e": "⚡", "b1t": "Zéro installation, zéro friction", "b1": "Tout tourne dans le navigateur, sur ordinateur comme sur téléphone. Tu ouvres, tu utilises — et tes favoris restent épinglés en tête du hub.",
-      "b2e": "📴", "b2t": "Pensé pour la cabine", "b2": "DeckLab s'installe comme une appli et les outils fonctionnent SANS connexion : le Tap BPM et le minuteur de set marchent aussi dans un sous-sol sans réseau.",
-      "b3e": "🎯", "b3t": "Des outils de pro, pas des gadgets", "b3": "Roue Camelot pour le mix harmonique, calculateur de Beat FX, analyse BPM/tonalité de tes fichiers en local : les mêmes repères que les logiciels pro.",
-      "s1t": "Ouvre le hub Outils", "s1": "Tous les outils au même endroit, avec tes favoris et tes derniers utilisés en tête.",
-      "s2t": "Utilise, même hors ligne", "s2": "Installe DeckLab (bouton du navigateur) et les outils locaux restent disponibles sans réseau.",
-      "s3t": "Va plus loin avec ton compte", "s3": "Les outils avancés (séparation de stems, analyse) utilisent tes crédits IA inclus dans les offres payantes.",
+      "chips": [
+        "Tap BPM",
+        "Roue Camelot",
+        "Calculateurs",
+        "Métronome",
+        "Minuteur de set",
+        "Hors ligne"
+      ],
+      "b1e": "⚡",
+      "b1t": "Zéro installation, zéro friction",
+      "b1": "Tout tourne dans le navigateur, sur ordinateur comme sur téléphone. Tu ouvres, tu utilises — et tes favoris restent épinglés en tête du hub.",
+      "b2e": "📴",
+      "b2t": "Pensé pour la cabine",
+      "b2": "DeckLab s'installe comme une appli et les outils fonctionnent SANS connexion : le Tap BPM et le minuteur de set marchent aussi dans un sous-sol sans réseau.",
+      "b3e": "🎯",
+      "b3t": "Des outils de pro, pas des gadgets",
+      "b3": "Roue Camelot pour le mix harmonique, calculateur de Beat FX, analyse BPM/tonalité de tes fichiers en local : les mêmes repères que les logiciels pro.",
+      "s1t": "Ouvre le hub Outils",
+      "s1": "Tous les outils au même endroit, avec tes favoris et tes derniers utilisés en tête.",
+      "s2t": "Utilise, même hors ligne",
+      "s2": "Installe DeckLab (bouton du navigateur) et les outils locaux restent disponibles sans réseau.",
+      "s3t": "Va plus loin avec ton compte",
+      "s3": "Les outils avancés (séparation de stems, analyse) utilisent tes crédits IA inclus dans les offres payantes.",
       "ctaTitle": "Les outils essentiels sont gratuits. Essaie-les maintenant."
     },
     "library": {
       "tagline": "Ta bibliothèque musicale analysée, dédoublonnée et rangée — en local.",
       "intro": "Analyse de tes dossiers musicaux directement sur ta machine : doublons, BPM, fichiers suspects, plans de rangement et playlists. Tes fichiers ne quittent JAMAIS ton ordinateur.",
-      "chips": ["Analyse locale", "Détection de doublons", "BPM & tonalité", "Fichiers corrompus", "Export playlists"],
-      "b1e": "🔒", "b1t": "Local d'abord, par principe", "b1": "L'analyse tourne sur TA machine : aucun fichier audio n'est envoyé sur un serveur. Ta bibliothèque reste à toi, point.",
-      "b2e": "🧹", "b2t": "Fini le dossier Téléchargements chaotique", "b2": "Doublons détectés, fichiers corrompus repérés, suggestions de renommage « Artiste - Titre » et plan de rangement généré automatiquement.",
-      "b3e": "🎚", "b3t": "Prêt pour ton logiciel DJ", "b3": "Exporte des playlists M3U compatibles Rekordbox, Serato et Traktor, et un rapport complet de ta bibliothèque.",
-      "s1t": "Sélectionne ton dossier musique", "s1": "Le navigateur lit le dossier en local — rien n'est transféré.",
-      "s2t": "Lance l'analyse", "s2": "Doublons, métadonnées, BPM, fichiers suspects : tout est passé au crible avec une barre de progression.",
-      "s3t": "Range et exporte", "s3": "Applique les suggestions, télécharge ton plan de rangement et tes playlists.",
+      "chips": [
+        "Analyse locale",
+        "Détection de doublons",
+        "BPM & tonalité",
+        "Fichiers corrompus",
+        "Export playlists"
+      ],
+      "b1e": "🔒",
+      "b1t": "Local d'abord, par principe",
+      "b1": "L'analyse tourne sur TA machine : aucun fichier audio n'est envoyé sur un serveur. Ta bibliothèque reste à toi, point.",
+      "b2e": "🧹",
+      "b2t": "Fini le dossier Téléchargements chaotique",
+      "b2": "Doublons détectés, fichiers corrompus repérés, suggestions de renommage « Artiste - Titre » et plan de rangement généré automatiquement.",
+      "b3e": "🎚",
+      "b3t": "Prêt pour ton logiciel DJ",
+      "b3": "Exporte des playlists M3U compatibles Rekordbox, Serato et Traktor, et un rapport complet de ta bibliothèque.",
+      "s1t": "Sélectionne ton dossier musique",
+      "s1": "Le navigateur lit le dossier en local — rien n'est transféré.",
+      "s2t": "Lance l'analyse",
+      "s2": "Doublons, métadonnées, BPM, fichiers suspects : tout est passé au crible avec une barre de progression.",
+      "s3t": "Range et exporte",
+      "s3": "Applique les suggestions, télécharge ton plan de rangement et tes playlists.",
       "ctaTitle": "Une bibliothèque propre, c'est des sets préparés deux fois plus vite."
     },
     "discovery": {
       "tagline": "Les téléchargements officiels des artistes, réunis au même endroit.",
       "intro": "Packs de remixes, acapellas, scratch tools, samples, risers… L'annuaire des téléchargements proposés par les artistes et producteurs eux-mêmes — légal, trié, suivi.",
-      "chips": ["Packs & remixes", "Acapellas", "Scratch tools", "Liens officiels", "Suivi d'artistes"],
-      "b1e": "✅", "b1t": "Officiel et légal, toujours", "b1": "Chaque ressource pointe vers le téléchargement proposé par l'artiste ou le producteur lui-même. Tu alimentes ta bibliothèque sans zone grise.",
-      "b2e": "🗂", "b2t": "Trié pour les DJs", "b2": "Filtres par type (acapella, remix, sample pack, scratch tool…), par style et par fraîcheur : tu trouves en secondes ce que tu cherchais en heures.",
-      "b3e": "🔔", "b3t": "Suis tes producteurs favoris", "b3": "Abonne-toi aux artistes dont tu veux suivre les sorties : chaque nouvelle publication te notifie.",
-      "s1t": "Explore l'annuaire", "s1": "Parcours par catégorie ou cherche un artiste, un style, un format précis.",
-      "s2t": "Télécharge à la source", "s2": "Chaque fiche renvoie vers le lien officiel de l'artiste — Bandcamp, site perso, plateforme.",
-      "s3t": "Reste à jour", "s3": "Suis les artistes et reçois une notification à chaque nouveauté.",
+      "chips": [
+        "Packs & remixes",
+        "Acapellas",
+        "Scratch tools",
+        "Liens officiels",
+        "Suivi d'artistes"
+      ],
+      "b1e": "✅",
+      "b1t": "Officiel et légal, toujours",
+      "b1": "Chaque ressource pointe vers le téléchargement proposé par l'artiste ou le producteur lui-même. Tu alimentes ta bibliothèque sans zone grise.",
+      "b2e": "🗂",
+      "b2t": "Trié pour les DJs",
+      "b2": "Filtres par type (acapella, remix, sample pack, scratch tool…), par style et par fraîcheur : tu trouves en secondes ce que tu cherchais en heures.",
+      "b3e": "🔔",
+      "b3t": "Suis tes producteurs favoris",
+      "b3": "Abonne-toi aux artistes dont tu veux suivre les sorties : chaque nouvelle publication te notifie.",
+      "s1t": "Explore l'annuaire",
+      "s1": "Parcours par catégorie ou cherche un artiste, un style, un format précis.",
+      "s2t": "Télécharge à la source",
+      "s2": "Chaque fiche renvoie vers le lien officiel de l'artiste — Bandcamp, site perso, plateforme.",
+      "s3t": "Reste à jour",
+      "s3": "Suis les artistes et reçois une notification à chaque nouveauté.",
       "ctaTitle": "Ta prochaine arme de set est peut-être déjà dans l'annuaire."
     },
     "setbuilder": {
       "tagline": "L'IA qui construit des sets qui montent, morceau après morceau.",
       "intro": "Décris ta soirée — lieu, public, durée, énergie — et l'AI Set Builder propose une tracklist cohérente : compatibilité harmonique, progression d'énergie, suggestions de transitions.",
-      "chips": ["Tracklist IA", "Progression d'énergie", "Mix harmonique", "Suggestions de transitions"],
-      "b1e": "🧠", "b1t": "Un directeur artistique dans ta poche", "b1": "L'IA raisonne comme un DJ expérimenté : clés compatibles, BPM progressifs, moments de respiration avant les montées.",
-      "b2e": "⏱", "b2t": "Des heures de préparation gagnées", "b2": "Une base de set solide en quelques minutes, que tu affines ensuite — au lieu de partir d'une page blanche la veille de la date.",
-      "b3e": "🎛", "b3t": "Des transitions pensées, pas juste une liste", "b3": "Pour chaque enchaînement, des suggestions concrètes : où mixer, quel effet, quelle montée.",
-      "s1t": "Décris ta soirée", "s1": "Style, durée, type de public, courbe d'énergie souhaitée.",
-      "s2t": "Reçois une proposition", "s2": "Tracklist ordonnée avec clés, BPM et points de mix — générée avec tes crédits IA.",
-      "s3t": "Affine et exporte", "s3": "Réordonne, remplace, verrouille tes morceaux sûrs, puis exporte ta feuille de set.",
+      "chips": [
+        "Tracklist IA",
+        "Progression d'énergie",
+        "Mix harmonique",
+        "Suggestions de transitions"
+      ],
+      "b1e": "🧠",
+      "b1t": "Un directeur artistique dans ta poche",
+      "b1": "L'IA raisonne comme un DJ expérimenté : clés compatibles, BPM progressifs, moments de respiration avant les montées.",
+      "b2e": "⏱",
+      "b2t": "Des heures de préparation gagnées",
+      "b2": "Une base de set solide en quelques minutes, que tu affines ensuite — au lieu de partir d'une page blanche la veille de la date.",
+      "b3e": "🎛",
+      "b3t": "Des transitions pensées, pas juste une liste",
+      "b3": "Pour chaque enchaînement, des suggestions concrètes : où mixer, quel effet, quelle montée.",
+      "s1t": "Décris ta soirée",
+      "s1": "Style, durée, type de public, courbe d'énergie souhaitée.",
+      "s2t": "Reçois une proposition",
+      "s2": "Tracklist ordonnée avec clés, BPM et points de mix — générée avec tes crédits IA.",
+      "s3t": "Affine et exporte",
+      "s3": "Réordonne, remplace, verrouille tes morceaux sûrs, puis exporte ta feuille de set.",
       "ctaTitle": "Ton prochain set commence par une bonne architecture."
     },
     "map": {
       "tagline": "La carte mondiale des lieux qui font jouer des DJs.",
       "intro": "Clubs, bars, rooftops, beach clubs, festivals… en 3D immersive. Chaque fiche dit ce qui compte : matériel en cabine, styles recherchés, recrutements en cours, avis de DJs qui y ont vraiment joué.",
-      "chips": ["Carte 3D immersive", "Filtres DJ", "Avis de DJs", "Recrutements actifs", "Expérience de paiement"],
-      "b1e": "🌍", "b1t": "Ton marché, enfin visible", "b1": "Tous les lieux susceptibles de t'engager, autour de toi comme à l'autre bout du monde — avec la recherche dans la zone affichée.",
-      "b2e": "🎤", "b2t": "Des infos de DJ, pas de touriste", "b2": "Matériel en cabine, sono, styles recherchés, fréquence des soirées, contact de programmation : les fiches répondent aux questions que TU te poses.",
-      "b3e": "🛡", "b3t": "Les avis de ceux qui y ont joué", "b3": "Accueil, respect du cachet, délais de paiement : les retours d'expérience viennent de DJs ayant réellement joué sur place — jamais modifiables contre paiement.",
-      "s1t": "Explore la carte", "s1": "Recherche par ville, filtre par style, matériel ou recrutement actif.",
-      "s2t": "Ouvre les fiches", "s2": "Cabine, sono, conditions, avis des DJs : tout est là pour décider.",
-      "s3t": "Passe à l'action", "s3": "Favoris, candidatures sur leurs offres, itinéraire — et ta prochaine date se joue.",
+      "chips": [
+        "Carte 3D immersive",
+        "Filtres DJ",
+        "Avis de DJs",
+        "Recrutements actifs",
+        "Expérience de paiement"
+      ],
+      "b1e": "🌍",
+      "b1t": "Ton marché, enfin visible",
+      "b1": "Tous les lieux susceptibles de t'engager, autour de toi comme à l'autre bout du monde — avec la recherche dans la zone affichée.",
+      "b2e": "🎤",
+      "b2t": "Des infos de DJ, pas de touriste",
+      "b2": "Matériel en cabine, sono, styles recherchés, fréquence des soirées, contact de programmation : les fiches répondent aux questions que TU te poses.",
+      "b3e": "🛡",
+      "b3t": "Les avis de ceux qui y ont joué",
+      "b3": "Accueil, respect du cachet, délais de paiement : les retours d'expérience viennent de DJs ayant réellement joué sur place — jamais modifiables contre paiement.",
+      "s1t": "Explore la carte",
+      "s1": "Recherche par ville, filtre par style, matériel ou recrutement actif.",
+      "s2t": "Ouvre les fiches",
+      "s2": "Cabine, sono, conditions, avis des DJs : tout est là pour décider.",
+      "s3t": "Passe à l'action",
+      "s3": "Favoris, candidatures sur leurs offres, itinéraire — et ta prochaine date se joue.",
       "ctaTitle": "Il y a forcément une scène près de chez toi. Va voir."
     },
     "booking": {
       "tagline": "Les vraies offres des établissements. Tes candidatures. Ton agenda.",
       "intro": "Les lieux publient leurs dates — résidences, soirées, festivals, SOS de dernière minute, open decks. Tu candidates avec ton profil pro, tu discutes en direct, ton agenda se remplit.",
-      "chips": ["Offres réelles", "SOS remplacement", "Open decks", "Candidature de crew", "Agenda + iCal", "Fiches co-signées"],
-      "b1e": "📅", "b1t": "Des dates, sans intermédiaire opaque", "b1": "Tu vois l'offre, le budget, le matériel fourni, les conditions — et tu traites directement avec l'établissement par la messagerie.",
-      "b2e": "🆘", "b2t": "Les SOS, l'adrénaline en plus", "b2": "Un lieu lâché par son DJ publie une alerte SOS : les DJs de la ville sont notifiés instantanément. Premier arrivé, premier servi.",
-      "b3e": "🧾", "b3t": "Chaque date joue pour toi", "b3": "Après la soirée, DJ et lieu co-signent la fiche : ton profil accumule des dates VÉRIFIÉES — la preuve sociale qui décroche les suivantes.",
-      "s1t": "Complète ton profil pro", "s1": "Styles, démos, tarif indicatif, matériel maîtrisé : c'est ta vitrine de candidature.",
-      "s2t": "Candidate en deux clics", "s2": "Filtre les offres (style, niveau, SOS, open decks), postule seul ou avec ton crew, suis tes candidatures.",
-      "s3t": "Joue, co-signe, recommence", "s3": "Date acceptée → agenda + iCal ; soirée jouée → fiche co-signée sur ton profil.",
+      "chips": [
+        "Offres réelles",
+        "SOS remplacement",
+        "Open decks",
+        "Candidature de crew",
+        "Agenda + iCal",
+        "Fiches co-signées"
+      ],
+      "b1e": "📅",
+      "b1t": "Des dates, sans intermédiaire opaque",
+      "b1": "Tu vois l'offre, le budget, le matériel fourni, les conditions — et tu traites directement avec l'établissement par la messagerie.",
+      "b2e": "🆘",
+      "b2t": "Les SOS, l'adrénaline en plus",
+      "b2": "Un lieu lâché par son DJ publie une alerte SOS : les DJs de la ville sont notifiés instantanément. Premier arrivé, premier servi.",
+      "b3e": "🧾",
+      "b3t": "Chaque date joue pour toi",
+      "b3": "Après la soirée, DJ et lieu co-signent la fiche : ton profil accumule des dates VÉRIFIÉES — la preuve sociale qui décroche les suivantes.",
+      "s1t": "Complète ton profil pro",
+      "s1": "Styles, démos, tarif indicatif, matériel maîtrisé : c'est ta vitrine de candidature.",
+      "s2t": "Candidate en deux clics",
+      "s2": "Filtre les offres (style, niveau, SOS, open decks), postule seul ou avec ton crew, suis tes candidatures.",
+      "s3t": "Joue, co-signe, recommence",
+      "s3": "Date acceptée → agenda + iCal ; soirée jouée → fiche co-signée sur ton profil.",
       "ctaTitle": "Ta prochaine date est peut-être déjà publiée."
     }
   },
@@ -1577,7 +1658,11 @@
   "market": {
     "title": "Marketplace matériel",
     "subtitle": "Matériel DJ d'occasion entre membres : platines, contrôleurs, enceintes… DeckLab met en relation via la messagerie — la transaction se fait entre vous.",
-    "tabs": { "browse": "Annonces", "mine": "Mes annonces", "new": "＋ Déposer une annonce" },
+    "tabs": {
+      "browse": "Annonces",
+      "mine": "Mes annonces",
+      "new": "＋ Déposer une annonce"
+    },
     "searchPh": "CDJ, contrôleur, enceintes…",
     "allCategories": "Toutes catégories",
     "maxPrice": "Prix max €",
@@ -1608,7 +1693,10 @@
       "good": "Bon état",
       "fair": "État correct"
     },
-    "status": { "active": "En vente", "sold": "Vendue" },
+    "status": {
+      "active": "En vente",
+      "sold": "Vendue"
+    },
     "form": {
       "title": "Titre de l'annonce *",
       "price": "Prix € *",
@@ -2053,7 +2141,12 @@
       "why": "Pourquoi"
     },
     "search": "Rechercher une offre…",
-    "savedSearch": { "save": "M'alerter sur cette recherche", "saved": "Recherche sauvegardée — vous serez alerté des nouvelles offres correspondantes !", "title": "Mes alertes :" }, "allLevels": "Tous niveaux",
+    "savedSearch": {
+      "save": "M'alerter sur cette recherche",
+      "saved": "Recherche sauvegardée — vous serez alerté des nouvelles offres correspondantes !",
+      "title": "Mes alertes :"
+    },
+    "allLevels": "Tous niveaux",
     "levels": {
       "beginner": "Débutant accepté",
       "confirmed": "Confirmé",

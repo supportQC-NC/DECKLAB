@@ -842,6 +842,19 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - Les cours s'intègrent à l'écosystème existant (2 premières leçons offertes, QCM serveur à 70 %, certificats) et citent les modules DeckLab pertinents sans publicité intrusive.
 - **Statut** : Validée
 
+### DEC-077 — Recentrage des DJ Tools face à Rekordbox/Serato : retraits, fusions, repositionnements, ponts
+
+- **Date** : 2026-12-30
+- **Contexte** : Analyse produit demandée par le propriétaire : plusieurs outils DeckLab refont, en moins bien dans un navigateur, ce que Rekordbox 7 et Serato DJ Pro font nativement à l'import (analyse BPM/clé, stems temps réel, playlists intelligentes, auto-gain). Validation du propriétaire : « oui fait tout ça ».
+- **Décision retenue** :
+  1. **Retrait** de la Normalisation (`/tools/normalize`) — redondante avec l'auto-gain des logiciels et contre-productive (modifier l'audio d'un fichier casse beatgrids et cue points déjà posés). Redirection vers `/tools`.
+  2. **Fusion** de Détection de BPM, Détection de clé et Génération de playlists dans l'Analyseur de bibliothèque (`/tools/library`), qui fait déjà l'analyse par lot — les 3 anciennes URLs redirigent vers lui ; écrans et clés de traduction supprimés.
+  3. **Repositionnement** (textes uniquement) : Séparation de stems vendue pour la préparation de mashups/edits/acapellas (et non la performance, couverte en natif par RB7/Serato) ; Découpe de samples orientée préparation de pads/finger drumming ; sous-titre du hub Tools : « en complément de votre logiciel DJ, pas en remplacement ».
+  4. **Pont Analyseur → AI Set Builder** : bouton « Construire un set avec ces titres » dans l'Analyseur (`/tools/library`) et le Library Manager (`/library`) — les titres analysés (BPM + clé) pré-remplissent le Set Builder via `location.state`.
+  5. **Export Rekordbox XML** depuis le Library Manager : format `DJ_PLAYLISTS` (COLLECTION + playlist « DeckLab », Tonality convertie depuis Camelot, Location `file://localhost/` construite avec un champ « dossier parent » saisi par l'utilisateur — le navigateur ne connaissant que les chemins relatifs). Positionnement : alimenter Rekordbox plutôt que le concurrencer (créneau Lexicon).
+- **Alternatives envisagées** : suppression sèche des 4 outils sans redirections (rejeté : liens morts, perte SEO) ; conservation en l'état (rejeté : crédibilité face aux DJs équipés) ; export Serato crates (reporté à l'app desktop, §4.3 — format binaire propriétaire).
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

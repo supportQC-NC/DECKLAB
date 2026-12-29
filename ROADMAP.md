@@ -525,6 +525,10 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Music Library Manager version web locale (/library, DJ Plus/Pro) (DEC-075) | À valider |
 | Music Library Manager application desktop téléchargeable (§4.3) | À faire |
 | DJ Academy pack 2 : 5 formations / 40 leçons / 120 QCM (DEC-076) | À valider |
+| Recentrage DJ Tools vs Rekordbox/Serato : retrait Normalisation, fusion BPM/clé/playlists dans l'Analyseur, repositionnement Stems/Sampler (DEC-077) | À valider |
+| Pont Analyseur de bibliothèque → AI Set Builder (pré-remplissage des titres analysés) (DEC-077) | À valider |
+| Export Rekordbox XML depuis le Music Library Manager (DEC-077) | À valider |
+| Export Serato crates (app desktop §4.3, format propriétaire) (DEC-077) | Reporté |
 
 ### Transverse — Internationalisation
 

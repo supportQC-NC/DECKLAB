@@ -7,6 +7,7 @@ import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
   createRoutesFromElements,
+  Navigate,
   Route,
   RouterProvider,
 } from "react-router-dom";
@@ -76,11 +77,14 @@ const router = createBrowserRouter(
         <Route path="tools/metronome" element={L(() => import("./screens/tools/MetronomeTool"))} />
         <Route path="tools/converter" element={L(() => import("./screens/tools/ConverterTool"))} />
         <Route path="tools/sampler" element={L(() => import("./screens/tools/SamplerTool"))} />
-        <Route path="tools/normalize" element={L(() => import("./screens/tools/NormalizeTool"))} />
-        <Route path="tools/playlists" element={L(() => import("./screens/tools/PlaylistTool"))} />
+        {/* DEC-077 : outils redondants avec Rekordbox/Serato retirés — les
+            anciennes URLs redirigent vers l'analyseur de bibliothèque (fusion)
+            ou le hub (normalisation retirée). */}
+        <Route path="tools/normalize" element={<Navigate to="/tools" replace />} />
+        <Route path="tools/playlists" element={<Navigate to="/tools/library" replace />} />
         <Route path="tools/routines" element={L(() => import("./screens/tools/RoutineTool"))} />
-        <Route path="tools/bpm-detect" element={L(() => import("./screens/tools/BpmDetectTool"))} />
-        <Route path="tools/key-detect" element={L(() => import("./screens/tools/KeyDetectTool"))} />
+        <Route path="tools/bpm-detect" element={<Navigate to="/tools/library" replace />} />
+        <Route path="tools/key-detect" element={<Navigate to="/tools/library" replace />} />
         <Route path="tools/keys" element={L(() => import("./screens/tools/KeysTool"))} />
         <Route path="tools/tracklist" element={L(() => import("./screens/tools/TracklistTool"))} />
         <Route path="tools/settimer" element={L(() => import("./screens/tools/SetTimerTool"))} />
