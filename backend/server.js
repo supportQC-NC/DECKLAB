@@ -43,9 +43,11 @@ import marketRoutes from "./routes/marketRoutes.js";
 import crewRoutes from "./routes/crewRoutes.js";
 import sceneRoutes from "./routes/sceneRoutes.js";
 import radioRoutes from "./routes/radioRoutes.js";
+import resourceRoutes from "./routes/resourceRoutes.js";
 import embedRoutes from "./routes/embedRoutes.js";
 import { startStemService } from "./services/stemService.js";
 import { startLifecycleScheduler } from "./services/lifecycleService.js";
+import { scheduleLinkCheck } from "./services/linkCheckService.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -108,6 +110,7 @@ app.use("/api/market", marketRoutes);
 app.use("/api/crews", crewRoutes);
 app.use("/api/scene", sceneRoutes);
 app.use("/api/radio", radioRoutes);
+app.use("/api/resources", resourceRoutes);
 // Widgets embarquables (IDEA-035) — pages HTML autonomes, intégrables en iframe.
 app.use("/embed", embedRoutes);
 
@@ -189,4 +192,5 @@ app.listen(PORT, () => {
   startStemService();
   // E-mails de cycle de vie : relances de progression Academy (DEC-042).
   startLifecycleScheduler();
+  scheduleLinkCheck(); // Ressources : vérification hebdomadaire des liens (DEC-078)
 });

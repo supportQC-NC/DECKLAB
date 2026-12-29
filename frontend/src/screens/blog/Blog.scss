@@ -120,8 +120,10 @@
   padding-bottom: 70px;
   max-width: 880px;
 
+  // Grand écran : pleine maquette presse — colonne de lecture + rail latéral.
   @include lg {
     padding-top: 130px;
+    max-width: 1280px;
   }
 
   &__back {
@@ -137,28 +139,77 @@
 
   &__header {
     display: grid;
-    gap: 12px;
+    gap: 14px;
     margin-bottom: 26px;
 
     h1 {
-      @include display(clamp(1.5rem, 4vw, 2.3rem));
+      @include display(clamp(1.6rem, 4.2vw, 2.7rem));
+      line-height: 1.22;
+      max-width: 30ch;
     }
   }
 
   &__cover {
     width: 100%;
+    max-height: 460px;
+    object-fit: cover;
     border-radius: $radius-card;
     border: 1px solid $line;
     margin-bottom: 30px;
   }
 
-  // Rendu Markdown
-  &__content {
-    color: $muted;
-    font-size: 1.04rem;
-    line-height: 1.8;
+  // Colonne de lecture + rail latéral (À lire aussi, inscription).
+  &__layout {
     display: grid;
-    gap: 16px;
+    gap: 34px;
+    align-items: start;
+
+    @include lg {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      column-gap: 48px;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+    max-width: 860px;
+  }
+
+  &__rail {
+    display: grid;
+    gap: 26px;
+    align-content: start;
+
+    @include lg {
+      position: sticky;
+      top: 120px;
+      border-left: 1px solid $line-soft;
+      padding-left: 30px;
+    }
+
+    .dl-blog__brief img {
+      width: 100%;
+      max-height: 130px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid $line-soft;
+      order: -1;
+      margin-bottom: 2px;
+    }
+  }
+
+  // Rendu Markdown — mesure de lecture confortable (~70 caractères),
+  // corps plus clair que $muted pour un vrai confort d'article long.
+  &__content {
+    color: rgba(244, 239, 251, 0.86);
+    font-size: 1.08rem;
+    line-height: 1.85;
+    display: grid;
+    gap: 18px;
+
+    @include lg {
+      font-size: 1.13rem;
+    }
 
     h2,
     h3 {
@@ -166,16 +217,31 @@
       font-weight: 400;
       text-transform: uppercase;
       color: $text;
-      margin-top: 14px;
       line-height: 1.3;
     }
 
+    // Intertitres façon presse : filet violet court au-dessus.
     h2 {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
+      margin-top: 26px;
+      padding-top: 16px;
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 56px;
+        height: 3px;
+        background: linear-gradient(90deg, $violet, $magenta);
+        border-radius: 2px;
+      }
     }
 
     h3 {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
+      margin-top: 14px;
     }
 
     strong {
@@ -224,5 +290,864 @@
     a {
       text-decoration: underline;
     }
+  }
+}
+
+// ===== Mode « média » (DEC-079) : chapo, signature, partage, liés =====
+.dl-article__lede {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: $muted;
+  border-left: 3px solid $violet;
+  padding-left: 14px;
+  max-width: 760px;
+}
+
+.dl-article__byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  border-top: 1px solid $line-soft;
+  border-bottom: 1px solid $line-soft;
+}
+
+.dl-article__share-end {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  margin: 34px 0;
+  padding: 22px;
+  border: 1px dashed $line;
+  border-radius: $radius-card;
+
+  p {
+    color: $muted;
+    font-weight: 600;
+  }
+}
+
+.dl-article__promo {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  margin: 26px 0;
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: $radius-card;
+  border: 1px solid $line;
+  background: linear-gradient(135deg, rgba(139, 47, 245, 0.16), rgba(232, 121, 249, 0.07));
+
+  h2 {
+    @include display(1.25rem);
+  }
+
+  p {
+    color: $muted;
+    max-width: 640px;
+  }
+}
+
+.dl-article__related {
+  display: grid;
+  gap: 4px;
+
+  h2 {
+    @include display(1.05rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-bottom: 10px;
+    border-bottom: 1px solid $line;
+  }
+}
+
+// ===== Maquette « journal d'actu » (DEC-079) =====
+.dl-blog__masthead {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  text-align: center;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 3px double $line;
+
+  h1 {
+    @include display(clamp(2rem, 5vw, 3.4rem));
+    letter-spacing: 0.04em;
+  }
+}
+
+.dl-blog__masthead-top {
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: $magenta;
+}
+
+.dl-blog__masthead-rule {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid $line-soft;
+  font-size: 0.82rem;
+  color: $muted;
+}
+
+.dl-blog__masthead-date {
+  font-family: $font-mono;
+  text-transform: capitalize;
+}
+
+.dl-blog__rubriques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 18px;
+  padding: 8px 0;
+  margin-bottom: 26px;
+  border-top: 1px solid $line-soft;
+  border-bottom: 1px solid $line;
+}
+
+.dl-blog__rubrique {
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $muted;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+
+  &:hover {
+    color: $text;
+  }
+
+  &.is-active {
+    color: $violet-electric;
+    border-bottom-color: $violet-electric;
+  }
+}
+
+.dl-blog__kicker {
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: $magenta;
+}
+
+.dl-blog__front {
+  display: grid;
+  gap: 26px;
+  padding-bottom: 26px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid $line;
+
+  @include lg {
+    grid-template-columns: 1.7fr 1fr;
+  }
+}
+
+.dl-blog__une-story {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  color: inherit;
+  text-decoration: none;
+
+  h2 {
+    @include display(clamp(1.5rem, 3.4vw, 2.4rem));
+    line-height: 1.2;
+    max-width: 24ch;
+  }
+
+  &:hover h2 {
+    color: $violet-electric;
+  }
+
+  // L'image de une ouvre l'article, comme en presse.
+  img {
+    order: -1;
+    width: 100%;
+    max-height: 400px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid $line;
+  }
+}
+
+.dl-blog__une-excerpt {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: $muted;
+}
+
+.dl-blog__briefs {
+  display: grid;
+  gap: 0;
+  align-content: start;
+
+  @include lg {
+    border-left: 1px solid $line-soft;
+    padding-left: 26px;
+  }
+}
+
+.dl-blog__brief {
+  display: grid;
+  gap: 8px;
+  padding: 18px 0;
+  color: inherit;
+  text-decoration: none;
+
+  & + & {
+    border-top: 1px solid $line-soft;
+  }
+
+  h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  &:hover h3 {
+    color: $violet-electric;
+  }
+
+  p {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: $muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.dl-blog__edition-title {
+  @include display(1.05rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid $line;
+}
+
+.dl-blog__columns {
+  display: grid;
+  gap: 26px;
+
+  @include md {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 34px;
+  }
+}
+
+.dl-blog__story {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding-bottom: 22px;
+  border-bottom: 1px solid $line-soft;
+  color: inherit;
+  text-decoration: none;
+
+  h3 {
+    font-size: 1.12rem;
+    line-height: 1.35;
+  }
+
+  &:hover h3 {
+    color: $violet-electric;
+  }
+
+  &:hover img {
+    border-color: $violet;
+  }
+
+  img {
+    width: 100%;
+    max-height: 180px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid $line-soft;
+    order: -1;
+    transition: border-color $transition;
+  }
+
+  p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: $muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+// ===== Corps d'article « journal » : lettrine, images flottées, vidéos =====
+.dl-article__content--journal {
+  > p:first-of-type::first-letter {
+    @include display(3.1em);
+    float: left;
+    line-height: 0.82;
+    padding: 4px 10px 0 0;
+    color: $violet-electric;
+  }
+
+  // le texte s'enroule autour des images left/right (voir MarkdownImg)
+  &::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+}
+
+.dl-article__img {
+  display: block;
+  margin: 18px auto;
+
+  img {
+    width: 100%;
+    border-radius: 6px;
+  }
+
+  &--center {
+    max-width: 720px;
+  }
+
+  @include md {
+    &--left,
+    &--right {
+      width: min(46%, 380px);
+      margin-top: 6px;
+      margin-bottom: 10px;
+    }
+
+    &--left {
+      float: left;
+      margin-right: 22px;
+    }
+
+    &--right {
+      float: right;
+      margin-left: 22px;
+    }
+  }
+}
+
+.dl-article__caption {
+  display: block;
+  padding-top: 6px;
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  color: $muted;
+  border-bottom: 1px solid $line-soft;
+  padding-bottom: 8px;
+}
+
+.dl-article__video {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin: 22px auto;
+  aspect-ratio: 16 / 9;
+  clear: both;
+
+  iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid $line;
+    border-radius: 8px;
+  }
+}
+
+// ===== Features presse (itération DEC-079) =====
+
+// Barre de progression de lecture — fixée sous le bord haut.
+.dl-article__progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 300;
+  background: rgba(139, 47, 245, 0.12);
+
+  i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, $violet, $magenta);
+    transition: width 0.1s linear;
+  }
+}
+
+// Ticker « dernière minute »
+.dl-blog__ticker {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 26px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  overflow: hidden;
+  background: $surface;
+}
+
+.dl-blog__ticker-label {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #06040b;
+  background: linear-gradient(90deg, $violet, $magenta);
+  white-space: nowrap;
+}
+
+.dl-blog__ticker-viewport {
+  overflow: hidden;
+  flex-grow: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+
+.dl-blog__ticker-track {
+  display: inline-flex;
+  gap: 44px;
+  padding-left: 24px;
+  white-space: nowrap;
+  animation: dl-ticker 55s linear infinite;
+
+  a {
+    color: $muted;
+    font-size: 0.88rem;
+    text-decoration: none;
+
+    em {
+      font-style: normal;
+      font-family: $font-mono;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: $magenta;
+      margin-right: 8px;
+    }
+
+    &:hover {
+      color: $text;
+    }
+  }
+
+  // Pause au survol — on peut cliquer tranquillement.
+  .dl-blog__ticker:hover & {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes dl-ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+// Les plus lus — classement à gros numéros
+.dl-blog__mostread {
+  margin-top: 10px;
+  padding-top: 16px;
+  border-top: 3px double $line;
+}
+
+.dl-blog__mostread-title {
+  @include display(0.95rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.dl-blog__mostread ol {
+  list-style: none;
+  display: grid;
+
+  li + li {
+    border-top: 1px solid $line-soft;
+  }
+
+  a {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 12px 0;
+    color: $muted;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+
+    &:hover {
+      color: $text;
+    }
+  }
+}
+
+.dl-blog__mostread-rank {
+  @include display(1.6rem);
+  line-height: 1;
+  background: linear-gradient(180deg, $violet-electric, $magenta);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  flex-shrink: 0;
+  min-width: 26px;
+}
+
+// Sommaire automatique (rail)
+.dl-article__toc {
+  display: grid;
+  gap: 4px;
+
+  h2 {
+    @include display(1.05rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-bottom: 10px;
+    border-bottom: 1px solid $line;
+  }
+
+  ol {
+    list-style: none;
+    display: grid;
+    counter-reset: toc;
+
+    li {
+      counter-increment: toc;
+
+      & + li {
+        border-top: 1px solid $line-soft;
+      }
+    }
+
+    a {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      color: $muted;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      text-decoration: none;
+
+      &::before {
+        content: counter(toc, decimal-leading-zero);
+        font-family: $font-mono;
+        font-size: 0.78rem;
+        color: $violet-electric;
+        flex-shrink: 0;
+        padding-top: 2px;
+      }
+
+      &:hover {
+        color: $text;
+      }
+    }
+  }
+}
+
+// Les ancres du sommaire ne doivent pas se cacher sous le header fixe.
+.dl-article__content h2 {
+  scroll-margin-top: 120px;
+}
+
+// Navigation précédent / suivant
+.dl-article__pn {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dl-article__pn-card {
+  display: grid;
+  gap: 6px;
+  padding: 16px 18px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: $surface;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color $transition;
+
+  &:hover {
+    border-color: $violet;
+  }
+
+  span {
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $magenta;
+  }
+
+  strong {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  &.is-next {
+    text-align: right;
+    justify-items: end;
+  }
+}
+
+// Exergues : les citations deviennent des pull quotes de presse.
+.dl-article__content--journal blockquote {
+  border-left: none;
+  position: relative;
+  margin: 10px 0;
+  padding: 18px 24px 18px 56px;
+  background: rgba(139, 47, 245, 0.07);
+  border-radius: 10px;
+  font-size: 1.18em;
+  line-height: 1.6;
+  font-style: italic;
+  color: $text;
+
+  &::before {
+    content: "“";
+    position: absolute;
+    left: 16px;
+    top: 2px;
+    font-family: Georgia, serif;
+    font-size: 3.4rem;
+    line-height: 1.2;
+    color: $violet-electric;
+  }
+}
+
+// ===== Archives, sélection de la rédaction, encart newsletter (DEC-079) =====
+.dl-blog__archives {
+  margin-left: auto;
+  max-width: 220px;
+  padding: 6px 12px;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $muted;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 8px;
+  cursor: pointer;
+
+  &:hover {
+    color: $text;
+    border-color: $violet;
+  }
+}
+
+.dl-blog__archive-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  color: $muted;
+  font-size: 0.9rem;
+
+  button {
+    background: none;
+    border: none;
+    color: $magenta;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}
+
+.dl-blog__selection {
+  margin-bottom: 26px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid $line;
+}
+
+.dl-blog__selection-title {
+  @include display(1rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $magenta;
+  margin-bottom: 14px;
+}
+
+.dl-blog__selection-row {
+  display: grid;
+  gap: 16px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 1fr);
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+
+  // barre de défilement discrète
+  scrollbar-width: thin;
+  scrollbar-color: rgba(162, 75, 255, 0.4) transparent;
+}
+
+.dl-blog__selection-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  color: inherit;
+  text-decoration: none;
+  scroll-snap-align: start;
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid $line;
+    transition: border-color $transition;
+  }
+
+  h3 {
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+
+  &:hover h3 {
+    color: $violet-electric;
+  }
+
+  &:hover img {
+    border-color: $violet;
+  }
+}
+
+.dl-blog__nl {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  margin: 30px 0;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: $radius-card;
+  border: 1px solid $line;
+  background: linear-gradient(120deg, rgba(139, 47, 245, 0.16), rgba(232, 121, 249, 0.06));
+
+  @include lg {
+    grid-template-columns: 1.3fr 1fr;
+  }
+
+  h2 {
+    @include display(1.2rem);
+    margin-bottom: 6px;
+  }
+
+  p {
+    color: $muted;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+}
+
+.dl-blog__nl-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  input {
+    flex: 1 1 220px;
+  }
+}
+
+// ===== La boîte à outils du DJ (passerelle Ressources, DEC-078) =====
+.dl-article__toolbox {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: $radius-card;
+  border: 1px solid $line;
+  background: $surface;
+
+  h2 {
+    @include display(1rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  ul {
+    list-style: none;
+    display: grid;
+  }
+
+  li {
+    padding: 10px 0;
+
+    & + li {
+      border-top: 1px solid $line-soft;
+    }
+
+    a {
+      display: grid;
+      gap: 2px;
+      color: inherit;
+      text-decoration: none;
+
+      &:hover strong {
+        color: $violet-electric;
+      }
+    }
+
+    strong {
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    span {
+      font-family: $font-mono;
+      font-size: 0.74rem;
+      color: $muted;
+    }
+
+    &.is-locked {
+      display: grid;
+      gap: 2px;
+      opacity: 0.75;
+    }
+  }
+}
+
+.dl-article__toolbox-cta {
+  color: $magenta;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }

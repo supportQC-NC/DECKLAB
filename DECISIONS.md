@@ -855,6 +855,36 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Alternatives envisagées** : suppression sèche des 4 outils sans redirections (rejeté : liens morts, perte SEO) ; conservation en l'état (rejeté : crédibilité face aux DJs équipés) ; export Serato crates (reporté à l'app desktop, §4.3 — format binaire propriétaire).
 - **Statut** : Validée
 
+### DEC-078 — Module Ressources (bibliothèque de liens réservée aux abonnés)
+
+- **Date** : 2026-12-30
+- **Contexte** : Demande du propriétaire : un module où les admins publient des ressources (liens) avec badges, classées par thèmes (tuto Rekordbox, tuto scratch, sites de musique/mashups…), où les utilisateurs proposent des ressources publiées seulement après validation admin, réservé aux comptes payants. Quatre arbitrages posés en questions et tranchés par le propriétaire.
+- **Décision retenue** :
+  1. **Accès** : tout abonnement actif (academy, dj_plus, dj_pro) + staff (middleware `requirePaid`). Les **propositions** sont réservées aux mêmes comptes (max 5 en attente par utilisateur, anti-spam).
+  2. **Modèles** : `ResourceLinkModel` (titre, url, description, thème, badges, statut pending/approved/rejected, proposedBy/moderatedBy, compteur de clics, unicité d'URL sur les publiées) et `ResourceTagModel` (kind theme|badge, noms FR/EN, slug, couleur, ordre) — **distincts de `ResourceModel`** (annuaire Music Discovery, qui reste gratuit et séparé).
+  3. **API** `/api/resources` : liste filtrable (thème, badge, recherche, tri récents/populaires, pagination), meta, proposition, mes propositions, clic ; admin : CRUD, modération approve/reject avec motif (notification à l'auteur), CRUD thèmes/badges (thème utilisé = suppression bloquée ; badge supprimé = retiré des ressources). Tout est journalisé (AdminLog) ; les admins sont notifiés des nouvelles propositions.
+  4. **Frontend** : `/resources` (portes connexion/abonnement, chips thèmes, badges colorés filtrants, recherche, tri, cartes avec domaine, pagination, formulaire de proposition, suivi « Mes propositions » avec motif de refus) ; `/admin/resources` (modération + CRUD + onglet Thèmes & badges) ; entrée sidebar admin et lien footer.
+  5. **Seed** `npm run resources:seed` : 9 thèmes et 7 badges de départ (upsert, n'écrase jamais).
+- **Alternatives envisagées** : fusion dans Music Discovery (rejetée par le propriétaire — Discovery reste l'annuaire gratuit de téléchargements) ; étiquettes libres (rejetée — badges prédéfinis pour la cohérence) ; propositions ouvertes aux comptes gratuits (rejetée).
+- **Statut** : Validée
+
+### DEC-079 — Blog en mode « média DeckLab » (articles de presse partageables)
+
+- **Date** : 2026-12-30
+- **Contexte** : Demande du propriétaire : le blog devient le média de DeckLab — articles façon presse, partageables sur Facebook/X/etc., accessible gratuitement, porte d'entrée marketing de la plateforme.
+- **Décision retenue** :
+  1. **ShareBar** réutilisable (Facebook, X, WhatsApp, LinkedIn, Telegram, copie du lien, partage natif mobile) — zéro dépendance, URLs d'intention officielles.
+  2. **Article façon presse** : chapo (extrait mis en avant), signature « Par X · date · N min de lecture », partage en tête et en fin d'article, bloc « À lire aussi » (3 articles de la même catégorie), encart d'inscription pour les visiteurs non connectés (porte d'entrée).
+  3. **Liste du blog** : « À la une » — premier article en vedette pleine largeur (page 1, sans filtre).
+  4. **SEO partage** : `og:type article` sur les pages article (les balises OG titre/description/image et twitter:card existaient déjà — DEC-062).
+  5. Le blog **reste gratuit** (aucun changement d'accès).
+  6. **Maquette « journal d'actu »** (itération propriétaire « comme un vrai journal ») : manchette datée à filets doubles, barre de rubriques façon presse, une + colonne de brèves, « Le reste de l'édition » en colonnes à filets, lettrine sur le premier paragraphe des articles.
+  7. **Mise en page riche dans le Markdown** (sans HTML brut, XSS impossible) : `![video](lien YouTube/Vimeo)` → lecteur intégré (youtube-nocookie) ; `![légende|left]`, `|right`, `|center` → images flottées avec texte autour et légende de presse.
+  8. **Règle éditoriale** (propriétaire) : les techniques de mix ne vont PAS dans le blog — elles vivent dans la DJ Academy (le cours « Stems & Live Remix » couvre déjà le sujet). Le blog = actus, portraits, business, culture, guides.
+  9. **9 vrais articles de lancement seedés** (`npm run blog:seed`, upsert par slug, FR + EN) dont 3 d'actualité sourcés sur le web le 2026-12-30 : portrait d'Elfigo (prodige de 15 ans, faits vérifiés sur elfigo.eu + presse, 2 vidéos YouTube réelles intégrées), le clash John Summit / Charli xcx aux nominations des Grammys 2027, et le message de Noël de Solomun sur l'IA (« Christmas in Bed 2026 »).
+- **Alternatives envisagées** : SDK de partage tiers (rejeté — URLs d'intention suffisent, zéro dépendance ni tracking) ; compteurs de partages (reporté — nécessite des APIs tierces) ; HTML brut dans le Markdown pour la mise en page (rejeté — rehype-raw rouvrirait le risque XSS, la syntaxe d'extension d'images suffit).
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

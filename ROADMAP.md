@@ -529,6 +529,9 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Pont Analyseur de bibliothèque → AI Set Builder (pré-remplissage des titres analysés) (DEC-077) | À valider |
 | Export Rekordbox XML depuis le Music Library Manager (DEC-077) | À valider |
 | Export Serato crates (app desktop §4.3, format propriétaire) (DEC-077) | Reporté |
+| Module Ressources /resources : liens par thèmes + badges, propositions validées par admin, réservé abonnés (DEC-078) | À valider |
+| Admin Ressources : modération, CRUD, thèmes & badges (DEC-078) | À valider |
+| Blog mode média : une, chapo, temps de lecture, partage social, à lire aussi, encart inscription, og:type article (DEC-079) | À valider |
 
 ### Transverse — Internationalisation
 

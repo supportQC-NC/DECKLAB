@@ -286,6 +286,17 @@ const AdminArticlesScreen = () => {
                     <td>{article.category?.nameFr || "—"}</td>
                     <td>{article.views}</td>
                     <td>
+                      {/* Épingle « sélection de la rédaction » (DEC-079) */}
+                      <button
+                        type="button"
+                        className={`dl-pill${article.isFeatured ? " dl-pill--ok" : ""}`}
+                        title={t("admin.articles.featureHint")}
+                        onClick={() =>
+                          updateArticle({ id: article._id, isFeatured: !article.isFeatured })
+                        }
+                      >
+                        {article.isFeatured ? "★" : "☆"}
+                      </button>{" "}
                       <button
                         type="button"
                         className="dl-pill"

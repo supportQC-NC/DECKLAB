@@ -13,7 +13,8 @@
     "djs": "DJs",
     "pros": "Venues",
     "pricing": "Plans",
-    "blog": "Blog"
+    "blog": "Blog",
+    "resources": "Resources"
   },
   "hero": {
     "eyebrow": "The international DJ platform",
@@ -462,7 +463,8 @@
       "discovery": "Discovery",
       "reviews": "Reviews",
       "newsletter": "Newsletter",
-      "contests": "Contests"
+      "contests": "Contests",
+      "resources": "Resources"
     },
     "navGroups": {
       "pilot": "Overview",
@@ -548,7 +550,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "empty": "No articles yet.",
-      "confirmDelete": "Permanently delete the article “{{title}}”? This cannot be undone."
+      "confirmDelete": "Permanently delete the article “{{title}}”? This cannot be undone.",
+      "featureHint": "Pin to \"Editors' picks\""
     },
     "categories": {
       "nameFr": "Name (French)",
@@ -565,7 +568,39 @@
     "all": "All",
     "empty": "No published articles yet — come back soon!",
     "notFound": "Article not found or unpublished.",
-    "back": "Back to the blog"
+    "back": "Back to the blog",
+    "une": "Featured",
+    "byline": "By {{author}} · {{date}} · {{minutes}} min read",
+    "shareEnd": "Enjoyed this article? Pass it on.",
+    "related": "Also worth reading",
+    "promo": {
+      "title": "DeckLab — the DJs' platform",
+      "text": "Training, pro tools, a worldwide venue map and booking: the whole DJ ecosystem in one place. Signing up is free.",
+      "cta": "Create my free account",
+      "plans": "See the plans"
+    },
+    "more": "The rest of the edition",
+    "ticker": "Breaking",
+    "mostRead": "Most read",
+    "readMin": "{{minutes}} min",
+    "toc": "In this article",
+    "prevArticle": "Previous article",
+    "nextArticle": "Next article",
+    "views": "{{count}} reads",
+    "archives": "Archives",
+    "archiveNote": "{{month}} edition",
+    "archiveClear": "Back to today's edition",
+    "selection": "Editors' picks",
+    "nl": {
+      "title": "The best of DeckLab, in your inbox",
+      "text": "New articles, new courses, new tools — an occasional email, one-click unsubscribe."
+    },
+    "toolbox": {
+      "title": "The DJ's toolbox",
+      "browse": "Browse the full Resources library",
+      "locked": "The Resources library (tutorials, music sites, mashups…) is for DeckLab subscribers.",
+      "discover": "Discover Resources"
+    }
   },
   "venues": {
     "types": {
@@ -2331,5 +2366,95 @@
   "notfound": {
     "text": "This track doesn't exist — the record moved crates.",
     "home": "Back home"
+  },
+  "resources": {
+    "title": "Resources",
+    "subtitle": "The subscribers' reference library: Rekordbox and Serato tutorials, scratch, music sites, mashups and acapellas — curated and approved by the DeckLab team.",
+    "paidOnly": "Subscribers only — every paid plan unlocks it.",
+    "gate": {
+      "f1": "Hundreds of links sorted by theme: tutorials, scratch, production, career…",
+      "f2": "The best music, mashup and acapella sites",
+      "f3": "Clear badges: Free, Video, FR/EN, Must-have…",
+      "f4": "Submit your finds — approved by an admin before going live"
+    },
+    "searchPlaceholder": "Search resources…",
+    "themes": "Themes",
+    "badges": "Badges",
+    "allThemes": "All themes",
+    "sortRecent": "Recent",
+    "sortPopular": "Popular",
+    "empty": "No resource matches these filters.",
+    "prev": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} / {{pages}}",
+    "proposeButton": "Suggest a resource",
+    "proposeHint": "Know a site or tutorial that belongs here? Share it.",
+    "proposeTitle": "Suggest a resource",
+    "mineTitle": "My suggestions",
+    "status": {
+      "pending": "Pending",
+      "approved": "Published",
+      "rejected": "Declined"
+    },
+    "form": {
+      "title": "Resource title",
+      "url": "https://…",
+      "description": "Why is this resource useful? (optional)",
+      "theme": "Theme",
+      "submit": "Send suggestion",
+      "reviewNote": "Your suggestion will be reviewed by an admin before appearing in the library."
+    },
+    "admin": {
+      "hint": "Subscriber suggestions arrive as “Pending”: approve them, decline them (with a reason), or create published resources directly. Themes and badges are managed in the second tab.",
+      "tabLinks": "Resources",
+      "tabTags": "Themes & badges",
+      "all": "All",
+      "create": "New resource",
+      "createTag": "New theme / badge",
+      "kindTheme": "Theme",
+      "kindBadge": "Badge",
+      "nameFr": "Name (FR)",
+      "nameEn": "Name (EN)",
+      "color": "Color",
+      "order": "Order",
+      "proposedBy": "Suggested by",
+      "approve": "Publish",
+      "reject": "Decline",
+      "rejectReason": "Reason for declining (visible to the author):",
+      "empty": "No resource for this filter.",
+      "confirmDelete": "Delete “{{title}}”?",
+      "confirmDeleteTag": "Delete “{{name}}”?",
+      "brokenFlag": "Reported as dead link by subscribers — fixing the URL resets the counter",
+      "tabCollections": "Collections",
+      "createCollection": "New collection",
+      "descFr": "Description (FR)",
+      "descEn": "Description (EN)",
+      "published": "Published",
+      "checkLinks": "Check links",
+      "pickHint": "⭐ Resource of the week (only one at a time)",
+      "autoDeadFlag": "Dead link detected by the automatic check (status {{status}})"
+    },
+    "mySelection": "My picks",
+    "favToggle": "Add to my picks",
+    "brokenButton": "Report a dead link",
+    "brokenConfirm": "Report “{{title}}” as a dead link?",
+    "weeklyPick": "Resource of the week",
+    "sortFavorites": "Favorites",
+    "collectionBack": "All resources",
+    "collectionCount": "{{count}} resources"
+  },
+  "share": {
+    "label": "Share",
+    "native": "Share…",
+    "on": "Share on {{network}}",
+    "copy": "Copy link",
+    "copied": "Link copied!",
+    "networks": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "linkedin": "LinkedIn",
+      "telegram": "Telegram"
+    }
   }
 }

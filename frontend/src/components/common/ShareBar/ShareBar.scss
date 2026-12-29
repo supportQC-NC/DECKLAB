@@ -1,0 +1,51 @@
+// ShareBar.scss — barre de partage social (blog « média DeckLab »).
+@use "../../../styles/variables" as *;
+
+.dl-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &__label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $muted;
+    margin-right: 4px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid $line;
+    background: $surface;
+    color: $text;
+    font-size: 1.15rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform $transition, border-color $transition, color $transition;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: $violet;
+      color: $violet-electric;
+    }
+
+    &--copy.is-ok {
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+  }
+
+  &__feedback {
+    font-size: 0.8rem;
+    color: #22c55e;
+    min-width: 0;
+  }
+}

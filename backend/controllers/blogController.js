@@ -33,17 +33,37 @@ const getPublishedArticles = asyncHandler(async (req, res) => {
     filter.category = category ? category._id : null;
   }
 
+  // Archives mensuelles : ?month=AAAA-MM (mode média DEC-079).
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(req.query.month || "")) {
+    const [y, m] = req.query.month.split("-").map(Number);
+    filter.publishedAt = { $gte: new Date(y, m - 1, 1), $lt: new Date(y, m, 1) };
+  }
+
+  // Sélection de la rédaction : ?featured=1 (articles épinglés par l'admin).
+  if (req.query.featured === "1") {
+    filter.isFeatured = true;
+  }
+
+  // Tri « Les plus lus » (mode média DEC-079) : ?sort=views.
+  const sortSpec =
+    req.query.sort === "views" ? { views: -1, publishedAt: -1 } : { publishedAt: -1 };
+
   const total = await Article.countDocuments(filter);
   const articles = await Article.find(filter)
-    .select("-content")
     .populate("category", "nameFr nameEn slug")
     .populate("author", "name")
-    .sort({ publishedAt: -1 })
+    .sort(sortSpec)
     .skip((page - 1) * PAGE_SIZE)
     .limit(PAGE_SIZE);
 
   res.json({
-    articles: articles.map((article) => localizeArticle(article, req.query.lang)),
+    articles: articles.map((article) => {
+      const localized = localizeArticle(article, req.query.lang);
+      // Temps de lecture (~200 mots/min) calculé serveur, contenu non envoyé.
+      const words = String(localized.content || "").split(/\s+/).filter(Boolean).length;
+      const { content, ...rest } = localized;
+      return { ...rest, readingMinutes: Math.max(1, Math.round(words / 200)) };
+    }),
     page,
     pages: Math.ceil(total / PAGE_SIZE) || 1,
     total,
@@ -56,6 +76,24 @@ const getPublishedArticles = asyncHandler(async (req, res) => {
 const getPublicCategories = asyncHandler(async (req, res) => {
   const categories = await Category.find().sort({ nameFr: 1 });
   res.json(categories);
+});
+
+// @desc    Archives mensuelles : mois disponibles + nombre d'articles
+// @route   GET /api/blog/archives
+// @access  Public
+const getBlogArchives = asyncHandler(async (req, res) => {
+  const months = await Article.aggregate([
+    { $match: { status: "published", publishedAt: { $ne: null } } },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m", date: "$publishedAt" } },
+        count: { $sum: 1 },
+      },
+    },
+    { $sort: { _id: -1 } },
+    { $limit: 36 }, // 3 ans d'archives au menu, large
+  ]);
+  res.json(months.map((m) => ({ month: m._id, count: m.count })));
 });
 
 // @desc    Lecture d'un article publié (incrémente les vues)
@@ -112,6 +150,7 @@ const applyArticleBody = (article, body) => {
   fields.forEach((f) => {
     if (body[f] !== undefined) article[f] = body[f];
   });
+  if (body.isFeatured !== undefined) article.isFeatured = Boolean(body.isFeatured);
   if (body.category !== undefined) article.category = body.category || null;
   if (body.status !== undefined && ["draft", "published"].includes(body.status)) {
     if (body.status === "published" && article.status !== "published") {
@@ -253,6 +292,7 @@ export {
   translateArticleAdmin,
   getPublishedArticles,
   getPublicCategories,
+  getBlogArchives,
   getArticleBySlug,
   getAdminArticles,
   createArticle,

@@ -19,6 +19,7 @@ const Footer = () => {
     { href: "/academy", label: t("modules.academy.title") },
     { href: "/tools", label: t("modules.tools.title") },
     { href: "/library", label: t("modules.library.title") },
+    { href: "/resources", label: t("resources.title") },
     { href: "/map", label: t("modules.map.title") },
     { href: "/booking", label: t("modules.booking.title") },
   ];

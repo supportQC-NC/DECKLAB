@@ -8,15 +8,19 @@ export const blogApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     // ===== Public =====
     getArticles: builder.query({
-      query: ({ page = 1, category = "", lang = "" } = {}) => ({
+      query: ({ page = 1, category = "", lang = "", sort = "", month = "", featured = "" } = {}) => ({
         url: BLOG_URL,
-        params: { page, category, lang },
+        params: { page, category, lang, sort, month, featured },
       }),
       providesTags: ["Articles"],
     }),
     getBlogCategories: builder.query({
       query: () => ({ url: `${BLOG_URL}/categories` }),
       providesTags: ["Categories"],
+    }),
+    getBlogArchives: builder.query({
+      query: () => ({ url: `${BLOG_URL}/archives` }),
+      providesTags: ["Articles"],
     }),
     // Accepte un slug seul (FR) ou { slug, lang } — traduction (IDEA-026).
     getArticle: builder.query({
@@ -92,6 +96,7 @@ export const blogApiSlice = apiSlice.injectEndpoints({
 export const {
   useGetArticlesQuery,
   useGetBlogCategoriesQuery,
+  useGetBlogArchivesQuery,
   useGetArticleQuery,
   useGetAdminArticlesQuery,
   useCreateArticleMutation,

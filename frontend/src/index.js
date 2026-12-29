@@ -91,6 +91,7 @@ const router = createBrowserRouter(
         <Route path="tools/loudness" element={L(() => import("./screens/tools/LoudnessTool"))} />
         <Route path="tools/fee" element={L(() => import("./screens/tools/FeeTool"))} />
         <Route path="tools/library" element={L(() => import("./screens/tools/LibraryTool"))} />
+        <Route path="resources" element={L(() => import("./screens/resources/ResourcesScreen"))} />
         <Route path="market" element={L(() => import("./screens/market/MarketScreen"))} />
         <Route
           path="market/:id"
@@ -148,6 +149,7 @@ const router = createBrowserRouter(
             <Route path="plans" element={L(() => import("./screens/admin/AdminPlansScreen"))} />
             <Route path="courses" element={L(() => import("./screens/admin/AdminCoursesScreen"))} />
             <Route path="discovery" element={L(() => import("./screens/admin/AdminDiscoveryScreen"))} />
+            <Route path="resources" element={L(() => import("./screens/admin/AdminResourcesScreen"))} />
             <Route path="settings" element={L(() => import("./screens/admin/AdminSettingsScreen"))} />
             <Route path="logs" element={L(() => import("./screens/admin/AdminLogsScreen"))} />
           </Route>

@@ -20,6 +20,7 @@ import {
   RiStarSmileLine,
   RiMailSendLine,
   RiTrophyLine,
+  RiBookmark3Line,
 } from "react-icons/ri";
 import "./AdminLayout.scss";
 
@@ -37,6 +38,7 @@ const GROUPS = [
       { to: "/admin/categories", key: "admin.nav.categories", Icon: RiPriceTag3Line },
       { to: "/admin/courses", key: "admin.nav.courses", Icon: RiGraduationCapLine },
       { to: "/admin/discovery", key: "admin.nav.discovery", Icon: RiCompassDiscoverLine },
+      { to: "/admin/resources", key: "admin.nav.resources", Icon: RiBookmark3Line },
       { to: "/admin/contests", key: "admin.nav.contests", Icon: RiTrophyLine },
     ],
   },

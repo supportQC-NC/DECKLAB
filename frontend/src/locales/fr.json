@@ -13,7 +13,8 @@
     "djs": "DJs",
     "pros": "Établissements",
     "pricing": "Offres",
-    "blog": "Blog"
+    "blog": "Blog",
+    "resources": "Ressources"
   },
   "hero": {
     "eyebrow": "Plateforme internationale pour DJs",
@@ -462,7 +463,8 @@
       "discovery": "Discovery",
       "reviews": "Avis",
       "newsletter": "Newsletter",
-      "contests": "Concours"
+      "contests": "Concours",
+      "resources": "Ressources"
     },
     "navGroups": {
       "pilot": "Pilotage",
@@ -548,7 +550,8 @@
       "save": "Enregistrer",
       "cancel": "Annuler",
       "empty": "Aucun article pour le moment.",
-      "confirmDelete": "Supprimer définitivement l'article « {{title}} » ? Cette action est irréversible."
+      "confirmDelete": "Supprimer définitivement l'article « {{title}} » ? Cette action est irréversible.",
+      "featureHint": "Épingler dans « La sélection de la rédaction »"
     },
     "categories": {
       "nameFr": "Nom (français)",
@@ -565,7 +568,39 @@
     "all": "Tout",
     "empty": "Aucun article publié pour le moment — revenez bientôt !",
     "notFound": "Article introuvable ou non publié.",
-    "back": "Retour au blog"
+    "back": "Retour au blog",
+    "une": "À la une",
+    "byline": "Par {{author}} · {{date}} · {{minutes}} min de lecture",
+    "shareEnd": "Cet article vous a plu ? Faites-le tourner.",
+    "related": "À lire aussi",
+    "promo": {
+      "title": "DeckLab — la plateforme des DJs",
+      "text": "Formations, outils pro, carte mondiale des établissements et booking : tout l'écosystème DJ au même endroit. L'inscription est gratuite.",
+      "cta": "Créer mon compte gratuit",
+      "plans": "Voir les offres"
+    },
+    "more": "Le reste de l'édition",
+    "ticker": "Dernière minute",
+    "mostRead": "Les plus lus",
+    "readMin": "{{minutes}} min",
+    "toc": "Sommaire",
+    "prevArticle": "Article précédent",
+    "nextArticle": "Article suivant",
+    "views": "{{count}} lectures",
+    "archives": "Archives",
+    "archiveNote": "Édition de {{month}}",
+    "archiveClear": "Revenir à l'édition du jour",
+    "selection": "La sélection de la rédaction",
+    "nl": {
+      "title": "Le meilleur de DeckLab, dans votre boîte mail",
+      "text": "Nouveaux articles, nouveaux cours, nouveaux outils — un e-mail de temps en temps, désinscription en un clic."
+    },
+    "toolbox": {
+      "title": "La boîte à outils du DJ",
+      "browse": "Toute la bibliothèque Ressources",
+      "locked": "La bibliothèque Ressources (tutos, sites de musique, mashups…) est réservée aux abonnés DeckLab.",
+      "discover": "Découvrir les Ressources"
+    }
   },
   "venues": {
     "types": {
@@ -2331,5 +2366,95 @@
   "notfound": {
     "text": "Cette piste n'existe pas — le morceau a changé de bac.",
     "home": "Retour à l'accueil"
+  },
+  "resources": {
+    "title": "Ressources",
+    "subtitle": "La bibliothèque de référence des abonnés : tutos Rekordbox et Serato, scratch, sites de musique, mashups et acapellas — sélectionnés et validés par l'équipe DeckLab.",
+    "paidOnly": "Réservé aux abonnés DeckLab — tous les plans y donnent accès.",
+    "gate": {
+      "f1": "Des centaines de liens triés par thème : tutos, scratch, production, carrière…",
+      "f2": "Les meilleurs sites de musique, mashups et acapellas",
+      "f3": "Des badges clairs : Gratuit, Vidéo, FR/EN, Incontournable…",
+      "f4": "Proposez vos trouvailles — validées par un admin avant publication"
+    },
+    "searchPlaceholder": "Rechercher une ressource…",
+    "themes": "Thèmes",
+    "badges": "Badges",
+    "allThemes": "Tous les thèmes",
+    "sortRecent": "Récentes",
+    "sortPopular": "Populaires",
+    "empty": "Aucune ressource ne correspond à ces filtres.",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {{page}} / {{pages}}",
+    "proposeButton": "Proposer une ressource",
+    "proposeHint": "Vous connaissez un site ou un tuto qui mérite sa place ici ? Partagez-le.",
+    "proposeTitle": "Proposer une ressource",
+    "mineTitle": "Mes propositions",
+    "status": {
+      "pending": "En attente",
+      "approved": "Publiée",
+      "rejected": "Refusée"
+    },
+    "form": {
+      "title": "Titre de la ressource",
+      "url": "https://…",
+      "description": "En quoi cette ressource est utile ? (optionnel)",
+      "theme": "Thème",
+      "submit": "Envoyer la proposition",
+      "reviewNote": "Votre proposition sera vérifiée par un admin avant d'apparaître dans la bibliothèque."
+    },
+    "admin": {
+      "hint": "Les propositions des abonnés arrivent « En attente » : validez-les, refusez-les (avec un motif), ou créez directement des ressources publiées. Les thèmes et badges se gèrent dans le second onglet.",
+      "tabLinks": "Ressources",
+      "tabTags": "Thèmes & badges",
+      "all": "Toutes",
+      "create": "Nouvelle ressource",
+      "createTag": "Nouveau thème / badge",
+      "kindTheme": "Thème",
+      "kindBadge": "Badge",
+      "nameFr": "Nom (FR)",
+      "nameEn": "Nom (EN)",
+      "color": "Couleur",
+      "order": "Ordre",
+      "proposedBy": "Proposée par",
+      "approve": "Publier",
+      "reject": "Refuser",
+      "rejectReason": "Motif du refus (visible par l'auteur) :",
+      "empty": "Aucune ressource pour ce filtre.",
+      "confirmDelete": "Supprimer « {{title}} » ?",
+      "confirmDeleteTag": "Supprimer « {{name}} » ?",
+      "brokenFlag": "Signalé comme lien mort par des abonnés — corriger l'URL remet le compteur à zéro",
+      "tabCollections": "Collections",
+      "createCollection": "Nouvelle collection",
+      "descFr": "Description (FR)",
+      "descEn": "Description (EN)",
+      "published": "Publiée",
+      "checkLinks": "Vérifier les liens",
+      "pickHint": "⭐ Ressource de la semaine (une seule à la fois)",
+      "autoDeadFlag": "Lien mort détecté par la vérification automatique (statut {{status}})"
+    },
+    "mySelection": "Ma sélection",
+    "favToggle": "Ajouter à ma sélection",
+    "brokenButton": "Signaler un lien mort",
+    "brokenConfirm": "Signaler « {{title}} » comme lien mort ?",
+    "weeklyPick": "La ressource de la semaine",
+    "sortFavorites": "Favoris",
+    "collectionBack": "Toutes les ressources",
+    "collectionCount": "{{count}} ressources"
+  },
+  "share": {
+    "label": "Partager",
+    "native": "Partager…",
+    "on": "Partager sur {{network}}",
+    "copy": "Copier le lien",
+    "copied": "Lien copié !",
+    "networks": {
+      "facebook": "Facebook",
+      "x": "X",
+      "whatsapp": "WhatsApp",
+      "linkedin": "LinkedIn",
+      "telegram": "Telegram"
+    }
   }
 }

@@ -85,6 +85,7 @@ export const metaForPath = async (path) => {
         title: `${article.title} | ${SITE_NAME}`,
         desc: article.excerpt || DEFAULT_DESC,
         image: article.coverImage,
+        type: "article", // og:type presse (DEC-079) — meilleures cartes de partage
       };
     }
   }
@@ -140,22 +141,32 @@ export const metaForPath = async (path) => {
   return null;
 };
 
+// Image de partage par défaut — carte DeckLab (DEC-079) : tout partage sur
+// les réseaux porte la marque, même sans visuel dédié.
+const DEFAULT_OG_IMAGE = "/uploads/blog/covers/decklab-og.png";
+
 // Injecte les balises dans le HTML du build (remplace le <title> CRA).
 export const injectMeta = (html, meta, requestUrl) => {
   const title = escapeHtml(meta?.title || STATIC_META["/"].title);
   const desc = escapeHtml(meta?.desc || DEFAULT_DESC);
-  const image = meta?.image
-    ? escapeHtml(new URL(meta.image, requestUrl).href)
-    : "";
+  // Facebook/X n'acceptent pas le SVG en og:image : les covers .svg ont une
+  // version .png rasterisée au même emplacement (uploads/blog/covers).
+  const rawImage = (meta?.image || DEFAULT_OG_IMAGE).replace(/\.svg$/i, ".png");
+  const image = escapeHtml(new URL(rawImage, requestUrl).href);
   const tags = `
     <meta name="description" content="${desc}" data-seo="1"/>
     <meta property="og:site_name" content="${SITE_NAME}" data-seo="1"/>
     <meta property="og:title" content="${title}" data-seo="1"/>
     <meta property="og:description" content="${desc}" data-seo="1"/>
-    <meta property="og:type" content="website" data-seo="1"/>
+    <meta property="og:type" content="${meta?.type === "article" ? "article" : "website"}" data-seo="1"/>
     <meta property="og:url" content="${escapeHtml(requestUrl)}" data-seo="1"/>
-    ${image ? `<meta property="og:image" content="${image}" data-seo="1"/>` : ""}
-    <meta name="twitter:card" content="${image ? "summary_large_image" : "summary"}" data-seo="1"/>`;
+    <meta property="og:image" content="${image}" data-seo="1"/>
+    <meta property="og:image:width" content="1200" data-seo="1"/>
+    <meta property="og:image:height" content="675" data-seo="1"/>
+    <meta name="twitter:card" content="summary_large_image" data-seo="1"/>
+    <meta name="twitter:title" content="${title}" data-seo="1"/>
+    <meta name="twitter:description" content="${desc}" data-seo="1"/>
+    <meta name="twitter:image" content="${image}" data-seo="1"/>`;
   return html
     .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
     .replace("</head>", `${tags}</head>`);

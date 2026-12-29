@@ -22,6 +22,8 @@ const articleSchema = new mongoose.Schema(
     status: { type: String, enum: ["draft", "published"], default: "draft" },
     publishedAt: Date,
     views: { type: Number, default: 0 },
+    // Épinglé par la rédaction : « La sélection de la rédaction » du média.
+    isFeatured: { type: Boolean, default: false },
     // Traduction anglaise (IDEA-026) — repli sur le contenu de base si absente.
     translations: {
       en: {

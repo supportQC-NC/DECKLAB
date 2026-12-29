@@ -27,6 +27,7 @@ const NAV_LINKS = [
   { to: "/blog", key: "nav.blog" },
   { to: "/academy", key: "nav.academy" },
   { to: "/tools", key: "nav.tools" },
+  { to: "/resources", key: "nav.resources" },
   { to: "/map", key: "nav.map" },
   { to: "/booking", key: "nav.booking" },
   { to: "/djs", key: "nav.djs" },
