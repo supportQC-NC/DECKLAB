@@ -14,6 +14,7 @@ import {
 import {
   useGetMyApplicationsQuery,
   useWithdrawApplicationMutation,
+  useSignGigReportMutation,
 } from "../../slices/bookingApiSlice";
 import { setCredentials } from "../../slices/authSlice";
 import { toast } from "../../components/common/Toaster/toast";
@@ -24,6 +25,7 @@ import GamifyPanel from "../../components/gamify/GamifyPanel";
 import SecurityPanel from "../../components/security/SecurityPanel";
 import PaymentsPanel from "../../components/payments/PaymentsPanel";
 import OnboardingChecklist from "../../components/gamify/OnboardingChecklist";
+import ReferralPanel from "../../components/referral/ReferralPanel";
 import "./AuthForm.scss";
 import "./Profile.scss";
 
@@ -36,6 +38,7 @@ const ProfileScreen = () => {
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
   const { data: applications } = useGetMyApplicationsQuery();
   const [withdraw] = useWithdrawApplicationMutation();
+  const [signReport] = useSignGigReportMutation();
 
   // Onglet initial pilotable par l'URL (?tab=pro — liens de l'onboarding).
   const [tab, setTab] = useState(
@@ -251,6 +254,7 @@ const ProfileScreen = () => {
         <div style={{ marginTop: 26, display: "grid", gap: 20 }}>
           <OnboardingChecklist />
           <GamifyPanel />
+          <ReferralPanel />
           <CreditsPanel />
           <PaymentsPanel />
         </div>
@@ -339,6 +343,20 @@ const ProfileScreen = () => {
               )}
             </div>
           </div>
+
+          {/* ===== Widget embarquable « Book me » (IDEA-035) ===== */}
+          {userInfo?.isProfilePublic && (
+            <div className="dl-tool__field">
+              <label>{t("profile.widgetLabel")}</label>
+              <textarea
+                readOnly
+                rows={3}
+                value={`<iframe src="${window.location.origin}/embed/dj/${userInfo._id}" width="320" height="230" style="border:0;border-radius:14px" title="DeckLab"></iframe>`}
+                onFocus={(e) => e.target.select()}
+              />
+              <p className="dl-tool__hint">{t("profile.widgetHint")}</p>
+            </div>
+          )}
 
           <div className="dl-admin-form__row">
             <div className="dl-tool__field">
@@ -529,6 +547,31 @@ const ProfileScreen = () => {
                             {t("booking.withdraw")}
                           </button>
                         )}
+                        {/* Fiche de soirée co-signée (IDEA-033) — après la date */}
+                        {app.status === "accepted" &&
+                          app.gig?.date &&
+                          new Date(app.gig.date) < new Date() &&
+                          (app.report?.djConfirmedAt && app.report?.proConfirmedAt ? (
+                            <span className="dl-pill dl-pill--ok">✅ {t("report.cosigned")}</span>
+                          ) : app.report?.djConfirmedAt ? (
+                            <span className="dl-pill">{t("report.waitingPro")}</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="dl-pill dl-pill--violet"
+                              onClick={async () => {
+                                const highlights = window.prompt(t("report.highlightsPrompt"), "") || "";
+                                try {
+                                  await signReport({ id: app._id, highlights }).unwrap();
+                                  toast(t("report.signed"));
+                                } catch (err) {
+                                  toast(err?.data?.message || t("auth.errors.generic"));
+                                }
+                              }}
+                            >
+                              ✍️ {t("report.confirmDj")}
+                            </button>
+                          ))}
                       </td>
                     </tr>
                   ))}

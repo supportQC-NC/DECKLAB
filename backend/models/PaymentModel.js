@@ -19,6 +19,9 @@ const paymentSchema = new mongoose.Schema(
     invoiceNumber: String, // FA-AAAA-00001
     promoCode: String, // code promo appliqué (le cas échéant)
     discountEur: Number, // remise appliquée en EUR
+    prorationEur: Number, // remise prorata d'un changement d'offre (IDEA-049)
+    referralDiscount: Boolean, // remise filleul de parrainage appliquée (IDEA-048)
+    abandonReminded: Boolean, // e-mail « paiement abandonné » envoyé (IDEA-050)
     status: {
       type: String,
       enum: ["pending", "captured", "failed", "expired", "cancelled", "refunded"],

@@ -29,6 +29,7 @@ const checkout = asyncHandler(async (req, res) => {
   let planKey;
   let priceEur;
   let packCredits;
+  let prorationEur = 0;
 
   if (req.body.creditPack !== undefined) {
     const packs = await getCreditPacks();
@@ -58,6 +59,38 @@ const checkout = asyncHandler(async (req, res) => {
       const freeMonths = Math.min(Math.max(plan.yearlyFreeMonths ?? 2, 0), 3);
       priceEur = Math.round(plan.priceMonthly * (12 - freeMonths) * 100) / 100;
     }
+
+    // Changement d'offre en cours d'abonnement (IDEA-049) : upgrade au
+    // prorata — le temps restant déjà payé devient une remise. Downgrade
+    // refusé tant que l'offre actuelle court (il s'applique à l'échéance).
+    const me = await User.findById(req.user._id).select("subscription");
+    const sub = me?.subscription;
+    if (
+      sub?.status === "active" &&
+      sub.plan &&
+      sub.plan !== planKey &&
+      sub.until &&
+      new Date(sub.until) > new Date() &&
+      sub.lastPaymentRef !== "TRIAL" // l'essai gratuit n'a rien payé
+    ) {
+      const currentPlan = await Plan.findOne({ key: sub.plan });
+      const currentMonthly = Number(currentPlan?.priceMonthly) || 0;
+      if (currentMonthly > 0) {
+        if (plan.priceMonthly < currentMonthly) {
+          res.status(400);
+          throw new Error(
+            `Votre offre actuelle reste active jusqu'au ${new Date(sub.until).toLocaleDateString("fr-FR")} — le passage vers une offre inférieure se fait à l'échéance`
+          );
+        }
+        const remainingDays = Math.min(
+          Math.ceil((new Date(sub.until) - Date.now()) / 86400000),
+          365
+        );
+        const credit = Math.round(((currentMonthly / 30) * remainingDays) * 100) / 100;
+        prorationEur = Math.min(credit, Math.max(priceEur - 1, 0));
+        priceEur = Math.round((priceEur - prorationEur) * 100) / 100;
+      }
+    }
   }
 
   // Code promo (IDEA-023) : abonnements uniquement, remise en pourcentage.
@@ -77,6 +110,22 @@ const checkout = asyncHandler(async (req, res) => {
     promoCode = promo.code;
   }
 
+  // Remise filleul de parrainage (IDEA-048) : premier paiement d'abonnement,
+  // non cumulable avec un code promo.
+  let referralDiscount = false;
+  if (type === "subscription" && !promoCode && prorationEur <= 0) {
+    const me = await User.findById(req.user._id).select("referredBy referralDiscountUsed");
+    if (me?.referredBy && !me.referralDiscountUsed) {
+      const { getReferralConfig } = await import("../services/referralService.js");
+      const { percentOff } = await getReferralConfig();
+      if (percentOff > 0) {
+        discountEur = Math.round(priceEur * percentOff) / 100;
+        priceEur = Math.round((priceEur - discountEur) * 100) / 100;
+        referralDiscount = true;
+      }
+    }
+  }
+
   const reference = `DL-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
   const amountXpf = eurToXpf(priceEur);
 
@@ -91,6 +140,8 @@ const checkout = asyncHandler(async (req, res) => {
     priceEur,
     promoCode,
     discountEur: discountEur || undefined,
+    prorationEur: prorationEur || undefined,
+    referralDiscount: referralDiscount || undefined,
     sandbox: isSandbox(),
   });
 
@@ -150,10 +201,20 @@ const activateSubscription = async (payment) => {
     console.log(`[mobupay] Pack ${payment.credits} crédits appliqué (${payment.reference})`);
     return;
   }
-  const user = await User.findById(payment.user).select("subscription");
+  const user = await User.findById(payment.user).select(
+    "subscription referralCreditDays referralDiscountUsed name email preferences"
+  );
   const currentUntil = user?.subscription?.until ? new Date(user.subscription.until) : null;
-  const base = currentUntil && currentUntil > new Date() ? currentUntil : new Date();
-  const durationDays = payment.billing === "yearly" ? 365 : 30;
+  // Changement d'offre (IDEA-049) : la nouvelle offre part de MAINTENANT
+  // (le temps restant a déjà été remboursé en remise prorata au checkout).
+  const isPlanChange =
+    user?.subscription?.status === "active" && user.subscription.plan !== payment.plan;
+  const base =
+    !isPlanChange && currentUntil && currentUntil > new Date() ? currentUntil : new Date();
+  let durationDays = payment.billing === "yearly" ? 365 : 30;
+  // Jours offerts par parrainage en attente (IDEA-048) : consommés ici.
+  const creditDays = Number(user?.referralCreditDays) || 0;
+  if (creditDays > 0) durationDays += creditDays;
   await User.updateOne(
     { _id: payment.user },
     {
@@ -167,6 +228,8 @@ const activateSubscription = async (payment) => {
         reminded7: false,
         reminded1: false,
       },
+      ...(creditDays > 0 ? { referralCreditDays: 0 } : {}),
+      ...(payment.referralDiscount ? { referralDiscountUsed: true } : {}),
     }
   );
   // Crédits mensuels alignés immédiatement sur la nouvelle offre (DEC-037).
@@ -176,8 +239,122 @@ const activateSubscription = async (payment) => {
     title: `\u2705 Abonnement ${payment.plan} activé — merci !`,
     link: "/profile",
   });
+  // Parrainage (IDEA-048) : récompense le parrain au premier abonnement payé.
+  try {
+    const { rewardSponsorFor } = await import("../services/referralService.js");
+    await rewardSponsorFor(payment.user);
+  } catch (error) {
+    console.error(`[parrainage] récompense impossible: ${error.message}`);
+  }
+
+  // Reçu par e-mail (IDEA-054).
+  await sendReceiptEmail(payment, user).catch((error) =>
+    console.error(`[reçu] envoi impossible: ${error.message}`)
+  );
   console.log(`[mobupay] Abonnement ${payment.plan} activé/prolongé (${payment.reference})`);
 };
+
+// Construit le PDF de facture d'un paiement encaissé (IDEA-054 v2).
+const invoicePdfFor = async (payment, user, lang) => {
+  const { buildInvoicePdf, invoiceLabels } = await import("../utils/pdfInvoice.js");
+  const { default: Setting } = await import("../models/SettingModel.js");
+  const sellerSetting = await Setting.findOne({ key: "legal.seller" });
+  const isEn = lang === "en";
+  const discountLabel = payment.referralDiscount
+    ? isEn
+      ? "Referral discount"
+      : "Remise de parrainage"
+    : `${isEn ? "Discount" : "Remise"}${payment.promoCode ? ` (${payment.promoCode})` : ""}`;
+  const line =
+    payment.type === "credits"
+      ? `Pack de ${payment.credits} crédits IA DeckLab`
+      : `Abonnement DeckLab « ${payment.plan} » — ${payment.billing === "yearly" ? "12 mois" : "30 jours"}`;
+  return buildInvoicePdf({
+    invoiceNumber: payment.invoiceNumber,
+    date: new Date(payment.updatedAt || Date.now()).toLocaleDateString(isEn ? "en-GB" : "fr-FR"),
+    reference: payment.reference,
+    seller:
+      String(sellerSetting?.value || "DeckLab — [À COMPLÉTER : raison sociale, adresse, RIDET/SIRET]"),
+    buyer: {
+      name: user?.name || "Client supprimé",
+      email: user?.email || "",
+      location: [user?.profile?.city, user?.profile?.country].filter(Boolean).join(", "),
+    },
+    line,
+    baseEur: payment.priceEur + (payment.discountEur || 0) + (payment.prorationEur || 0),
+    prorationEur: payment.prorationEur || 0,
+    discountEur: payment.discountEur || 0,
+    discountLabel,
+    totalEur: payment.priceEur,
+    amountXpf: payment.amountXpf,
+    sandbox: payment.sandbox,
+    footer: isEn
+      ? "Amount charged in Pacific francs (XPF) via MobuPay. VAT not applicable unless stated otherwise."
+      : "Montant encaissé en francs pacifiques (XPF) via MobuPay. TVA non applicable sauf mention contraire.",
+    labels: invoiceLabels(lang),
+  });
+};
+
+// Reçu par e-mail à l'encaissement (IDEA-054) — gabarit Néon Club,
+// facture PDF EN PIÈCE JOINTE (demande propriétaire — pas de lien).
+const sendReceiptEmail = async (payment, user) => {
+  if (!user?.email) return;
+  const lang = user.preferences?.language === "en" ? "en" : "fr";
+  const { buildEmail } = await import("../utils/emailTemplates.js");
+  const { default: sendEmail } = await import("../utils/sendEmail.js");
+  const { subject, html } = buildEmail("receipt", lang, {
+    name: user.name,
+    plan: payment.plan,
+    amountXpf: payment.amountXpf,
+    priceEur: payment.priceEur,
+    invoiceNumber: payment.invoiceNumber,
+    billing: payment.billing,
+  });
+  let attachments;
+  try {
+    const pdf = await invoicePdfFor(payment, user, lang);
+    attachments = [
+      {
+        filename: `${payment.invoiceNumber || payment.reference}.pdf`,
+        content: pdf,
+        contentType: "application/pdf",
+      },
+    ];
+  } catch (error) {
+    console.error(`[facture] PDF impossible: ${error.message}`); // reçu envoyé sans PJ
+  }
+  await sendEmail({ to: user.email, subject, html, attachments });
+};
+
+// @desc    Télécharger la facture en PDF (propriétaire ou admin)
+// @route   GET /api/payments/invoice/:reference/pdf
+// @access  Privé
+const getInvoicePdf = asyncHandler(async (req, res) => {
+  const payment = await Payment.findOne({ reference: req.params.reference }).populate(
+    "user",
+    "name email preferences profile.country profile.city"
+  );
+  const isOwner = payment && String(payment.user?._id) === String(req.user._id);
+  const isAdmin = ["admin", "superadmin"].includes(req.user.role);
+  if (!payment || (!isOwner && !isAdmin)) {
+    res.status(404);
+    throw new Error("Facture introuvable");
+  }
+  if (payment.status !== "captured" && payment.status !== "refunded") {
+    res.status(400);
+    throw new Error("Ce paiement n'a pas été encaissé — aucune facture");
+  }
+  if (!payment.invoiceNumber) await assignInvoiceNumber(payment);
+
+  const lang = req.headers["x-lang"] === "en" ? "en" : "fr";
+  const pdf = await invoicePdfFor(payment, payment.user, lang);
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    `attachment; filename="${payment.invoiceNumber || payment.reference}.pdf"`
+  );
+  res.send(pdf);
+});
 
 // @desc    Webhook MobuPay (signé) — active l'abonnement à l'encaissement
 // @route   POST /api/payments/webhook
@@ -320,9 +497,11 @@ const getInvoice = asyncHandler(async (req, res) => {
     line:
       payment.type === "credits"
         ? `Pack de ${payment.credits} crédits IA DeckLab`
-        : `Abonnement DeckLab « ${payment.plan} » — 30 jours`,
+        : `Abonnement DeckLab « ${payment.plan} » — ${payment.billing === "yearly" ? "12 mois" : "30 jours"}`,
     priceEur: payment.priceEur,
     discountEur: payment.discountEur || 0,
+    prorationEur: payment.prorationEur || 0, // changement d'offre (IDEA-049)
+    referralDiscount: Boolean(payment.referralDiscount), // parrainage (IDEA-048)
     promoCode: payment.promoCode || null,
     amountXpf: payment.amountXpf,
   });
@@ -428,6 +607,7 @@ export {
   getMyPayments,
   getAdminPayments,
   getInvoice,
+  getInvoicePdf,
   checkPromo,
   getTrialInfo,
   startTrial,

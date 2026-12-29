@@ -1,5 +1,6 @@
 import express from "express";
 import {
+  getMyReferral,
   updateAvatar,
   updateCover,
   getDjDirectory,
@@ -46,6 +47,7 @@ router.post("/profile/2fa/verify", protect, enableTwoFactor);
 router.post("/profile/2fa/disable", protect, disableTwoFactor);
 router.post("/profile/2fa/backup-codes", protect, regenerateBackupCodes);
 router.get("/profile/export", protect, exportMyData);
+router.get("/profile/referral", protect, getMyReferral);
 router
   .route("/profile")
   .get(protect, getUserProfile)

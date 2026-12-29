@@ -166,6 +166,20 @@ const ProVenuesScreen = () => {
           <VenueStatsPanel venueId={statsFor._id} venueName={statsFor.name} />
         )}
 
+        {/* ===== Widget embarquable « nos offres DJ » (IDEA-035) ===== */}
+        {statsFor && (
+          <div className="dl-tool__field" style={{ maxWidth: 720 }}>
+            <label>{t("venues.pro.widgetLabel", { name: statsFor.name })}</label>
+            <textarea
+              readOnly
+              rows={3}
+              value={`<iframe src="${window.location.origin}/embed/venue/${statsFor._id}" width="360" height="320" style="border:0;border-radius:14px" title="DeckLab"></iframe>`}
+              onFocus={(e) => e.target.select()}
+            />
+            <p className="dl-tool__hint">{t("venues.pro.widgetHint")}</p>
+          </div>
+        )}
+
         {/* ===== Revendication d'une fiche existante ===== */}
         <h2 className="dl-pro__subtitle">{t("venues.pro.claimTitle")}</h2>
         <p className="dl-pro__hint">{t("venues.pro.claimHint")}</p>

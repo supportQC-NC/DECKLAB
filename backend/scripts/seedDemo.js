@@ -80,6 +80,11 @@ try {
     await Friendship.deleteMany({ $or: [{ requester: { $in: ids } }, { recipient: { $in: ids } }] });
     await Post.deleteMany({ author: { $in: ids } });
     await NewsletterSubscriber.deleteMany({ email: new RegExp(`@${DEMO_DOMAIN}$`) });
+    // Marketplace + crews de démonstration.
+    const { default: ListingPurge } = await import("../models/ListingModel.js");
+    const { default: CrewPurge } = await import("../models/CrewModel.js");
+    await ListingPurge.deleteMany({ $or: [{ seller: { $in: ids } }, { title: /^\[DÉMO\]/ }] });
+    await CrewPurge.deleteMany({ $or: [{ owner: { $in: ids } }, { name: "Pacific Beats Crew" }] });
     const r5 = await Venue.deleteMany({ _id: { $in: venueIds } });
     const r6 = await User.deleteMany({ _id: { $in: ids } });
     console.log(`🗑️  Purge démo : ${r6.deletedCount} comptes, ${r5.deletedCount} fiches, ${r2.deletedCount} offres, ${r1.deletedCount} candidatures, ${r3.deletedCount} revendications, ${r4.deletedCount} signalements.`);
@@ -171,6 +176,9 @@ try {
     { v: 1, by: proEvents, title: "[DÉMO] Soirée privée rooftop", d: 30, time: "20:00", h: 4, styles: ["lounge", "deep house"], level: "confirmed", budget: 350 },
     { v: 5, by: proEvents, title: "[DÉMO] Warm-up scène festival", d: 60, time: "18:00", h: 2, styles: ["EDM"], level: "pro", budget: 800 },
     { v: 7, by: proEvents, title: "[DÉMO] Vendredi funk au bar", d: 8, time: "21:00", h: 3, styles: ["funk", "open format"], level: "beginner", budget: 150 },
+    // SOS remplacement (IDEA-032) + open decks (IDEA-037)
+    { v: 0, by: proClub, title: "[DÉMO] SOS — DJ lâché pour samedi !", d: 2, time: "22:00", h: 4, styles: ["house", "open format"], level: "confirmed", budget: 400, isSos: true },
+    { v: 7, by: proEvents, title: "[DÉMO] Open decks du mardi", d: 6, time: "19:00", h: 3, styles: ["open format"], level: "beginner", budget: 0, isOpenDecks: true },
   ];
   const gigDocs = [];
   for (const g of GIGS) {
@@ -186,6 +194,8 @@ try {
         musicStyles: g.styles,
         level: g.level,
         budget: g.budget,
+        isSos: Boolean(g.isSos),
+        isOpenDecks: Boolean(g.isOpenDecks),
         gearProvided: venueDocs[g.v].djGear || "Système complet sur place",
         description: "Offre de démonstration — données fictives pour tester DeckLab.",
       });
@@ -214,6 +224,40 @@ try {
       });
       console.log(`+ candidature ${a.status} : DJ ${a.dj} → offre ${a.gig}`);
     }
+  }
+
+  // ===== Fiche de soirée CO-SIGNÉE (IDEA-033) : date passée + accord des 2 =====
+  const pastTitle = "[DÉMO] Closing de saison — soirée passée";
+  let pastGig = await Gig.findOne({ title: pastTitle });
+  if (!pastGig) {
+    pastGig = await Gig.create({
+      venue: venueDocs[0]._id,
+      createdBy: proClub._id,
+      title: pastTitle,
+      date: days(-12),
+      startTime: "23:00",
+      durationHours: 5,
+      musicStyles: ["house", "disco"],
+      level: "confirmed",
+      budget: 400,
+      status: "closed",
+      description: "Offre de démonstration — soirée passée, fiche co-signée.",
+    });
+    await Application.create({
+      gig: pastGig._id,
+      dj: djs[0]._id,
+      message: "Candidature de démonstration — closing joué et co-signé.",
+      proposedRate: 400,
+      status: "accepted",
+      handledAt: days(-20),
+      report: {
+        djConfirmedAt: days(-10),
+        proConfirmedAt: days(-9),
+        highlights: "Salle pleine jusqu'au bout, gros moment sur l'edit disco de 2 h du matin. (démo)",
+        attendance: 280,
+      },
+    });
+    console.log("+ fiche de soirée co-signée (DJ Nova × Néon Club, soirée passée)");
   }
 
   // ===== Modération : une revendication et un signalement en attente =====
@@ -333,6 +377,97 @@ try {
       likes: [djs[0]._id, djs[1]._id],
     });
     console.log("+ communauté démo : 4 amitiés, 4 publications dont 1 sondage");
+  }
+
+  // ===== Marketplace matériel (IDEA-045) : annonces de démonstration =====
+  const { default: Listing } = await import("../models/ListingModel.js");
+  if ((await Listing.countDocuments()) === 0) {
+    await Listing.create([
+      {
+        seller: djs[0]._id,
+        title: "[DÉMO] Paire de CDJ-2000NXS2 — très bon état",
+        description:
+          "Paire de CDJ-2000NXS2 de cabine, toujours sous housse. Vendues avec flight cases. Annonce de démonstration.",
+        priceEur: 1850,
+        category: "decks",
+        condition: "good",
+        city: "Nouméa",
+        country: "Nouvelle-Calédonie",
+      },
+      {
+        seller: djs[1]._id,
+        title: "[DÉMO] DJM-900NXS2 révisée",
+        description:
+          "Table de mixage révisée (faders neufs), fonctionne parfaitement. Remise en main propre conseillée. Annonce de démonstration.",
+        priceEur: 1200,
+        category: "mixer",
+        condition: "like_new",
+        city: "Paris",
+        country: "France",
+      },
+      {
+        seller: djs[2]._id,
+        title: "[DÉMO] Contrôleur DDJ-FLX6 + housse",
+        description:
+          "Parfait pour débuter sur 4 voies, très peu servi (mariages uniquement). Housse Magma incluse. Annonce de démonstration.",
+        priceEur: 480,
+        category: "controller",
+        condition: "like_new",
+        city: "Lyon",
+        country: "France",
+      },
+      {
+        seller: djs[0]._id,
+        title: "[DÉMO] Casque HDJ-X10 noir",
+        description: "Coussinets neufs, son impeccable. Annonce de démonstration.",
+        priceEur: 190,
+        category: "headphones",
+        condition: "good",
+        city: "Nouméa",
+        country: "Nouvelle-Calédonie",
+        status: "sold",
+      },
+      {
+        seller: djs[1]._id,
+        title: "[DÉMO] Lot de 40 vinyles house/disco",
+        description:
+          "Collection house & disco edits des années 90-2000, état VG+. Liste complète sur demande. Annonce de démonstration.",
+        priceEur: 260,
+        category: "vinyl",
+        condition: "good",
+        city: "Paris",
+        country: "France",
+      },
+      {
+        seller: djs[2]._id,
+        title: "[DÉMO] Paire d'enceintes de monitoring KRK RP7",
+        description: "Fonctionnent très bien, vendues avec câbles XLR. Annonce de démonstration.",
+        priceEur: 300,
+        category: "speakers",
+        condition: "fair",
+        city: "Marseille",
+        country: "France",
+      },
+    ]);
+    console.log("+ marketplace démo : 6 annonces (dont 1 vendue)");
+  }
+
+  // ===== Crew de démonstration (IDEA-043) =====
+  const { default: Crew } = await import("../models/CrewModel.js");
+  if (!(await Crew.findOne({ name: "Pacific Beats Crew" }))) {
+    const inCrew = await Crew.findOne({
+      $or: [{ owner: djs[1]._id }, { members: djs[1]._id }],
+    });
+    if (!inCrew) {
+      await Crew.create({
+        name: "Pacific Beats Crew",
+        bio: "Collectif house & techno mélodique du Pacifique — dispo en duo ou trio. (crew de démonstration)",
+        owner: djs[1]._id,
+        members: [djs[1]._id, djs[2]._id],
+        pending: [kevin._id],
+      });
+      console.log("+ crew démo : Pacific Beats Crew (2 membres, 1 demande en attente)");
+    }
   }
 
   // ===== Abonnés newsletter d'exemple =====

@@ -30,7 +30,10 @@ const InvoiceScreen = () => {
   return (
     <div className="dl-invoice-page container">
       <div className="dl-invoice-page__actions dl-no-print">
-        <Button variant="primary" onClick={() => window.print()}>
+        <Button variant="primary" href={`/api/payments/invoice/${reference}/pdf`}>
+          📄 {t("invoice.downloadPdf")}
+        </Button>
+        <Button variant="secondary" onClick={() => window.print()}>
           🖨 {t("invoice.print")}
         </Button>
         <Link to="/profile" className="dl-pill">← {t("booking.back")}</Link>
@@ -82,12 +85,22 @@ const InvoiceScreen = () => {
           <tbody>
             <tr>
               <td>{invoice.line}</td>
-              <td>{(invoice.priceEur + invoice.discountEur).toFixed(2)} €</td>
+              <td>
+                {(invoice.priceEur + invoice.discountEur + (invoice.prorationEur || 0)).toFixed(2)} €
+              </td>
             </tr>
+            {invoice.prorationEur > 0 && (
+              <tr>
+                <td>{t("invoice.proration")}</td>
+                <td>-{invoice.prorationEur.toFixed(2)} €</td>
+              </tr>
+            )}
             {invoice.discountEur > 0 && (
               <tr>
                 <td>
-                  {t("invoice.discount")} ({invoice.promoCode})
+                  {invoice.referralDiscount
+                    ? t("invoice.referralDiscount")
+                    : `${t("invoice.discount")} (${invoice.promoCode})`}
                 </td>
                 <td>-{invoice.discountEur.toFixed(2)} €</td>
               </tr>

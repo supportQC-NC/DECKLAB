@@ -1,0 +1,117 @@
+// ProGuide.scss — guide des établissements (IDEA-039), charte « Néon Club ».
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-proguide {
+  padding-top: 110px;
+  padding-bottom: 70px;
+  max-width: 920px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 30px;
+
+    h1 {
+      @include display(clamp(1.7rem, 3.6vw, 2.5rem));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+
+    p {
+      color: $muted;
+      max-width: 70ch;
+    }
+  }
+
+  &__eyebrow {
+    @include label-mono;
+    color: $magenta;
+  }
+
+  &__grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__card {
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.14);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color $transition;
+
+    &.is-open {
+      border-color: rgba(162, 75, 255, 0.5);
+    }
+  }
+
+  &__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: none;
+    color: $text;
+    font-family: $font-display;
+    font-size: 1.02rem;
+    padding: 18px 22px;
+    cursor: pointer;
+
+    svg {
+      color: $violet-electric;
+      transition: transform 0.2s ease;
+    }
+
+    .is-open & svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__body {
+    padding: 0 22px 20px;
+    display: grid;
+    gap: 12px;
+
+    p {
+      color: $muted;
+      line-height: 1.7;
+
+      strong {
+        color: $text;
+        display: block;
+      }
+    }
+  }
+
+  &__cta {
+    margin-top: 40px;
+    text-align: center;
+    padding: 36px 26px;
+    border-radius: 20px;
+    background: radial-gradient(540px 260px at 50% 0%, rgba(139, 47, 245, 0.25), transparent 70%), $surface-2;
+    border: 1px solid rgba(162, 75, 255, 0.35);
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+
+    h2 {
+      @include display(1.4rem);
+    }
+
+    p {
+      color: $muted;
+      max-width: 56ch;
+    }
+  }
+}

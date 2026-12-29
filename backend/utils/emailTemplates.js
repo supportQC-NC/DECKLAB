@@ -113,6 +113,58 @@ const TEXTS = {
         automatically returns to the free plan — your data is kept.</p>`,
     },
   },
+  // Reçu de paiement (IDEA-054) — extra: { plan, amountXpf, priceEur, invoiceNumber, billing }.
+  receipt: {
+    fr: {
+      subject: "DeckLab — Votre reçu de paiement",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Bonjour ${name},</p>
+        <p style="color:#CAC2E0">Merci ! Votre paiement a bien été encaissé :</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0;border:1px solid #3a2a5c;border-radius:10px">
+          <tr><td style="padding:10px 14px;color:#CAC2E0">Offre</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right"><strong>${extra.plan || ""}</strong>${extra.billing === "yearly" ? " (annuel)" : ""}</td></tr>
+          <tr><td style="padding:10px 14px;color:#CAC2E0;border-top:1px solid #241a3f">Montant</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right;border-top:1px solid #241a3f"><strong>${Number(extra.amountXpf || 0).toLocaleString("fr-FR")} XPF</strong> (${extra.priceEur} €)</td></tr>
+          ${extra.invoiceNumber ? `<tr><td style="padding:10px 14px;color:#CAC2E0;border-top:1px solid #241a3f">Facture</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right;border-top:1px solid #241a3f">${extra.invoiceNumber}</td></tr>` : ""}
+        </table>
+        <p style="color:#CAC2E0">📎 Votre facture PDF est jointe à cet e-mail.</p>`,
+    },
+    en: {
+      subject: "DeckLab — Your payment receipt",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Hi ${name},</p>
+        <p style="color:#CAC2E0">Thank you! Your payment went through:</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0;border:1px solid #3a2a5c;border-radius:10px">
+          <tr><td style="padding:10px 14px;color:#CAC2E0">Plan</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right"><strong>${extra.plan || ""}</strong>${extra.billing === "yearly" ? " (yearly)" : ""}</td></tr>
+          <tr><td style="padding:10px 14px;color:#CAC2E0;border-top:1px solid #241a3f">Amount</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right;border-top:1px solid #241a3f"><strong>${Number(extra.amountXpf || 0).toLocaleString("en-GB")} XPF</strong> (${extra.priceEur} €)</td></tr>
+          ${extra.invoiceNumber ? `<tr><td style="padding:10px 14px;color:#CAC2E0;border-top:1px solid #241a3f">Invoice</td><td style="padding:10px 14px;color:#F4EFFB;text-align:right;border-top:1px solid #241a3f">${extra.invoiceNumber}</td></tr>` : ""}
+        </table>
+        <p style="color:#CAC2E0">📎 Your PDF invoice is attached to this email.</p>`,
+    },
+  },
+  // Paiement abandonné (IDEA-050) — extra: { plan, promoCode }.
+  abandonedPayment: {
+    fr: {
+      subject: "DeckLab — Votre offre vous attend",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Bonjour ${name},</p>
+        <p style="color:#CAC2E0">Vous aviez commencé à souscrire l'offre
+        <strong style="color:#F4EFFB">${extra.plan || ""}</strong>, mais le paiement
+        n'a pas été finalisé. Elle vous attend toujours :</p>
+        ${extra.promoCode ? `<p style="color:#CAC2E0">Petit coup de pouce : le code <strong style="color:#E879F9;font-family:monospace">${extra.promoCode}</strong> vous offre une remise.</p>` : ""}
+        ${BUTTON(url, "Reprendre mon abonnement")}
+        <p style="color:#8d84a8;font-size:13px">Cet e-mail est envoyé une seule fois — aucune relance supplémentaire.</p>`,
+    },
+    en: {
+      subject: "DeckLab — Your plan is waiting for you",
+      body: (name, url, extra = {}) => `
+        <p style="color:#CAC2E0">Hi ${name},</p>
+        <p style="color:#CAC2E0">You started subscribing to
+        <strong style="color:#F4EFFB">${extra.plan || ""}</strong> but the payment
+        wasn't completed. It's still waiting for you:</p>
+        ${extra.promoCode ? `<p style="color:#CAC2E0">A little nudge: code <strong style="color:#E879F9;font-family:monospace">${extra.promoCode}</strong> gives you a discount.</p>` : ""}
+        ${BUTTON(url, "Resume my subscription")}
+        <p style="color:#8d84a8;font-size:13px">This email is sent only once — no further reminders.</p>`,
+    },
+  },
   subExpired: {
     fr: {
       subject: "DeckLab — Votre abonnement a expiré",

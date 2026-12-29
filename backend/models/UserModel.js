@@ -99,6 +99,14 @@ const userSchema = new mongoose.Schema(
     // Essai demandé à l'inscription (refonte accueil) : activé automatiquement
     // à la vérification de l'e-mail si l'adresse n'a jamais eu d'essai.
     trialRequested: { type: Boolean, default: false },
+    // Parrainage (IDEA-048) : code personnel, parrain (fixé à l'inscription,
+    // un seul à vie), remise filleul consommée, jours offerts en attente et
+    // date de récompense (évite les doubles récompenses).
+    referralCode: { type: String, unique: true, sparse: true },
+    referredBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    referralDiscountUsed: { type: Boolean, default: false },
+    referralCreditDays: { type: Number, default: 0 },
+    referralRewardedAt: Date,
     // Agenda (IDEA-042) : jours indisponibles ("AAAA-MM-JJ"), saisis sur le
     // calendrier personnel. 200 max.
     unavailableDates: { type: [String], default: [] },

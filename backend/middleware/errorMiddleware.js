@@ -1,3 +1,5 @@
+import { translateError } from "../utils/errorTranslations.js";
+
 // @desc    Handle 404 - Route not found
 const notFound = (req, res, next) => {
   const error = new Error(`Not Found - ${req.originalUrl}`);
@@ -30,8 +32,11 @@ const errorHandler = (err, req, res, next) => {
     message = "Cette valeur existe déjà";
   }
 
+  // Erreurs bilingues (IDEA-052) : le frontend envoie sa langue via x-lang ;
+  // les messages connus sont traduits, les autres restent en français.
+  const lang = req.headers["x-lang"] || req.headers["accept-language"];
   res.status(statusCode).json({
-    message,
+    message: translateError(message, lang),
     stack: process.env.NODE_ENV === "production" ? null : err.stack,
   });
 };

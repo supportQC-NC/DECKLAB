@@ -97,4 +97,15 @@
     font-size: 0.68rem;
     color: $magenta;
   }
+
+  &__more {
+    @include label-mono;
+    font-size: 0.7rem;
+    color: $violet-electric;
+    margin-top: 4px;
+  }
+
+  &__card.is-soon {
+    opacity: 1; // la page détail reste cliquable — le badge suffit
+  }
 }

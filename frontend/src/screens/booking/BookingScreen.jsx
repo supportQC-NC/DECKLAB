@@ -52,7 +52,16 @@ const BookingScreen = () => {
   const [search, setSearch] = useState("");
   const [style, setStyle] = useState("");
   const [level, setLevel] = useState("");
-  const { data, isLoading } = useGetGigsQuery({ page, search, style, level });
+  const [onlySos, setOnlySos] = useState(false); // IDEA-032
+  const [onlyOpenDecks, setOnlyOpenDecks] = useState(false); // IDEA-037
+  const { data, isLoading } = useGetGigsQuery({
+    page,
+    search,
+    style,
+    level,
+    sos: onlySos ? 1 : undefined,
+    openDecks: onlyOpenDecks ? 1 : undefined,
+  });
 
   const { userInfo } = useSelector((state) => state.auth);
   const { data: savedSearches } = useGetSavedSearchesQuery(undefined, {
@@ -69,6 +78,11 @@ const BookingScreen = () => {
         title={t("booking.title")}
         desc={t("booking.desc")}
       />
+      {data?.sosSaved > 0 && (
+        <p className="dl-tool__hint" style={{ marginBottom: 14 }}>
+          🆘 {t("booking.sosSaved", { count: data.sosSaved })}
+        </p>
+      )}
 
       <div className="dl-admin-page__toolbar" style={{ marginBottom: 26 }}>
         <input
@@ -90,6 +104,20 @@ const BookingScreen = () => {
             <option key={lv} value={lv}>{t(`booking.levels.${lv}`)}</option>
           ))}
         </select>
+        <button
+          type="button"
+          className={`dl-blog__filter${onlySos ? " is-active" : ""}`}
+          onClick={() => { setOnlySos(!onlySos); setPage(1); }}
+        >
+          🆘 {t("booking.sosBadge")}
+        </button>
+        <button
+          type="button"
+          className={`dl-blog__filter${onlyOpenDecks ? " is-active" : ""}`}
+          onClick={() => { setOnlyOpenDecks(!onlyOpenDecks); setPage(1); }}
+        >
+          🎚 {t("booking.openDecksBadge")}
+        </button>
         {userInfo && hasFilters && (
           <button
             type="button"
@@ -153,7 +181,11 @@ const BookingScreen = () => {
           <div className="dl-booking__grid">
             {data.gigs.map((gig) => (
               <Link key={gig._id} to={`/booking/${gig._id}`} className="dl-booking__card">
-                <span className="dl-blog__tag">{t(`booking.levels.${gig.level}`)}</span>
+                <span className="dl-blog__tag">
+                  {gig.isSos && <>🆘 {t("booking.sosBadge")} · </>}
+                  {gig.isOpenDecks && <>🎚 {t("booking.openDecksBadge")} · </>}
+                  {t(`booking.levels.${gig.level}`)}
+                </span>
                 <h2>{gig.title}</h2>
                 <p className="dl-booking__meta">
                   <RiMapPin2Line aria-hidden="true" /> {gig.venue?.name} — {gig.venue?.city}, {gig.venue?.country}

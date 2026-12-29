@@ -14,7 +14,7 @@ import {
 const homeModules = [
   { key: "academy", id: "academy", Icon: RiGraduationCapLine, link: "/academy" },
   { key: "tools", id: "tools", Icon: RiEqualizerLine, link: "/tools" },
-  { key: "library", id: "library", Icon: RiFolderMusicLine },
+  { key: "library", id: "library", Icon: RiFolderMusicLine, link: "/library" },
   { key: "discovery", id: "discovery", Icon: RiCompassDiscoverLine, link: "/discovery" },
   { key: "setbuilder", id: "setbuilder", Icon: RiSparkling2Line, link: "/set-builder" },
   { key: "map", id: "map", Icon: RiMapPin2Line, link: "/map" },

@@ -505,6 +505,26 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Page /pricing : bascule annuel (mois offerts), DJ/établissements séparés, devise par localisation XPF/€/$ (DEC-072) | À valider |
 | Teaser offres sur l'accueil : « à partir de … », En savoir plus, Découvrir les offres (DEC-072) | À valider |
 | Admin : création/suppression d'offres personnalisées + mois offerts par offre (DEC-072) | À valider |
+| Tableau comparatif des offres sur /pricing (IDEA-047, DEC-073) | À valider |
+| Parrainage : code + lien, mois offerts au parrain, remise filleul (IDEA-048, DEC-073) | À valider |
+| Upgrade d'offre au prorata, downgrade à l'échéance (IDEA-049, DEC-073) | À valider |
+| Relance e-mail des paiements d'abonnement abandonnés (IDEA-050, DEC-073) | À valider |
+| Erreurs backend bilingues : en-tête x-lang + dictionnaire (~70 messages) (IDEA-052, DEC-073) | À valider |
+| Pages villes SEO /scene + meta + sitemap (IDEA-053, DEC-073) | À valider |
+| Reçu par e-mail à l'encaissement + facture enrichie (IDEA-054, DEC-073) | À valider |
+| Facture PDF maison jointe au reçu + téléchargement PDF (DEC-074) | À valider |
+| SOS DJ : alertes ville, badge, filtre, compteur soirées sauvées (IDEA-032, DEC-074) | À valider |
+| Fiches de soirée co-signées + dates vérifiées sur le profil (IDEA-033, DEC-074) | À valider |
+| Rider intelligent : compatibilité matériel estimée sur les offres (IDEA-034, DEC-074) | À valider |
+| Widgets embarquables /embed DJ + établissement (IDEA-035, DEC-074) | À valider |
+| DJs du mois par ville (activité réelle 30 j) (IDEA-036, DEC-074) | À valider |
+| Open decks : offres non rémunérées signalées + filtre (IDEA-037, DEC-074) | À valider |
+| DeckLab Radio /radio (IDEA-038, DEC-074) | À valider |
+| Guide des établissements /guide-etablissements (IDEA-039, DEC-074) | À valider |
+| Pages « En savoir plus » des 7 modules (/features/:key) + SEO (DEC-075) | À valider |
+| Music Library Manager version web locale (/library, DJ Plus/Pro) (DEC-075) | À valider |
+| Music Library Manager application desktop téléchargeable (§4.3) | À faire |
+| DJ Academy pack 2 : 5 formations / 40 leçons / 120 QCM (DEC-076) | À valider |
 
 ### Transverse — Internationalisation
 

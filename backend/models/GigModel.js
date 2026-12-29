@@ -19,6 +19,11 @@ const gigSchema = new mongoose.Schema(
     accommodation: { type: String, trim: true, maxlength: 300 },
     description: { type: String, trim: true, maxlength: 2000 },
     status: { type: String, enum: ["open", "closed"], default: "open" },
+    // SOS DJ (IDEA-032) : remplacement de dernière minute — alerte immédiate
+    // aux DJs publics de la ville.
+    isSos: { type: Boolean, default: false },
+    // Open decks (IDEA-037) : scène ouverte NON rémunérée, clairement signalée.
+    isOpenDecks: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

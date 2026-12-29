@@ -1,0 +1,148 @@
+// LibraryManager.scss — Music Library Manager (CLAUDE.md §4.3, version web).
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-libman {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    margin-bottom: 24px;
+
+    h1 {
+      @include display(clamp(1.7rem, 3.6vw, 2.5rem));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $magenta;
+      }
+    }
+
+    p {
+      color: $muted;
+      max-width: 72ch;
+    }
+  }
+
+  &__gate {
+    max-width: 640px;
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    padding: 34px 30px;
+    border-radius: 20px;
+    background: $surface;
+    border: 1px solid rgba(162, 75, 255, 0.35);
+
+    h1 {
+      @include display(1.5rem);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
+      svg {
+        color: $magenta;
+      }
+    }
+
+    p {
+      color: $muted;
+    }
+  }
+
+  &__progress {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    margin-top: 18px;
+  }
+
+  &__bar {
+    width: 100%;
+    max-width: 560px;
+    height: 8px;
+    border-radius: 999px;
+    background: $surface-2;
+    border: 1px solid rgba(185, 160, 255, 0.18);
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, $violet, $magenta);
+      transition: width 0.2s ease;
+    }
+  }
+
+  &__groups {
+    display: grid;
+    gap: 14px;
+    margin-top: 6px;
+  }
+
+  &__group {
+    display: grid;
+    gap: 6px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.14);
+
+    strong {
+      color: $text;
+    }
+  }
+
+  &__dup-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    color: $muted;
+    padding: 5px 0;
+    border-bottom: 1px dashed rgba(185, 160, 255, 0.1);
+    word-break: break-all;
+
+    &:last-of-type {
+      border-bottom: none;
+    }
+  }
+
+  &__flag {
+    font-style: normal;
+    color: #facc15;
+    white-space: nowrap;
+  }
+
+  &__rename {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.1);
+
+    .is-old {
+      color: rgba(202, 194, 224, 0.6);
+      text-decoration: line-through;
+    }
+
+    .is-new {
+      color: #9af0c8;
+    }
+  }
+}

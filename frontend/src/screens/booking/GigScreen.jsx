@@ -9,6 +9,7 @@ import {
   useApplyToGigMutation,
 } from "../../slices/bookingApiSlice";
 import { useGetCrewsQuery } from "../../slices/communityApiSlice";
+import { gearCompatibility } from "../../utils/gearCompat";
 import Button from "../../components/common/Button/Button";
 import "../academy/Academy.scss";
 import "../blog/Blog.scss";
@@ -83,10 +84,39 @@ const GigScreen = () => {
           )}
         </span>
         <h1>{gig.title}</h1>
-        {gig.status !== "open" && (
-          <span className="dl-pill dl-pill--off">{t("booking.closed")}</span>
-        )}
+        <div className="dl-tool__row" style={{ marginTop: 6 }}>
+          {gig.isSos && <span className="dl-pill dl-pill--off">🆘 {t("booking.sosBadge")}</span>}
+          {gig.isOpenDecks && (
+            <span className="dl-pill dl-pill--violet">🎚 {t("booking.openDecksBadge")}</span>
+          )}
+          {gig.status !== "open" && (
+            <span className="dl-pill dl-pill--off">{t("booking.closed")}</span>
+          )}
+        </div>
+        {gig.isOpenDecks && <p className="dl-tool__hint">{t("booking.openDecksNotice")}</p>}
       </header>
+
+      {/* ===== Rider intelligent (IDEA-034) : estimation de compatibilité ===== */}
+      {userInfo &&
+        (() => {
+          const compat = gearCompatibility(userInfo.profile?.gear, gig.venue?.djGear);
+          if (!compat) return null;
+          return (
+            <p
+              className={
+                compat.state === "ok" ? "dl-auth__success" : "dl-tool__hint"
+              }
+              style={{ maxWidth: 760, marginTop: 14 }}
+            >
+              {compat.state === "ok"
+                ? `✅ ${t("booking.gearOk", { gear: compat.matched.join(", ") })}`
+                : compat.state === "partial"
+                  ? `⚠️ ${t("booking.gearPartial", { missing: compat.missing.join(", ") })}`
+                  : `⚠️ ${t("booking.gearNone", { venue: compat.venue.join(", ") })}`}{" "}
+              <em style={{ opacity: 0.7 }}>{t("booking.gearEstimate")}</em>
+            </p>
+          );
+        })()}
 
       {gig.description && <p className="dl-venue-panel__desc">{gig.description}</p>}
 

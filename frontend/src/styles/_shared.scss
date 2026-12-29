@@ -1,0 +1,435 @@
+// styles/_shared.scss — utilitaires GLOBAUX chargés sur toutes les pages.
+// Depuis le code-splitting (React.lazy), le CSS est découpé par écran :
+// les classes réutilisées entre écrans (.dl-pill, .dl-admin-page__toolbar,
+// .dl-blog__filter…) doivent vivre ici, pas dans le SCSS d'un écran.
+@use "./variables" as *;
+@use "./mixins" as *;
+
+// ===== Contrôles de formulaire — base sombre appliquée PARTOUT =====
+// (les composants peuvent surcharger ; évite tout select/input blanc natif)
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  background: $surface-2;
+  border: 1px solid $line;
+  border-radius: $radius;
+  color: $text;
+  font-family: $font-body;
+  font-size: 0.95rem;
+  padding: 10px 13px;
+
+  &:focus {
+    outline: none;
+    border-color: $violet-electric;
+  }
+
+  &::placeholder {
+    color: rgba(202, 194, 224, 0.5);
+  }
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23A24BFF' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+
+  // Menu natif déroulé en sombre sur les navigateurs qui le supportent.
+  option {
+    background: $surface-2;
+    color: $text;
+  }
+}
+
+textarea {
+  resize: vertical;
+}
+
+// ===== Icônes rondes du header (cloche, messages, recherche, amis) =====
+.dl-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid $line;
+  background: transparent;
+  color: $text;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: border-color $transition, color $transition;
+
+  &:hover {
+    border-color: $violet-electric;
+  }
+
+  &__count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: $magenta;
+    color: #06040b;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+}
+
+// ===== Avatar rond (communauté, scènes, listes de membres) =====
+.dl-community__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: $surface-2;
+  border: 2px solid rgba(162, 75, 255, 0.4);
+  display: grid;
+  place-items: center;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  em {
+    font-style: normal;
+    font-family: $font-display;
+    color: $violet-electric;
+  }
+}
+
+// ===== Pastilles de rôle / état — contraste renforcé partout (DEC-053) =====
+.dl-pill {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid $line;
+  color: $text;
+  background: rgba(255, 255, 255, 0.05);
+  cursor: default;
+
+  &--superadmin,
+  &--admin {
+    color: $magenta;
+    border-color: rgba(232, 121, 249, 0.5);
+  }
+
+  &--ok {
+    color: #9af0c8;
+    border-color: rgba(70, 220, 150, 0.4);
+    background: rgba(70, 220, 150, 0.1);
+  }
+
+  &--off {
+    color: #ff8aa8;
+    border-color: rgba(255, 90, 130, 0.4);
+    background: rgba(255, 90, 130, 0.08);
+  }
+
+  &--warn {
+    color: #facc15;
+    border-color: rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.08);
+  }
+
+  &--violet {
+    color: $violet-electric;
+    border-color: rgba(162, 75, 255, 0.5);
+    background: rgba(139, 47, 245, 0.12);
+  }
+}
+
+button.dl-pill {
+  cursor: pointer;
+
+  &:hover {
+    border-color: $violet-electric;
+  }
+}
+
+.dl-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+// ===== Onglets « pilule » (blog, communauté, market, profil…) =====
+.dl-profile__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.dl-blog__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 30px;
+}
+
+.dl-blog__filter {
+  font-family: $font-body;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: $muted;
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: color $transition, border-color $transition;
+
+  &:hover {
+    color: $magenta;
+  }
+
+  &.is-active {
+    color: $text;
+    border-color: $violet-electric;
+    background: rgba(139, 47, 245, 0.2);
+  }
+}
+
+// ===== Pages gérées : titre, barre d'outils, tableaux, erreurs =====
+.dl-admin-page {
+  display: grid;
+  gap: 22px;
+
+  &__title {
+    @include display(1.25rem);
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    input {
+      flex-grow: 1;
+      min-width: 180px;
+    }
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border: 1px solid $line-soft;
+    border-radius: $radius-card;
+    background: $surface;
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid $line-soft;
+        white-space: nowrap;
+      }
+
+      th {
+        @include label-mono;
+        font-size: 0.66rem;
+        color: $magenta;
+      }
+
+      td {
+        color: $muted;
+      }
+
+      td:first-child {
+        color: $text;
+        font-weight: 600;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+    }
+  }
+
+  &__error {
+    color: #ff8aa8;
+    background: rgba(255, 90, 130, 0.1);
+    border: 1px solid rgba(255, 90, 130, 0.35);
+    border-radius: $radius;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+  }
+}
+
+.dl-admin-form {
+  display: grid;
+  gap: 12px;
+  max-width: 900px;
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+  }
+
+  textarea {
+    font-family: $font-mono;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+
+    select {
+      width: auto;
+      flex-grow: 1;
+      min-width: 150px;
+    }
+  }
+}
+
+// ===== Cartes de statistiques (admin, Library Manager…) =====
+.dl-stat-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.dl-stat {
+  background: $surface;
+  border: 1px solid $line;
+  border-radius: $radius-card;
+  padding: 20px;
+  display: grid;
+  gap: 6px;
+  color: $text;
+
+  &__icon {
+    font-size: 1.3rem;
+    color: $violet-electric;
+  }
+
+  &__value {
+    font-family: $font-mono;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.9rem;
+    color: $text;
+
+    &.is-alert {
+      color: #facc15;
+    }
+  }
+
+  &__label {
+    @include label-mono;
+    font-size: 0.66rem;
+    color: $magenta;
+  }
+
+  &__sub {
+    color: $muted;
+    font-size: 0.76rem;
+  }
+}
+
+// ===== Zone de dépôt de fichiers (outils, Library Manager) =====
+.dl-filepicker {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+
+  &__zone {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 560px;
+    padding: 34px 20px;
+    border: 2px dashed rgba(162, 75, 255, 0.45);
+    border-radius: 16px;
+    background: rgba(139, 47, 245, 0.06);
+    color: $text;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color $transition, background $transition;
+
+    svg {
+      font-size: 2rem;
+      color: $violet-electric;
+    }
+
+    &:hover {
+      border-color: $violet-electric;
+      background: rgba(139, 47, 245, 0.12);
+    }
+  }
+}
+
+// ===== Messages de retour (succès / erreur) =====
+.dl-auth__success {
+  color: #9af0c8;
+  background: rgba(70, 220, 150, 0.1);
+  border: 1px solid rgba(70, 220, 150, 0.35);
+  border-radius: $radius;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+}
+
+.dl-auth__error {
+  color: #ff8aa8;
+  background: rgba(255, 90, 130, 0.1);
+  border: 1px solid rgba(255, 90, 130, 0.35);
+  border-radius: $radius;
+  padding: 11px 14px;
+  font-size: 0.9rem;
+}
+
+// ===== Blocs outils réutilisés hors du hub Outils =====
+.dl-tool__title {
+  @include display(1.3rem);
+}
+
+.dl-tool__hint {
+  color: $muted;
+  font-size: 0.92rem;
+}
+
+.dl-tool__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.dl-tool__field {
+  display: grid;
+  gap: 6px;
+  flex-grow: 1;
+  min-width: 130px;
+
+  label {
+    @include label-mono;
+    font-size: 0.64rem;
+    color: $magenta;
+  }
+}

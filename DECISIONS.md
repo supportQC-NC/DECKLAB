@@ -780,6 +780,68 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
   5. **Offres personnalisables en admin** : la clé d'offre n'est plus un enum — création d'offres libres (clé, public dj/venue, noms bilingues, tarifs, mois offerts, fonctionnalités), suppression réservée aux offres personnalisées (jamais les 6 de base, jamais avec des abonnés actifs — désactivation sinon), journal admin alimenté.
 - **Statut** : Validée
 
+### DEC-073 — Livraison du lot IDEA-047 → 054 (croissance et finitions monétisation)
+
+- **Date** : 2026-12-23
+- **Contexte** : Validation du propriétaire (« fait tout IDEA-047 a 054 »).
+- **Décision retenue** — livré sans nouvelle dépendance npm :
+  1. **Comparatif /pricing** (IDEA-047) : tableau « qui a quoi » par univers (DJ / Établissements), paliers cumulatifs (chaque offre inclut les niveaux moins chers), généré depuis la configuration admin des offres.
+  2. **Parrainage** (IDEA-048) : code personnel (DJ-XXXXXX) + lien /register?ref=, parrain fixé à VIE à l'inscription, récompense au PREMIER abonnement payé du filleul (mois offerts : prolongation immédiate si abonné, sinon crédit de jours appliqué au prochain paiement), remise filleul sur son premier paiement (non cumulable promo). Clés admin : referral.months (1), referral.percentOff (10). Panneau Profil (code, lien, filleuls, gains).
+  3. **Upgrade au prorata** (IDEA-049) : changement vers une offre plus chère = temps restant déjà payé converti en remise (ligne dédiée sur la facture), nouvelle offre démarrant immédiatement ; downgrade refusé tant que l'offre court (à l'échéance). Essai gratuit exclu du prorata (rien payé).
+  4. **Relance paiements abandonnés** (IDEA-050) : lien de paiement d'abonnement resté « pending » plus de 24 h → UN SEUL e-mail (gabarit Néon Club), code promo optionnel (clé abandon.promoCode), fenêtre 7 jours, pas de relance si abonné entre-temps.
+  5. **PWA** (IDEA-051) : constat — déjà livrée par DEC-041 (manifest, icônes, service worker, outils hors ligne). Marquée sans objet.
+  6. **Erreurs bilingues** (IDEA-052) : le frontend envoie sa langue (en-tête x-lang), le gestionnaire d'erreurs traduit via un dictionnaire (~70 messages les plus visibles + règles à motifs). Couverture partielle ASSUMÉE : messages inconnus restent en français, dictionnaire à enrichir au fil de l'eau.
+  7. **Pages villes SEO** (IDEA-053) : /scene (index des villes réelles de la base) et /scene/:pays/:ville (lieux, offres ouvertes, DJs publics de la zone), meta serveur dédiées + entrées sitemap, lien footer. Aucun contenu inventé : uniquement les fiches publiées.
+  8. **Reçus + factures** (IDEA-054) : e-mail de reçu automatique à chaque encaissement (gabarit Néon Club, lien facture) ; la facture imprimable/PDF existait (IDEA-023) — enrichie des lignes prorata et remise parrainage, libellé 30 jours/12 mois selon la période.
+- **Tests visuels** : un e-mail de chaque gabarit envoyé à l'adresse du propriétaire (demande explicite) + 2 factures de démonstration (FA-2026-09001/09002, sandbox) sur le compte superadmin.
+- **Statut** : Validée
+
+### DEC-074 — Livraison du lot IDEA-032 → 039 + facture PDF en pièce jointe
+
+- **Date** : 2026-12-23
+- **Contexte** : Validation du propriétaire (« fait les IDEA-032 a 039 et pour les factures ne met pas un lien dans le mail mais une pièce jointe avec un joli PDF ») ; correction d'accroche demandée (« Du bedroom au main stage, ça ne veut rien dire »).
+- **Décision retenue** — tout livré sans nouvelle dépendance npm :
+  1. **Facture PDF jointe** (IDEA-054 v2) : générateur PDF MAISON (`pdfInvoice.js` — fichier écrit octet par octet, A4, wordmark violet, bandeau néon, tableau, total, mention sandbox, accents/€ en WinAnsi). Jointe au reçu e-mail (plus de lien) ; bouton « Télécharger le PDF » sur la facture web (`GET /api/payments/invoice/:ref/pdf`, propriétaire/admin, libellés FR/EN via x-lang).
+  2. **SOS DJ** (IDEA-032) : offres marquées SOS (date proche, remplacement) → notification immédiate (SSE en place) de tous les DJs publics de la ville, tri en tête du booking, badge 🆘, filtre dédié, compteur public « soirées sauvées » (candidatures acceptées sur offres SOS — données réelles). L'acceptation reste la décision du pro (pas d'auto-accept).
+  3. **Fiche de soirée co-signée** (IDEA-033) : après la date, le DJ (moments forts, tracklist) et le pro (affluence) confirment chacun — co-signée quand les deux horodatages existent. Section « Dates vérifiées » sur le profil DJ public. Descopé : galerie photos de la fiche et affichage côté fiche établissement.
+  4. **Rider intelligent** (IDEA-034) : estimation de compatibilité matériel (taxonomie de mots-clés CDJ/XDJ/DJM/contrôleur/vinyle/logiciels) entre profil DJ (gear) et cabine (djGear), affichée sur le détail d'offre (✅/⚠️ + éléments manquants), annoncée comme estimation.
+  5. **Widgets embarquables** (IDEA-035) : pages HTML autonomes servies hors SPA (`/embed/dj/:id` mini-EPK « Book me », `/embed/venue/:id` prochaines offres + postuler), marque DeckLab, snippets iframe à copier (profil pro DJ ; fiche établissement côté pro).
+  6. **DJs du mois par ville** (IDEA-036) : podium 🥇🥈🥉 sur les pages villes, score = activité réelle 30 jours (dates acceptées ×50, publications ×5), départagé par XP, jamais influencé par le paiement (DEC-056). Descopé : badge sur le profil, encart newsletter.
+  7. **Open decks** (IDEA-037) : offres « scène ouverte » clairement NON rémunérées (budget forcé 0, niveau débutant), badge 🎚, filtre booking, mention explicite sur le détail.
+  8. **DeckLab Radio** (IDEA-038) : page /radio — flux des mixes publics (participations concours triées par votes + démos des profils publics), lecteur intégré existant, file d'attente, précédent/suivant/mélanger. Zéro hébergement audio. Descopé : vote 🔥 dédié (les votes concours existent).
+  9. **Guide des établissements** (IDEA-039) : page /guide-etablissements — 4 guides éditoriaux bilingues (accueillir un DJ, sonorisation, cadrer une soirée, budget — avec renvoi vers l'open decks plutôt que le « gratuit pour l'exposition »), CTA compte pro + offres. Avertissement « ne remplace pas un conseil juridique ».
+  10. **Accroche accueil** corrigée : « Ta carrière de DJ / commence ici. » (EN : "Your DJ career / starts here.") — remplace le franglais « Du bedroom au main stage ».
+- **Statut** : Validée
+
+### DEC-075 — Pages « En savoir plus » des modules + Music Library Manager (version web)
+
+- **Date** : 2026-12-23
+- **Contexte** : Demandes du propriétaire : « pour chaque section de la home page, un En savoir plus vers une page détaillée très bien designée pour comprendre la puissance de l'outil », puis « ensuite on fait la fonctionnalité Music Library Manager ».
+- **Décision retenue** :
+  1. **Pages modules `/features/:key`** (7 pages : academy, tools, library, discovery, setbuilder, map, booking) : un seul écran gabarit très travaillé — hero immersif (orbe-icône lumineuse animée, accent par module violet/magenta/cyan, accroche + intro + puces), « Ce que ça change pour toi » (3 bénéfices), « Comment ça marche » (3 étapes), « Dans le détail » (la liste de fonctionnalités des offres, source admin unique), CTA final + renvoi vers le module suivant. Contenus bilingues FR/EN rédigés pour vendre SANS inventer de chiffres. Les cartes de la vitrine d'accueil pointent désormais vers ces pages (« En savoir plus → »), le module réel restant à un clic. Meta SEO dédiées + entrées sitemap.
+  2. **Music Library Manager — version WEB locale** (CLAUDE.md §4.3) à `/library`, réservé DJ Plus / DJ Pro (porte claire + upsell pour les autres) :
+     - **100 % local** : lecture du dossier via le navigateur, AUCUN fichier envoyé au serveur (badge explicite).
+     - **Passe rapide** (jusqu'à 2 000 fichiers) : tags ID3v2.2/2.3/2.4 + ID3v1 lus par un parseur MAISON (`utils/id3.js`, testé sur tag synthétique), doublons EXACTS par empreinte SHA-256 (512 premiers Ko + taille), doublons probables par nom normalisé, fichiers suspects (< 100 Ko).
+     - **Analyse audio optionnelle** (300 fichiers max) : BPM/clé/durée via les analyseurs existants (DEC-051), échecs de décodage = fichiers illisibles.
+     - **Tableau de bord** : fichiers/taille/formats, % taggés, groupes de doublons + espace récupérable, fichiers à vérifier. Onglets Fichiers / Doublons / Nettoyage / Rangement.
+     - **Exports** : rapport CSV complet, playlist M3U8, **script .bat de renommage** « Artiste - Titre » (DeckLab ne modifie JAMAIS les fichiers lui-même — principe affiché).
+     - Le module passe « live » partout (vitrine accueil, page feature, footer) ; l'application desktop (§4.3) reste une étape ultérieure — la version web en est la préfiguration assumée.
+  3. **Hors périmètre assumé** : tags FLAC/Vorbis et M4A, renommage direct sur disque (File System Access en écriture), surveillance de dossiers, sauvegarde — pour la future app desktop.
+- **Statut** : Validée
+
+### DEC-076 — Pack 2 de cours DJ Academy (5 formations, 40 leçons)
+
+- **Date** : 2026-12-23
+- **Contexte** : Demande du propriétaire : « écris pleins de leçons pour la DJ Academy », avec seed immédiat pour visibilité dans l'interface.
+- **Décision retenue** : 5 nouvelles formations originales (contenu rédigé pour DeckLab, 8 leçons chacune, 3 questions de QCM corrigées par leçon = 120 questions), publiées via `npm run academy:seed:pack2` (même principe que le pack 1 : jamais d'écrasement, l'admin prime) :
+  1. **« Effets : sublimer ton mix sans le noyer »** (intermédiaire, 109 min) — philosophie d'usage, filtre, echo, reverb, Beat FX rythmiques, coordination avec les EQ, effets par style, routine signature et rattrapages.
+  2. **« Préparer sa musique comme un pro »** (débutant, 106 min) — rituel hebdomadaire, digging par labels, structure de bibliothèque et nommage, cue points standardisés A/B/C/D, vérification des beatgrids, playlists par énergie/moment, clé USB redondante, maintenance. Renvois croisés vers le Library Manager et Music Discovery.
+  3. **« Stems & Live Remix : mixer par couches »** (avancé, 114 min) — séparation et artefacts, mutes musicaux, transitions par échange de couches, mashups improvisés (règles tempo/Camelot), breaks et montées sur mesure, hiérarchie stems/EQ/effets, préparation de bibliothèque dédiée, séquence signature.
+  4. **« Performance pads & finger drumming »** (intermédiaire) — frappe et rebond, indépendance des doigts, cue juggling, boucles et rolls, premiers beats sur samples, intégration en set, routine de performance filmée. Références au métronome des DJ Tools.
+  5. **« Vivre du DJing : décrocher des dates et durer »** (débutant) — identité et positionnement, démos, EPK, prospection (terrain, candidatures DeckLab, approche directe), cachets et accords écrits (calculateur de cachet, fiches co-signées), excellence du jour J, résidences et hygiène de carrière. Avertissement : les points légaux/fiscaux sont informatifs, à préciser selon le pays.
+- Les cours s'intègrent à l'écosystème existant (2 premières leçons offertes, QCM serveur à 70 %, certificats) et citent les modules DeckLab pertinents sans publicité intrusive.
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

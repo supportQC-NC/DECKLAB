@@ -20,6 +20,16 @@ const applicationSchema = new mongoose.Schema(
       default: "pending",
     },
     handledAt: Date,
+    // Fiche de soirée co-signée (IDEA-033) : après la date, chaque partie
+    // confirme — co-signée quand les DEUX horodatages existent. Alimente
+    // l'EPK du DJ (dates vérifiées) et la fiche du lieu.
+    report: {
+      djConfirmedAt: Date,
+      proConfirmedAt: Date,
+      highlights: { type: String, trim: true, maxlength: 600 }, // moments forts (DJ)
+      tracklist: { type: String, trim: true, maxlength: 4000 }, // texte libre (DJ)
+      attendance: { type: Number, min: 0 }, // affluence estimée (pro)
+    },
   },
   { timestamps: true }
 );

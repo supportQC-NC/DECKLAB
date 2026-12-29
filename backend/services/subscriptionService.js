@@ -78,9 +78,54 @@ export const checkSubscriptions = async () => {
     if (expiring.length || expired.length) {
       console.log(`[abonnements] rappels: ${expiring.length}, expirés: ${expired.length}`);
     }
+
+    // Paiements d'abonnement abandonnés (IDEA-050) : un lien de paiement créé
+    // puis jamais encaissé déclenche UN SEUL e-mail de relance après 24 h.
+    await remindAbandonedPayments();
   } catch (error) {
     console.error(`[abonnements] vérification échouée: ${error.message}`);
   }
+};
+
+const remindAbandonedPayments = async () => {
+  const { default: Payment } = await import("../models/PaymentModel.js");
+  const { default: Setting } = await import("../models/SettingModel.js");
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  const abandoned = await Payment.find({
+    type: "subscription",
+    status: "pending",
+    createdAt: { $lt: dayAgo, $gt: weekAgo }, // pas de relance sur l'historique ancien
+    abandonReminded: { $ne: true },
+  })
+    .populate("user", "name email preferences subscription")
+    .limit(50);
+  if (!abandoned.length) return;
+
+  // Code promo optionnel à inclure (clé admin : abandon.promoCode).
+  const promoSetting = await Setting.findOne({ key: "abandon.promoCode" });
+  const promoCode =
+    typeof promoSetting?.value === "string" && promoSetting.value.trim()
+      ? promoSetting.value.trim().toUpperCase()
+      : null;
+
+  let sent = 0;
+  for (const payment of abandoned) {
+    // Inutile de relancer si l'abonnement a été pris entre-temps.
+    if (payment.user?.email && payment.user?.subscription?.status !== "active") {
+      const { subject, html } = buildEmail("abandonedPayment", payment.user.preferences?.language, {
+        name: payment.user.name,
+        url: `${clientUrl()}/pricing`,
+        plan: payment.plan,
+        promoCode,
+      });
+      await sendEmail({ to: payment.user.email, subject, html }).catch(() => {});
+      sent += 1;
+    }
+    await Payment.updateOne({ _id: payment._id }, { abandonReminded: true });
+  }
+  if (sent) console.log(`[abonnements] relances paiements abandonnés : ${sent}`);
 };
 
 export const startSubscriptionScheduler = () => {

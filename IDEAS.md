@@ -343,7 +343,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : LE scénario de panique des gérants ; adrénaline et cachets immédiats pour les DJs.
 - **Potentiel commercial** : argument d'inscription massue côté établissements ; option facturable à l'alerte ou incluse Premium.
 - **Complexité estimée** : Moyenne (briques matching/notifications/géo déjà en place).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-033 — Fiche de soirée co-signée (preuve sociale des deux côtés)
 
@@ -352,7 +352,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : le CV du DJ se remplit de dates RÉELLES ; le lieu montre sa programmation passée.
 - **Potentiel commercial** : plus on joue via DeckLab, plus son profil vaut — rétention structurelle des deux côtés.
 - **Complexité estimée** : Moyenne.
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-034 — Compatibilité matériel automatique (rider intelligent)
 
@@ -361,7 +361,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : LE stress technique n°1 des DJs ; moins de pannes pour les lieux.
 - **Potentiel commercial** : différenciateur unique, personne ne le fait.
 - **Complexité estimée** : Moyenne (taxonomie matériel à construire, base DJ Equipment §4.7 en synergie).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-035 — Widgets embarquables (viralité sortante)
 
@@ -370,7 +370,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : les deux côtés gagnent un outil gratuit pour leur propre site.
 - **Potentiel commercial** : canal d'acquisition auto-entretenu.
 - **Complexité estimée** : Moyenne (iframe publique + SEO déjà en place côté serveur).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-036 — Classements locaux : « DJ du mois » par ville
 
@@ -379,7 +379,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : reconnaissance locale concrète ; les établissements repèrent les talents actifs de LEUR ville.
 - **Potentiel commercial** : boucle de rétention + contenu newsletter automatique.
 - **Complexité estimée** : Faible à Moyenne.
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-037 — Open decks & scènes découvertes
 
@@ -388,7 +388,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : porte d'entrée des débutants (cible Academy) ; programmation à coût nul pour les lieux.
 - **Potentiel commercial** : acquisition massive des deux côtés du marché.
 - **Complexité estimée** : Faible (variante des offres existantes).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-038 — DeckLab Radio : le flux de la communauté
 
@@ -397,7 +397,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : écoute passive = découverte des DJs ; exposition gratuite pour les artistes.
 - **Potentiel commercial** : temps passé sur la plateforme, vitrine des talents pour les établissements.
 - **Complexité estimée** : Faible à Moyenne (lecteur DEC-064 réutilisé).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-039 — Guide des établissements (attirer les gérants)
 
@@ -406,7 +406,7 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : les gérants trouvent DeckLab en cherchant des réponses concrètes.
 - **Potentiel commercial** : SEO + acquisition du côté payeur du marché.
 - **Complexité estimée** : Faible (blog/cours existants, catégorie dédiée).
-- **Statut** : À étudier
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait les IDEA-032 a 039 », voir DEC-074)
 
 ### IDEA-040 — Recherche globale (Ctrl+K)
 
@@ -477,3 +477,81 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Intérêt** : transforme des modules « livrés » en modules « finis ».
 - **Complexité estimée** : Faible à Moyenne par item, découpable.
 - **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout ca », voir DEC-070 et CHANGELOG)
+
+### IDEA-047 — Tableau comparatif des offres sur /pricing
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Sous les cartes de /pricing, un tableau « qui a quoi » : lignes = fonctionnalités (Academy, Set Builder, Mashup Finder, quotas IA, annonces market, crews…), colonnes = offres, coches ✓/✗ générées depuis la configuration des plans. C'est LE format qui convertit les hésitants entre deux offres.
+- **Intérêt** : lisibilité de l'offre, moins de support « c'est quoi la différence ? ».
+- **Complexité estimée** : Faible.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-048 — Parrainage : un mois offert par filleul abonné
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Chaque compte a un code/lien de parrainage. Quand un filleul s'abonne (après son essai), le parrain gagne +1 mois sur son abonnement et le filleul une remise sur son premier mois (montants configurables en admin). Suivi dans le profil, anti-abus (e-mail vérifié, un seul parrain par compte, registre durable comme l'essai).
+- **Intérêt** : croissance organique peu coûteuse — les DJs se connaissent tous entre eux.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-049 — Changement d'offre en cours d'abonnement (upgrade au prorata)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Aujourd'hui, passer de DJ Plus à DJ Pro en cours de mois fait payer plein tarif. Proposer l'upgrade au prorata : le temps restant de l'ancienne offre est converti en remise sur la nouvelle (calcul serveur, ligne dédiée sur la facture). Downgrade appliqué à l'échéance.
+- **Intérêt** : lève un frein réel à la montée en gamme.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-050 — Relance automatique des paniers d'abonnement abandonnés
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Un paiement « pending » créé puis jamais encaissé (lien MobuPay abandonné) déclenche après 24 h un e-mail unique « votre offre vous attend » avec un lien pour reprendre le paiement (+ code promo optionnel configurable). Anti-spam : un seul e-mail par paiement, désinscription respectée.
+- **Intérêt** : récupération de revenus à coût nul — classique e-commerce très rentable.
+- **Complexité estimée** : Faible.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-051 — PWA : DeckLab installable + outils hors ligne
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Manifeste + service worker (CRA le supporte sans dépendance) : DeckLab installable sur mobile/desktop, et les DJ Tools purement locaux (Tap BPM, Camelot, calculateurs, métronome) utilisables SANS connexion — exactement la situation d'une cabine de club sans réseau.
+- **Intérêt** : « l'appli DJ dans la poche », différenciant fort en cabine.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Refusée (sans objet) — déjà livrée par DEC-041 : manifest, icônes et service worker existaient (outils hors ligne inclus). Constat du 2026-12-23.
+
+### IDEA-052 — Messages d'erreur backend bilingues (reliquat IDEA-046)
+
+- **Date** : 2026-12-23 (descopé de DEC-070, reproposé)
+- **Description** : ~300 messages d'erreur backend sont en français en dur. Passer à des clés d'erreur (code + paramètres) traduites côté client FR/EN — l'app est internationale, un utilisateur EN voit aujourd'hui des erreurs en français.
+- **Intérêt** : cohérence i18n de bout en bout (section 12 du cadrage).
+- **Complexité estimée** : Moyenne à Élevée (volume, mécanique simple).
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-053 — Pages villes SEO pour DJ Map (référencement programmatique)
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : Pages publiques générées par ville (« DJ à Nouméa », « Clubs à Paris qui engagent des DJs ») : liste des établissements réels de la base, lien vers la carte centrée, offres actives, DJs publics de la zone. Rendu serveur (le SEO serveur existe déjà — DEC-062) + sitemap.
+- **Intérêt** : acquisition gratuite sur les recherches locales, là où sont les clients.
+- **Complexité estimée** : Moyenne.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-054 — Reçus et factures PDF téléchargeables
+
+- **Date** : 2026-12-23 (proposée par Claude)
+- **Description** : La facture existe en HTML (numérotée) ; ajouter un vrai téléchargement PDF (impression serveur ou mise en page print CSS dédiée + bouton « Télécharger en PDF ») et l'envoi automatique du reçu par e-mail à chaque encaissement (gabarit Néon Club existant).
+- **Intérêt** : attendu par les pros (comptabilité) — crédibilise la facturation.
+- **Complexité estimée** : Faible à Moyenne selon l'option.
+- **Statut** : Acceptée — livrée le 2026-12-23 (validation « fait tout IDEA-047 a 054 », voir DEC-073)
+
+### IDEA-055 — Tips sur les demandes Live Requests (pourboire pour passer un son)
+
+- **Date** : 2026-12-23 (proposée par le propriétaire)
+- **Description** : Sur l'écran public de demandes par QR code (Live Requests), la personne qui demande un morceau peut joindre un pourboire du montant de son choix pour appuyer sa demande. **Mode activable ou non par le DJ à la création de la soirée** (précision du propriétaire). Les demandes avec tip pourraient remonter en tête de file avec un badge visible côté cabine.
+- **Module concerné** : Live Requests (DEC-055) + paiements.
+- **Intérêt pour les utilisateurs** : revenu direct pour le DJ en soirée ; le public obtient un vrai levier pour son morceau.
+- **Potentiel commercial** : très fort (commission possible sur les tips) — mais c'est de l'ENCAISSEMENT D'ARGENT DU PUBLIC, points à trancher avant tout développement :
+  1. Qui encaisse ? Le compte MobuPay de la plateforme (puis reversement au DJ = DeckLab tient des fonds de tiers, statut à vérifier juridiquement) ou un compte du DJ ?
+  2. Le payeur est anonyme (pas de compte) : lien de paiement MobuPay par demande, à confirmer côté prestataire.
+  3. Remboursement si le son n'est pas joué ? (recommandation : tip = soutien non remboursable, affiché clairement).
+  4. Commission DeckLab et seuils (montant min/max).
+- **Complexité estimée** : Élevée (flux d'argent, juridique, UX anonyme).
+- **Statut** : Refusée le 2026-12-23 par le propriétaire — « juridiquement ça va être compliqué » (encaissement de fonds du public pour des tiers). Aucun développement. Pourra être réétudiée plus tard avec un cadre juridique adapté (ex. prestataire de paiement pour compte de tiers).

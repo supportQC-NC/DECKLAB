@@ -51,6 +51,12 @@ const router = createBrowserRouter(
       <Route path="/" element={<App />} errorElement={<RouteErrorScreen />}>
         <Route index element={<HomeScreen />} />
         <Route path="pricing" element={L(() => import("./screens/pricing/PricingScreen"))} />
+        <Route path="scene" element={L(() => import("./screens/scene/SceneScreen"))} />
+        <Route path="scene/:country/:city" element={L(() => import("./screens/scene/SceneCityScreen"))} />
+        <Route path="radio" element={L(() => import("./screens/radio/RadioScreen"))} />
+        <Route path="features/:key" element={L(() => import("./screens/features/FeatureScreen"))} />
+        <Route path="library" element={L(() => import("./screens/library/LibraryManagerScreen"))} />
+        <Route path="guide-etablissements" element={L(() => import("./screens/proguide/ProGuideScreen"))} />
         <Route path="map" element={L(() => import("./screens/map/MapScreen"))} />
         <Route path="discovery" element={L(() => import("./screens/discovery/DiscoveryScreen"))} />
         <Route path="booking" element={L(() => import("./screens/booking/BookingScreen"))} />

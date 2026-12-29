@@ -24,6 +24,82 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-30 — Retrait des mentions « plateforme en construction / version bêta » de l'interface
+
+- **Phase concernée** : Transverse — demande du propriétaire (« enlève tous les textes où il est écrit que c'est une version de développement, interface comme si nous étions en ligne »).
+- **Modifications** :
+  - Footer : suppression de la ligne « Plateforme en construction — les modules marqués "à venir" ne sont pas encore disponibles » (clé `footer.legal` retirée des deux locales + `<p>` retiré de Footer.jsx).
+  - AI Set Builder : « Version bêta : 10 générations par jour… » → « 10 générations par jour et par compte. » (clé `setbuilder.quota`, FR/EN).
+  - Suppression de la clé morte `hero.note` (« La plateforme est en construction… ») — non référencée dans le code.
+  - Les badges « à venir » (SoonBadge) sur les modules réellement indisponibles sont conservés, conformément à CLAUDE.md §11 / DEC-006 (honnêteté du contenu public).
+- **Fichiers concernés** : frontend/src/components/layout/Footer/Footer.jsx, frontend/src/locales/fr.json, frontend/src/locales/en.json.
+- **Tests réalisés** : parsing JSON des deux locales OK ; parité FR/EN vérifiée (1858 clés = 1858 clés, zéro dérive) ; grep de contrôle sans aucune occurrence restante (« en construction », « bêta », « version de test », etc.).
+- **Problèmes restant à résoudre** : aucun.
+
+## 2026-12-23 — DJ Academy pack 2 : 5 formations, 40 leçons, 120 questions de QCM (DEC-076)
+
+- **Phase concernée** : PHASE 4 — demande du propriétaire (« écris pleins de leçons pour la DJ Academy », seed immédiat).
+- **Fonctionnalités ajoutées** : 5 formations originales publiées — Effets (8 leçons, 109 min), Préparer sa musique comme un pro (8 leçons, 106 min), Stems & Live Remix (8 leçons, 114 min), Performance pads & finger drumming (8 leçons), Vivre du DJing (8 leçons). Chaque leçon : contenu pédagogique complet en markdown + exercice pratique + 3 questions de QCM avec explications. Renvois croisés vers les modules DeckLab (Library Manager, Mix Analyzer, calculateur de cachet, métronome, booking, fiches co-signées).
+- **Fichiers concernés** : backend/data/{coursEffets,coursPreparation,coursStems,coursFingerDrumming,coursCarriere}.js (nouveaux), backend/scripts/seedCoursesPack2.js (nouveau), package.json (script academy:seed:pack2).
+- **Tests réalisés** : node --check sur les 6 fichiers ; seed exécuté (5 cours créés, 0 écrasés) ; vérifié en navigateur — catalogue /academy affichant les nouveaux cours (niveaux, durées, QCM) et page cours Effets complète (programme 8 leçons, verrouillage progressif, 24 questions).
+- **Problèmes restant à résoudre** : aucun. L'Academy compte désormais 15 formations publiées.
+
+## 2026-12-23 — Pages « En savoir plus » des 7 modules + Music Library Manager web (DEC-075)
+
+- **Phase concernée** : PHASE 4 — demandes du propriétaire (pages détaillées « très bien designées » par section de l'accueil, puis le module Library Manager).
+- **Fonctionnalités ajoutées** :
+  - **Pages modules `/features/:key`** : écran gabarit (hero orbe lumineuse + accent par module, 3 bénéfices, 3 étapes, détail des offres, CTA + module suivant), config `featurePages.js`, contenus FR/EN complets pour les 7 modules ; cartes de la vitrine accueil → « En savoir plus » vers ces pages ; meta SEO + sitemap.
+  - **Music Library Manager `/library`** (DJ Plus/Pro) : parseur ID3 maison (`utils/id3.js` — v2.2/2.3/2.4 + v1, encodages latin1/UTF-16/UTF-8, testé), scan local jusqu'à 2 000 fichiers (tags, doublons exacts par empreinte SHA-256, doublons par nom, suspects), analyse audio optionnelle (BPM/clé/durée, 300 max, illisibles détectés), tableau de bord + 4 onglets, exports CSV / M3U8 / script .bat de renommage. 100 % local, badge affiché. Module « live » : accueil, footer, page feature.
+  - Utilitaires globalisés dans `_shared.scss` (dl-stat, dl-filepicker) — suite de la correction code-splitting.
+- **Fichiers concernés** : frontend : config/featurePages.js, screens/features/* (nouveaux), screens/library/* (nouveaux), utils/id3.js (nouveau), config/homeModules.js (library live), ShowcaseSection.jsx/.scss, Footer.jsx, index.js (routes /features/:key, /library), styles/_shared.scss, locales FR/EN (feature.*, libman.*) ; backend : services/seoService.js (FEATURE_META + sitemap).
+- **Tests réalisés** : builds OK (warning no-loop-func corrigé) ; parseur ID3 validé en Node sur un MP3 synthétique (tags lus, suggestion « DJ Nova - Night Drive.mp3 », empreinte) ; vérifié en navigateur — /features/library (hero orbe magenta, chips, CTA) et /library (porte DJ Pro OK, zone de sélection, badge local).
+- **Problèmes restant à résoudre** : tags FLAC/M4A, renommage direct sur disque et surveillance de dossiers = périmètre de la future app desktop (§4.3), tracé dans DEC-075. L'analyse sur une vraie grosse bibliothèque reste à tester par le propriétaire.
+
+## 2026-12-23 — Lot IDEA-032 → 039 : SOS DJ, fiches co-signées, rider, widgets, DJ du mois, open decks, Radio, guide pro + facture PDF jointe (DEC-074)
+
+- **Phase concernée** : PHASE 4 — validation « fait les IDEA-032 a 039 » + « facture en pièce jointe avec un joli PDF » + correction d'accroche accueil.
+- **Fonctionnalités ajoutées** :
+  - **Facture PDF maison** : utils/pdfInvoice.js (PDF A4 écrit octet par octet, zéro dépendance — wordmark, bandeau néon, lignes prorata/remise, total, sandbox, FR/EN) ; jointe au reçu e-mail (lien supprimé des gabarits) ; `GET /api/payments/invoice/:ref/pdf` + bouton « Télécharger le PDF » sur la facture web ; sendEmail accepte les pièces jointes.
+  - **SOS DJ** : Gig.isSos, alerte immédiate des DJs publics de la ville à la création, badge 🆘 + tri en tête + filtre booking, compteur réel « soirées sauvées », case + explication au formulaire pro.
+  - **Fiches co-signées** : Application.report (djConfirmedAt/proConfirmedAt/highlights/tracklist/attendance), PUT /api/gigs/applications/:id/report (chaque partie, après la date), notification à la co-signature, boutons côté DJ (Mes candidatures) et pro (candidatures de l'offre), section « Dates vérifiées » sur le profil public.
+  - **Rider intelligent** : utils/gearCompat.js (taxonomie mots-clés), encart ✅/⚠️ sur le détail d'offre, annoncé comme estimation.
+  - **Widgets** : routes /embed/dj/:id et /embed/venue/:id (HTML autonome charte, marque DeckLab), snippets iframe copiables (profil pro + fiche établissement).
+  - **DJs du mois** : podium par ville sur /scene/:pays/:ville (activité réelle 30 j : dates acceptées ×50, publications ×5, départage XP).
+  - **Open decks** : Gig.isOpenDecks (budget forcé 0, niveau débutant), badge 🎚, filtre, mention « non rémunéré » explicite.
+  - **DeckLab Radio** : GET /api/radio (entrées concours par votes + démos des profils publics, dédupliquées) + écran /radio (lecteur intégré, file d'attente, précédent/suivant/mélanger).
+  - **Guide des établissements** : /guide-etablissements — 4 guides bilingues en accordéon + CTA pro ; liens footer (Radio, Scènes, Guide).
+  - **Accroche accueil** : « Ta carrière de DJ / commence ici. » (remplace « Du bedroom au main stage » — retour propriétaire).
+- **Fichiers concernés** : backend : utils/{pdfInvoice}.js (nouveau), utils/{sendEmail,emailTemplates}.js, controllers/{payment,booking,user}Controller.js, models/{Gig,Application}Model.js, routes/{gig,payment,scene}Routes.js, routes/{radio,embed}Routes.js (nouveaux), server.js, scripts/seedDemo.js (offres SOS/open decks + fiche co-signée) ; frontend : utils/gearCompat.js, screens/{radio,proguide}/* (nouveaux), screens/booking/{BookingScreen,GigScreen,DjProfileScreen}.jsx, screens/pro/{ProGigsScreen,ProVenuesScreen}.jsx, screens/auth/ProfileScreen.jsx, screens/scene/SceneCityScreen.jsx, screens/payments/InvoiceScreen.jsx, slices/bookingApiSlice.js, index.js (routes), Footer, locales FR/EN.
+- **Tests réalisés** : builds OK ; PDF généré et relu (rendu propre, accents/€/tirets corrects) ; vérifié en navigateur — booking (SOS en tête + badges + filtres), /radio (lecteur + file de 4 mixes), /guide-etablissements, profil DJ Nova (« Dates vérifiées (1) » avec la fiche co-signée démo) ; **e-mail de reçu avec facture PDF jointe envoyé au propriétaire** ([TEST PJ]).
+- **Problèmes restant à résoudre** : descopés tracés dans DEC-074 (photos de fiche co-signée, affichage côté établissement, badge profil DJ du mois, encart newsletter, vote 🔥 radio).
+
+## 2026-12-23 — Lot IDEA-047 → 054 : comparatif, parrainage, prorata, relances, erreurs bilingues, pages villes, reçus (DEC-073)
+
+- **Phase concernée** : PHASE 4 — validation « fait tout IDEA-047 a 054 ».
+- **Fonctionnalités ajoutées** :
+  - **Comparatif /pricing** : tableau ✓/— par univers (paliers cumulatifs), généré depuis la config des offres.
+  - **Parrainage** : UserModel (referralCode unique, referredBy à vie, referralCreditDays, referralRewardedAt, referralDiscountUsed), referralService (config admin referral.months/percentOff — amorcées, code DJ-XXXXXX, récompense au 1er paiement du filleul), capture ?ref= à l'inscription, remise filleul au checkout (non cumulable promo), consommation des jours offerts à l'activation, panneau Parrainage sur le profil (copie du lien).
+  - **Prorata** : au checkout, upgrade d'offre active = remise du temps restant (payment.prorationEur, plafonnée à prix-1 €) ; downgrade refusé avec date d'échéance ; activation d'un changement d'offre repart de maintenant ; lignes dédiées sur la facture.
+  - **Relance abandons** : scheduler 6 h — paiement d'abonnement pending > 24 h (< 7 j) → e-mail unique gabarit Néon Club (+ code promo optionnel abandon.promoCode), drapeau abandonReminded.
+  - **Erreurs bilingues** : en-tête x-lang (apiSlice), errorTranslations.js (~70 messages + motifs dynamiques), traduction dans errorHandler. Couverture partielle assumée.
+  - **Pages villes** : /api/scene (+ /:pays/:ville), écrans /scene et /scene/:pays/:ville (lieux → carte, offres → booking, DJs → profils), meta SEO serveur + sitemap (300 villes max), lien footer.
+  - **Reçus** : e-mail automatique à l'encaissement (abonnements — lien facture, montant XPF/EUR, n° de facture) ; facture enrichie (prorata, remise parrainage, 30 j/12 mois).
+  - **PWA (IDEA-051)** : constat déjà livrée (DEC-041) — aucune action.
+- **Fichiers concernés** : backend : services/{referral,subscription}Service.js, utils/{errorTranslations,emailTemplates}.js, middleware/errorMiddleware.js, controllers/{payment,user}Controller.js, models/{User,Payment}Model.js, routes/{user,scene}Routes.js + server.js, services/seoService.js ; frontend : slices/apiSlice.js (x-lang), screens/pricing/PricingScreen.jsx (+CompareTable) + Pricing.scss, screens/scene/* (nouveaux), components/referral/* (nouveaux), screens/auth/{RegisterScreen,ProfileScreen}.jsx, screens/payments/InvoiceScreen.jsx, Footer, styles/_shared.scss (avatar), locales FR/EN.
+- **Tests réalisés** : node --check backend OK, build production OK, /scene et /scene/Nouvelle-Calédonie/Nouméa vérifiés en navigateur (4 lieux, 2 offres, 1 DJ) ; **8 e-mails de test envoyés** à l'adresse du propriétaire (verify, reset, loginAlert, renewal, subExpired, reçu, abandon, bienvenue newsletter) ; 2 factures démo créées (compte superadmin, sandbox).
+- **Problèmes restant à résoudre** : dictionnaire d'erreurs EN à enrichir au fil de l'eau ; IDEA-055 (tips Live Requests, option à la création de soirée) consignée — EN ATTENTE des arbitrages propriétaire sur le flux d'argent (qui encaisse, commission, remboursement).
+
+## 2026-12-23 — Taux USD configurable, styles globaux réparés (régression code-splitting), démo marketplace/crew
+
+- **Phase concernée** : PHASE 4 — retours propriétaire (taux configurable en admin ; « les dropdowns de /market et la recherche header ne sont pas stylés » ; « je veux des données de démo partout »).
+- **Fonctionnalités ajoutées** :
+  - **Taux EUR→USD configurable** : clé `pricing.usdPerEur` (Administration → Paramètres, amorcée à 1.08 avec description), servie par `/api/config`, utilisée par /pricing et le teaser accueil (repli 1.08).
+  - **Réparation design systémique** : le code-splitting (DEC-070) découpait le CSS par écran — les classes partagées (.dl-pill, .dl-bell, .dl-admin-page__toolbar/table, .dl-admin-form, .dl-blog__filter, .dl-profile__tabs, .dl-tool__*, .dl-auth__success/error) n'étaient chargées que si on avait visité l'écran qui les définit (d'où /market et icônes header « nus »). Création de `styles/_shared.scss` chargé globalement + **base sombre globale pour TOUS les input/select/textarea** (flèche de select personnalisée violette, options sombres, focus violet) + `color-scheme: dark` (widgets natifs sombres).
+  - **Démo enrichie** : 6 annonces marketplace réalistes (préfixe [DÉMO], dont 1 vendue) + crew « Pacific Beats Crew » (Léa + Marco, demande de Kevin en attente) dans `npm run demo:seed`, purge correspondante dans demo:destroy.
+- **Fichiers concernés** : backend : routes/configRoutes.js, scripts/seedDemo.js ; frontend : styles/_shared.scss (nouveau), index.scss, constants.js (formatPrice à taux paramétrable), screens/pricing/PricingScreen.jsx, screens/HomeScreen/sections/PricingSection.jsx.
+- **Tests réalisés** : build OK ; /market vérifié en navigateur (onglets pilules, recherche/select/prix stylés charte, 6 annonces affichées avec prix/catégorie/état/ville, icônes header rondes) ; seed exécuté avec succès.
+- **Problèmes restant à résoudre** : 8 nouvelles propositions consignées (IDEA-047 → 054, À étudier) — aucune n'est développée sans validation.
+
 ## 2026-12-23 — Page /pricing, paiement annuel, devise localisée, offres personnalisables, polish accueil (DEC-072)
 
 - **Phase concernée** : PHASE 4 — retours du propriétaire sur l'accueil et les offres (« teaser à partir de … XPF », « découvrir les plans », annuel avec mois offerts, DJ/clubs séparés, « type awwwards », devise selon la localisation, créer d'autres plans depuis l'admin).

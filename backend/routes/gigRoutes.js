@@ -17,6 +17,7 @@ import {
   getMyCalendar,
   toggleUnavailable,
   exportCalendar,
+  signGigReport,
 } from "../controllers/bookingController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
@@ -32,6 +33,8 @@ router.get("/calendar/mine", protect, getMyCalendar);
 router.put("/calendar/unavailable", protect, toggleUnavailable);
 router.get("/calendar/export.ics", protect, exportCalendar);
 router.put("/applications/:id/withdraw", protect, withdrawApplication);
+// Fiche de soirée co-signée (IDEA-033) — DJ ou gestionnaire du lieu.
+router.put("/applications/:id/report", protect, signGigReport);
 router.put(
   "/applications/:id",
   protect,

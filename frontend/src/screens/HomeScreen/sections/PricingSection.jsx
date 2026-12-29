@@ -10,14 +10,17 @@ import Button from "../../../components/common/Button/Button";
 import Reveal from "../../../components/common/Reveal/Reveal";
 import SectionTitle from "../../../components/common/SectionTitle/SectionTitle";
 import { useGetPlansQuery } from "../../../slices/plansApiSlice";
+import { useGetPublicConfigQuery } from "../../../slices/configApiSlice";
 import { detectCurrency, formatPrice } from "../../../constants";
 import "./PricingSection.scss";
 
 const PricingSection = () => {
   const { t } = useTranslation();
   const { data: plans, isLoading } = useGetPlansQuery();
-  // Devise selon la localisation (NC → XPF, Europe → EUR, reste → USD).
+  // Devise selon la localisation (NC → XPF, Europe → EUR, reste → USD) ;
+  // taux EUR→USD configurable en admin (pricing.usdPerEur).
   const currency = useMemo(detectCurrency, []);
+  const { data: publicConfig } = useGetPublicConfigQuery();
 
   const teaser = useMemo(() => {
     const list = plans || [];
@@ -52,7 +55,8 @@ const PricingSection = () => {
 
         {group.minEur != null && (
           <p className="dl-pricing__teaser-price">
-            {t("pricing.teaser.from")} <strong>{formatPrice(group.minEur, currency)}</strong>{" "}
+            {t("pricing.teaser.from")}{" "}
+            <strong>{formatPrice(group.minEur, currency, publicConfig?.usdPerEur)}</strong>{" "}
             / {t("pricing.perMonth")}
           </p>
         )}

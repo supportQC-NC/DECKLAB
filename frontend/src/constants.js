@@ -7,7 +7,8 @@ export const eurToXpf = (eur) => Math.round(Number(eur || 0) * EUR_TO_XPF);
 export const formatXpf = (eur) => eurToXpf(eur).toLocaleString("fr-FR");
 
 // Taux indicatif EUR → USD pour l'AFFICHAGE uniquement (le débit réel reste
-// en XPF, parité fixe). À ajuster au besoin.
+// en XPF, parité fixe). Valeur de repli — le taux réel vient de la config
+// publique (clé admin « pricing.usdPerEur », /api/config).
 export const USD_PER_EUR = 1.08;
 
 // Devise d'affichage selon la localisation (demande propriétaire) :
@@ -41,11 +42,13 @@ export const rememberCurrency = (currency) => {
 };
 
 // Formate un montant EUR dans la devise d'affichage demandée.
-export const formatPrice = (eur, currency) => {
+// `usdRate` : taux EUR→USD configurable en admin (pricing.usdPerEur).
+export const formatPrice = (eur, currency, usdRate = USD_PER_EUR) => {
   const value = Number(eur || 0);
   if (currency === "XPF") return `${eurToXpf(value).toLocaleString("fr-FR")} XPF`;
   if (currency === "USD") {
-    return `$${(Math.round(value * USD_PER_EUR * 100) / 100).toFixed(2).replace(/\.00$/, "")}`;
+    const rate = Number.isFinite(Number(usdRate)) && Number(usdRate) > 0 ? Number(usdRate) : USD_PER_EUR;
+    return `$${(Math.round(value * rate * 100) / 100).toFixed(2).replace(/\.00$/, "")}`;
   }
   return `${value.toFixed(2).replace(/\.00$/, "").replace(".", ",")} €`;
 };

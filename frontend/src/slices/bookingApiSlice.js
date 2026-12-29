@@ -25,6 +25,15 @@ export const bookingApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["MyApplications", "GigApplications"],
     }),
+    // Fiche de soirée co-signée (IDEA-033)
+    signGigReport: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `${GIGS_URL}/applications/${id}/report`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["MyApplications", "GigApplications"],
+    }),
     getMyApplications: builder.query({
       query: () => ({ url: `${GIGS_URL}/applications/mine` }),
       providesTags: ["MyApplications"],
@@ -78,6 +87,7 @@ export const {
   useGetGigDetailQuery,
   useGetGigMatchesQuery,
   useApplyToGigMutation,
+  useSignGigReportMutation,
   useGetMyApplicationsQuery,
   useWithdrawApplicationMutation,
   useCreateGigMutation,

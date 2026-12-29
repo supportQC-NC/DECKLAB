@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 // Envoi SMTP (DEC-015 : SMTP réel dès la PHASE 2).
 // Configuration via .env : SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER,
 // SMTP_PASSWORD, SMTP_FROM_NAME.
-const sendEmail = async ({ to, subject, html }) => {
+const sendEmail = async ({ to, subject, html, attachments }) => {
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT) || 587,
@@ -19,6 +19,8 @@ const sendEmail = async ({ to, subject, html }) => {
     to,
     subject,
     html,
+    // Pièces jointes nodemailer : [{ filename, content (Buffer), contentType }]
+    attachments,
   });
 };
 

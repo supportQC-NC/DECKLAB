@@ -49,6 +49,25 @@ const STATIC_META = {
     title: "Concours de mix mensuel | DeckLab",
     desc: "Participez au concours de mix DeckLab du mois : thème imposé, vote de la communauté.",
   },
+  "/scene": {
+    title: "Scènes locales — clubs et DJs par ville | DeckLab",
+    desc: "Explorez la scène DJ ville par ville : établissements qui engagent des DJs, offres de prestations ouvertes et DJs locaux.",
+  },
+  "/pricing": {
+    title: "Offres et tarifs | DeckLab",
+    desc: "Offres DJ et établissements : commencez gratuitement, débloquez tout avec DJ Plus ou DJ Pro — jusqu'à 2 mois offerts en payant à l'année.",
+  },
+};
+
+// Pages détaillées des modules (DEC-075) — « En savoir plus » de l'accueil.
+const FEATURE_META = {
+  academy: ["DJ Academy — apprendre à mixer, pas à pas", "Parcours guidés, vidéos, QCM corrigés et certificats : progressez du premier enchaînement à la performance."],
+  tools: ["DJ Tools — les outils du DJ, gratuits et hors ligne", "Tap BPM, roue Camelot, calculateurs, métronome, minuteur de set : des outils pro dans le navigateur, utilisables sans connexion."],
+  library: ["Music Library Manager — votre bibliothèque analysée en local", "Doublons, BPM, fichiers suspects, plans de rangement et playlists : l'analyse tourne sur votre machine, vos fichiers ne la quittent jamais."],
+  discovery: ["Music Discovery — les téléchargements officiels des artistes", "Packs, acapellas, scratch tools et samples proposés par les artistes eux-mêmes — légal, trié, suivi."],
+  setbuilder: ["AI Set Builder — des sets construits par l'IA", "Décrivez votre soirée : tracklist cohérente, compatibilité harmonique, progression d'énergie et transitions suggérées."],
+  map: ["DJ Map — la carte 3D des lieux qui engagent des DJs", "Clubs, bars, rooftops, festivals en 3D immersive : matériel en cabine, recrutements actifs et avis de DJs."],
+  booking: ["DJ Booking — de vraies offres, vos candidatures, votre agenda", "Résidences, soirées, SOS de dernière minute, open decks : candidatez avec votre profil pro, seul ou en crew."],
 };
 
 // Métadonnées pour une route publique donnée (null = défaut).
@@ -79,6 +98,29 @@ export const metaForPath = async (path) => {
         title: `${course.title} — formation DJ | ${SITE_NAME}`,
         desc: course.description || DEFAULT_DESC,
         image: course.coverImage,
+      };
+    }
+  }
+  // Pages modules « En savoir plus » (DEC-075).
+  match = clean.match(/^\/features\/([a-z]+)$/);
+  if (match && FEATURE_META[match[1]]) {
+    const [title, desc] = FEATURE_META[match[1]];
+    return { title: `${title} | ${SITE_NAME}`, desc };
+  }
+
+  // Pages villes (IDEA-053) : « DJ à {ville} » — référencement local.
+  match = clean.match(/^\/scene\/([^/]+)\/([^/]+)$/);
+  if (match) {
+    const city = decodeURIComponent(match[2]);
+    const country = decodeURIComponent(match[1]);
+    const count = await Venue.countDocuments({
+      isPublished: true,
+      city: new RegExp(`^${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"),
+    });
+    if (count > 0) {
+      return {
+        title: `DJ à ${city} — clubs, bars et offres de soirées | ${SITE_NAME}`,
+        desc: `${count} établissement${count > 1 ? "s" : ""} à ${city} (${country}) sur DeckLab : lieux qui engagent des DJs, offres de prestations ouvertes et DJs locaux.`,
       };
     }
   }
@@ -131,12 +173,23 @@ export const buildSitemap = async (origin) => {
     Venue.find({ isPublished: true }).select("_id updatedAt").limit(5000).lean(),
   ]);
 
+  // Pages villes (IDEA-053) : une URL par ville couverte.
+  const cities = await Venue.aggregate([
+    { $match: { isPublished: true, city: { $nin: [null, ""] } } },
+    { $group: { _id: { city: "$city", country: "$country" } } },
+    { $limit: 300 },
+  ]);
+
   const urls = [
     ...Object.keys(STATIC_META).map((path) => ({ loc: path })),
+    ...Object.keys(FEATURE_META).map((key) => ({ loc: `/features/${key}` })),
     ...articles.map((a) => ({ loc: `/blog/${a.slug}`, lastmod: a.updatedAt })),
     ...courses.map((c) => ({ loc: `/academy/${c.slug}`, lastmod: c.updatedAt })),
     ...djs.map((d) => ({ loc: `/dj/${d._id}`, lastmod: d.updatedAt })),
     ...venues.map((v) => ({ loc: `/map?venue=${v._id}`, lastmod: v.updatedAt })),
+    ...cities.map((c) => ({
+      loc: `/scene/${encodeURIComponent(c._id.country || "-")}/${encodeURIComponent(c._id.city)}`,
+    })),
   ];
 
   const body = urls

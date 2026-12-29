@@ -20,30 +20,26 @@ const ShowcaseSection = () => {
         </Reveal>
 
         <div className="dl-showcase__grid">
-          {homeModules.map(({ key, Icon, link }, index) => {
-            const inner = (
-              <>
+          {homeModules.map(({ key, Icon, link }, index) => (
+            <Reveal key={key} delay={(index % 4) * 80}>
+              {/* « En savoir plus » → page détaillée du module (DEC-075). */}
+              <Link
+                to={`/features/${key}`}
+                className={`dl-showcase__card${link ? "" : " is-soon"}`}
+              >
                 <span className="dl-showcase__num">0{index + 1}</span>
                 <span className="dl-showcase__icon" aria-hidden="true">
                   <Icon />
                 </span>
                 <h3>{t(`modules.${key}.title`)}</h3>
                 <p>{t(`landing.showcase.items.${key}`)}</p>
-                {!link && <span className="dl-showcase__soon">{t("common.soon")}</span>}
-              </>
-            );
-            return (
-              <Reveal key={key} delay={(index % 4) * 80}>
-                {link ? (
-                  <Link to={link} className="dl-showcase__card">
-                    {inner}
-                  </Link>
-                ) : (
-                  <div className="dl-showcase__card is-soon">{inner}</div>
-                )}
-              </Reveal>
-            );
-          })}
+                <span className="dl-showcase__more">
+                  {t("pricing.teaser.more")} →
+                  {!link && <span className="dl-showcase__soon"> · {t("common.soon")}</span>}
+                </span>
+              </Link>
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

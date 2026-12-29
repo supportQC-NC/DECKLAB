@@ -23,6 +23,8 @@ const getGigs = asyncHandler(async (req, res) => {
   const filter = { status: "open", date: { $gte: new Date() } };
 
   if (GIG_LEVELS.includes(req.query.level)) filter.level = req.query.level;
+  if (req.query.sos === "1") filter.isSos = true; // IDEA-032
+  if (req.query.openDecks === "1") filter.isOpenDecks = true; // IDEA-037
   if (req.query.style) {
     const rx = new RegExp(
       String(req.query.style).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
@@ -41,11 +43,18 @@ const getGigs = asyncHandler(async (req, res) => {
   const total = await Gig.countDocuments(filter);
   const gigs = await Gig.find(filter)
     .populate("venue", "name type city country verificationStatus")
-    .sort({ date: 1 })
+    .sort({ isSos: -1, date: 1 }) // SOS en tête (IDEA-032)
     .skip((page - 1) * PAGE_SIZE)
     .limit(PAGE_SIZE);
 
-  res.json({ gigs, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
+  // Compteur public « soirées sauvées » (IDEA-032) : candidatures ACCEPTÉES
+  // sur des offres SOS — données réelles uniquement.
+  const sosGigIds = await Gig.find({ isSos: true }).distinct("_id");
+  const sosSaved = sosGigIds.length
+    ? await Application.countDocuments({ gig: { $in: sosGigIds }, status: "accepted" })
+    : 0;
+
+  res.json({ gigs, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total, sosSaved });
 });
 
 // @desc    Détail d'une offre
@@ -165,6 +174,14 @@ const applyGigBody = (gig, body) => {
       : String(body.musicStyles).split(",").map((v) => v.trim()).filter(Boolean);
   }
   if (["open", "closed"].includes(body.status)) gig.status = body.status;
+  if (body.isSos !== undefined) gig.isSos = Boolean(body.isSos); // IDEA-032
+  if (body.isOpenDecks !== undefined) {
+    gig.isOpenDecks = Boolean(body.isOpenDecks); // IDEA-037
+    if (gig.isOpenDecks) {
+      gig.budget = 0; // scène ouverte = non rémunérée, affiché clairement
+      gig.level = "beginner";
+    }
+  }
 };
 
 // @desc    Publier une offre depuis un de mes établissements
@@ -189,9 +206,37 @@ const createGig = asyncHandler(async (req, res) => {
   if (gig.status === "open") alertMatchingDjs(gig, venue);
   // Recherches sauvegardées (IDEA-046) : alerte aussi leurs auteurs.
   if (gig.status === "open") alertSavedSearches(gig, venue).catch(() => {});
+  // SOS DJ (IDEA-032) : alerte IMMÉDIATE des DJs de la ville (SSE en place).
+  if (gig.status === "open" && gig.isSos) alertSosDjs(gig, venue).catch(() => {});
 
   res.status(201).json(gig);
 });
+
+// SOS DJ (IDEA-032) : notifie tous les DJs actifs au profil public de la
+// même ville — remplacement de dernière minute, réactivité maximale.
+const alertSosDjs = async (gig, venue) => {
+  if (!venue.city) return;
+  const { default: User } = await import("../models/UserModel.js");
+  const { notify } = await import("../services/notificationService.js");
+  const cityRx = new RegExp(
+    `^${String(venue.city).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+    "i"
+  );
+  const djs = await User.find({
+    isActive: { $ne: false },
+    isProfilePublic: true,
+    "profile.city": cityRx,
+  })
+    .select("_id")
+    .limit(500);
+  for (const dj of djs) {
+    await notify(dj._id, {
+      type: "gig",
+      title: `🆘 SOS remplacement ${venue.city} : ${gig.title} — ${new Date(gig.date).toLocaleDateString("fr-FR")}${gig.budget ? ` · ${gig.budget} €` : ""}. Premier arrivé, premier servi !`,
+      link: `/booking/${gig._id}`,
+    });
+  }
+};
 
 // Alerte les utilisateurs dont une recherche sauvegardée correspond à la
 // nouvelle offre (texte dans le titre, style, niveau) — IDEA-046.
@@ -513,7 +558,63 @@ const exportCalendar = asyncHandler(async (req, res) => {
   );
 });
 
+// @desc    Co-signer la fiche de soirée (IDEA-033) — DJ ou pro, après la date
+// @route   PUT /api/gigs/applications/:id/report
+// @access  Privé (DJ de la candidature ou gestionnaire du lieu)
+const signGigReport = asyncHandler(async (req, res) => {
+  const application = await Application.findById(req.params.id).populate({
+    path: "gig",
+    populate: { path: "venue" },
+  });
+  if (!application || application.status !== "accepted") {
+    res.status(404);
+    throw new Error("Candidature acceptée introuvable");
+  }
+  if (new Date(application.gig.date) > new Date()) {
+    res.status(400);
+    throw new Error("La fiche de soirée se co-signe après la date de la prestation");
+  }
+
+  const isDj = String(application.dj) === String(req.user._id);
+  const isPro = application.gig?.venue && canManageVenue(req.user, application.gig.venue);
+  if (!isDj && !isPro) {
+    res.status(403);
+    throw new Error("Accès refusé");
+  }
+
+  application.report = application.report || {};
+  if (isDj) {
+    application.report.djConfirmedAt = application.report.djConfirmedAt || new Date();
+    if (req.body.highlights !== undefined) {
+      application.report.highlights = String(req.body.highlights).slice(0, 600);
+    }
+    if (req.body.tracklist !== undefined) {
+      application.report.tracklist = String(req.body.tracklist).slice(0, 4000);
+    }
+  }
+  if (isPro) {
+    application.report.proConfirmedAt = application.report.proConfirmedAt || new Date();
+    if (req.body.attendance !== undefined) {
+      application.report.attendance = Math.max(0, Number(req.body.attendance) || 0);
+    }
+  }
+  await application.save();
+
+  // Co-signée : notifie l'autre partie (preuve sociale des deux côtés).
+  const cosigned = application.report.djConfirmedAt && application.report.proConfirmedAt;
+  if (cosigned) {
+    const { notify } = await import("../services/notificationService.js");
+    await notify(application.dj, {
+      type: "gig",
+      title: `✅ Fiche de soirée co-signée avec ${application.gig.venue?.name} — elle apparaît sur votre profil public !`,
+      link: "/applications",
+    });
+  }
+  res.json({ report: application.report, cosigned: Boolean(cosigned) });
+});
+
 export {
+  signGigReport,
   getMyCalendar,
   toggleUnavailable,
   exportCalendar,

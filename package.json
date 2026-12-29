@@ -14,6 +14,7 @@
     "academy:seed": "node backend/scripts/seedCourseEnchainements.js",
     "academy:seed:grv6": "node backend/scripts/seedCourseDdjGrv6.js",
     "academy:seed:pack": "node backend/scripts/seedCoursesPackDj.js",
+    "academy:seed:pack2": "node backend/scripts/seedCoursesPack2.js",
     "credits:setup": "node backend/scripts/applyCreditsSetup.js",
     "academy:finitions": "node backend/scripts/applyAcademyFinitions.js",
     "legal:seed": "node backend/scripts/seedLegal.js",

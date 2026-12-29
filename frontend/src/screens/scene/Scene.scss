@@ -1,0 +1,161 @@
+// Scene.scss — scènes locales (IDEA-053), charte « Néon Club ».
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-scene {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    margin-bottom: 30px;
+
+    h1 {
+      @include display(clamp(1.6rem, 3.4vw, 2.4rem));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+
+    p {
+      color: $muted;
+      max-width: 70ch;
+    }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 14px;
+
+    @include sm {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  &__city {
+    display: grid;
+    gap: 4px;
+    padding: 20px 18px;
+    border-radius: 16px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.14);
+    color: $text;
+    transition: transform $transition, border-color $transition;
+
+    &:hover {
+      transform: translateY(-3px);
+      border-color: rgba(162, 75, 255, 0.55);
+    }
+
+    strong {
+      font-family: $font-display;
+      font-size: 1.05rem;
+    }
+
+    span {
+      color: $muted;
+      font-size: 0.85rem;
+    }
+
+    em {
+      @include label-mono;
+      font-style: normal;
+      font-size: 0.68rem;
+      color: $magenta;
+    }
+  }
+
+  &__section {
+    margin-top: 36px;
+
+    h2 {
+      @include display(1.2rem);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+
+      svg {
+        color: $violet-electric;
+      }
+    }
+  }
+
+  &__venues,
+  &__gigs {
+    display: grid;
+    gap: 12px;
+
+    @include md {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include lg {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  &__venue,
+  &__gig {
+    display: grid;
+    gap: 5px;
+    justify-items: start;
+    padding: 16px;
+    border-radius: 14px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.12);
+    color: $text;
+    transition: border-color $transition;
+
+    &:hover {
+      border-color: rgba(162, 75, 255, 0.5);
+    }
+
+    span {
+      color: $muted;
+      font-size: 0.85rem;
+    }
+  }
+
+  &__djs {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  &__dj {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    text-align: center;
+    padding: 16px 12px;
+    border-radius: 14px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.12);
+    color: $text;
+    transition: border-color $transition;
+
+    &:hover {
+      border-color: rgba(162, 75, 255, 0.5);
+    }
+
+    span:last-child {
+      color: $muted;
+      font-size: 0.78rem;
+    }
+  }
+}

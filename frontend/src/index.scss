@@ -1,6 +1,7 @@
 // src/index.scss — styles globaux DeckLab (charte « Néon Club », DEC-013)
 @use "./styles/variables" as *;
 @use "./styles/mixins" as *;
+@use "./styles/shared"; // utilitaires inter-écrans (pilules, formulaires, tableaux)
 
 *,
 *::before,
@@ -14,6 +15,7 @@ html {
   font-size: 16px;
   scroll-behavior: smooth;
   scroll-padding-top: 84px; // hauteur du header fixe
+  color-scheme: dark; // widgets natifs (menus de select, date picker) en sombre
 }
 
 body {

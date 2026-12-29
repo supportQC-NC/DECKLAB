@@ -18,7 +18,8 @@ import {
 } from "../../slices/paymentsApiSlice";
 import { setCredentials } from "../../slices/authSlice";
 import { toast } from "../../components/common/Toaster/toast";
-import { detectCurrency, rememberCurrency, formatPrice } from "../../constants";
+import { useGetPublicConfigQuery } from "../../slices/configApiSlice";
+import { detectCurrency, rememberCurrency, formatPrice as basePrice } from "../../constants";
 import usePageTitle from "../../hooks/usePageTitle";
 import "./Pricing.scss";
 
@@ -40,6 +41,9 @@ const PricingScreen = () => {
     setCurrency(next);
     rememberCurrency(next);
   };
+  // Taux EUR→USD configurable en admin (Paramètres → pricing.usdPerEur).
+  const { data: publicConfig } = useGetPublicConfigQuery();
+  const formatPrice = (eur, cur) => basePrice(eur, cur, publicConfig?.usdPerEur);
   const [payError, setPayError] = useState(null);
 
   const [promoCode, setPromoCode] = useState("");
@@ -252,6 +256,20 @@ const PricingScreen = () => {
           </section>
         )}
 
+        {/* ===== Comparatif « qui a quoi » (IDEA-047) ===== */}
+        {(groups.dj.length > 1 || groups.venue.length > 1) && (
+          <section className="dl-pricing-page__compare">
+            <h2>{t("pricing.compare.title")}</h2>
+            <p className="dl-pricing-page__compare-sub">{t("pricing.compare.sub")}</p>
+            {groups.dj.length > 1 && (
+              <CompareTable plans={groups.dj} lang={lang} title={t("pricing.forDjs")} t={t} />
+            )}
+            {groups.venue.length > 1 && (
+              <CompareTable plans={groups.venue} lang={lang} title={t("pricing.forVenues")} t={t} />
+            )}
+          </section>
+        )}
+
         {trialEligible && (
           <div className="dl-pricing-page__trial">
             <span>🎁 {t("pricing.trialOffer", { days: trial.days })}</span>
@@ -310,6 +328,66 @@ const PricingScreen = () => {
           </p>
         )}
         <p className="dl-pricing-page__disclaimer">{t("pricing.disclaimer")}</p>
+      </div>
+    </div>
+  );
+};
+
+// Tableau « qui a quoi » (IDEA-047) : lignes = union des fonctionnalités
+// déclarées sur les offres du groupe (config admin), colonnes = offres.
+const CompareTable = ({ plans, lang, title, t }) => {
+  const featuresOf = (plan) =>
+    lang === "en" && plan.featuresEn?.length ? plan.featuresEn : plan.featuresFr || [];
+  // Paliers cumulatifs (CLAUDE.md §9) : chaque offre inclut les niveaux
+  // moins chers de son univers — le tableau l'affiche explicitement.
+  const ordered = [...plans].sort(
+    (a, b) => (a.priceMonthly || 0) - (b.priceMonthly || 0) || (a.order || 0) - (b.order || 0)
+  );
+  const cumulative = new Map();
+  const seen = [];
+  ordered.forEach((plan) => {
+    seen.push(...featuresOf(plan));
+    cumulative.set(plan.key, new Set(seen));
+  });
+
+  const rows = [];
+  ordered.forEach((plan) => {
+    featuresOf(plan).forEach((feature) => {
+      if (!rows.includes(feature)) rows.push(feature);
+    });
+  });
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="dl-pricing-page__compare-block">
+      <h3>{title}</h3>
+      <div className="dl-admin-page__table-wrap">
+        <table className="dl-pricing-page__compare-table">
+          <thead>
+            <tr>
+              <th>{t("pricing.compare.feature")}</th>
+              {ordered.map((plan) => (
+                <th key={plan.key}>{lang === "en" ? plan.nameEn || plan.nameFr : plan.nameFr}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((feature) => (
+              <tr key={feature}>
+                <td>{feature}</td>
+                {ordered.map((plan) => (
+                  <td key={plan.key} className="dl-pricing-page__compare-cell">
+                    {cumulative.get(plan.key)?.has(feature) ? (
+                      <span className="is-yes">✓</span>
+                    ) : (
+                      <span className="is-no">—</span>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

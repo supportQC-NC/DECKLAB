@@ -41,6 +41,9 @@ import communityRoutes from "./routes/communityRoutes.js";
 import searchRoutes from "./routes/searchRoutes.js";
 import marketRoutes from "./routes/marketRoutes.js";
 import crewRoutes from "./routes/crewRoutes.js";
+import sceneRoutes from "./routes/sceneRoutes.js";
+import radioRoutes from "./routes/radioRoutes.js";
+import embedRoutes from "./routes/embedRoutes.js";
 import { startStemService } from "./services/stemService.js";
 import { startLifecycleScheduler } from "./services/lifecycleService.js";
 
@@ -103,6 +106,10 @@ app.use("/api/community", communityRoutes);
 app.use("/api/search", searchRoutes);
 app.use("/api/market", marketRoutes);
 app.use("/api/crews", crewRoutes);
+app.use("/api/scene", sceneRoutes);
+app.use("/api/radio", radioRoutes);
+// Widgets embarquables (IDEA-035) — pages HTML autonomes, intégrables en iframe.
+app.use("/embed", embedRoutes);
 
 // Fichiers uploadés (photos établissements, etc.)
 const __dirname = path.resolve();

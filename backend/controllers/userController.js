@@ -86,6 +86,18 @@ const registerUser = asyncHandler(async (req, res) => {
     throw new Error("Un compte existe déjà avec cette adresse e-mail");
   }
 
+  // Parrainage (IDEA-048) : le code ?ref= fixe le parrain À VIE (jamais
+  // soi-même) — la récompense ne part qu'au premier abonnement payé.
+  let referredBy;
+  if (req.body.ref) {
+    const sponsor = await User.findOne({
+      referralCode: String(req.body.ref).trim().toUpperCase(),
+    }).select("_id email");
+    if (sponsor && sponsor.email !== String(email).toLowerCase()) {
+      referredBy = sponsor._id;
+    }
+  }
+
   // Essai gratuit demandé à l'inscription (refonte accueil) : simple intention
   // ici — l'activation réelle a lieu à la vérification de l'e-mail, et le
   // service vérifie que l'adresse n'a JAMAIS eu d'essai (registre durable).
@@ -95,6 +107,7 @@ const registerUser = asyncHandler(async (req, res) => {
     password,
     role: role || "dj",
     trialRequested: Boolean(req.body.withTrial),
+    referredBy,
     preferences: { language: language === "en" ? "en" : "fr" },
   });
 
@@ -542,6 +555,18 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
       p.completedLessons.length >= lessonCounts.get(String(p.course))
   ).length;
 
+  // Dates VÉRIFIÉES (IDEA-033) : fiches de soirée co-signées DJ + lieu.
+  const { default: Application } = await import("../models/ApplicationModel.js");
+  const cosigned = await Application.find({
+    dj: user._id,
+    status: "accepted",
+    "report.djConfirmedAt": { $exists: true },
+    "report.proConfirmedAt": { $exists: true },
+  })
+    .populate({ path: "gig", select: "title date venue", populate: { path: "venue", select: "name city" } })
+    .sort({ "report.proConfirmedAt": -1 })
+    .limit(12);
+
   res.json({
     _id: user._id,
     name: user.name,
@@ -556,10 +581,46 @@ const getPublicDjProfile = asyncHandler(async (req, res) => {
       badges: (user.gamify?.badges || []).length,
       coursesCompleted,
     },
+    verifiedGigs: cosigned
+      .filter((a) => a.gig)
+      .map((a) => ({
+        title: a.gig.title,
+        date: a.gig.date,
+        venue: a.gig.venue?.name,
+        city: a.gig.venue?.city,
+        highlights: a.report?.highlights || "",
+        attendance: a.report?.attendance,
+      })),
+  });
+});
+
+// @desc    Mon espace parrainage (IDEA-048) : code, lien, filleuls, gains
+// @route   GET /api/users/profile/referral
+// @access  Privé
+const getMyReferral = asyncHandler(async (req, res) => {
+  const { ensureReferralCode, getReferralConfig } = await import("../services/referralService.js");
+  const user = await User.findById(req.user._id).select(
+    "referralCode referralCreditDays"
+  );
+  const code = await ensureReferralCode(user);
+  const [config, referred, rewarded] = await Promise.all([
+    getReferralConfig(),
+    User.countDocuments({ referredBy: req.user._id }),
+    User.countDocuments({ referredBy: req.user._id, referralRewardedAt: { $exists: true } }),
+  ]);
+  res.json({
+    code,
+    link: `${process.env.CLIENT_URL || "http://localhost:3000"}/register?ref=${code}`,
+    referred,
+    rewarded,
+    creditDays: user.referralCreditDays || 0,
+    months: config.months,
+    percentOff: config.percentOff,
   });
 });
 
 export {
+  getMyReferral,
   updateAvatar,
   updateCover,
   getDjDirectory,

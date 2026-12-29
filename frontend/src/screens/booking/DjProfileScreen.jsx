@@ -205,6 +205,28 @@ const DjProfileScreen = () => {
                 <p className="dl-djp__bio">{p.references}</p>
               </section>
             )}
+
+            {/* ===== Dates VÉRIFIÉES (IDEA-033) : co-signées DJ + établissement ===== */}
+            {dj.verifiedGigs?.length > 0 && (
+              <section className="dl-djp__card">
+                <h2>✅ {t("report.verifiedTitle", { count: dj.verifiedGigs.length })}</h2>
+                <p className="dl-tool__hint">{t("report.verifiedHint")}</p>
+                <ul style={{ listStyle: "none", display: "grid", gap: 10, padding: 0, marginTop: 10 }}>
+                  {dj.verifiedGigs.map((gig, index) => (
+                    <li key={index} style={{ borderLeft: "3px solid rgba(162,75,255,.6)", paddingLeft: 12 }}>
+                      <strong>{gig.title}</strong>
+                      <div className="dl-tool__hint">
+                        {gig.venue}
+                        {gig.city ? ` — ${gig.city}` : ""} ·{" "}
+                        {new Date(gig.date).toLocaleDateString()}
+                        {gig.attendance > 0 && ` · ${gig.attendance} pers.`}
+                      </div>
+                      {gig.highlights && <div className="dl-tool__hint">« {gig.highlights} »</div>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </main>
 
           {/* ===== Colonne latérale : infos pratiques ===== */}

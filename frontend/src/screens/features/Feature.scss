@@ -1,0 +1,275 @@
+// Feature.scss — pages détaillées des modules (« En savoir plus »),
+// charte « Néon Club » : hero immersif, icône-orbe lumineuse, accents
+// par module (violet / magenta / cyan).
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-feature {
+  --accent: #{$violet-electric};
+  --accent-soft: rgba(162, 75, 255, 0.16);
+
+  &.is-magenta {
+    --accent: #{$magenta};
+    --accent-soft: rgba(232, 121, 249, 0.14);
+  }
+
+  &.is-cyan {
+    --accent: #2fd4f5;
+    --accent-soft: rgba(47, 212, 245, 0.12);
+  }
+
+  padding-bottom: 80px;
+
+  // ===== Hero =====
+  &__hero {
+    padding: 110px 0 44px;
+    background:
+      radial-gradient(760px 380px at 85% 0%, var(--accent-soft), transparent 65%),
+      radial-gradient(520px 320px at 0% 30%, rgba(139, 47, 245, 0.12), transparent 60%),
+      $bg;
+    border-bottom: 1px solid rgba(185, 160, 255, 0.1);
+
+    @include lg {
+      padding-top: 140px;
+    }
+  }
+
+  &__hero-grid {
+    display: grid;
+    gap: 30px;
+    align-items: center;
+    margin-top: 18px;
+
+    @include md {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  &__hero-content {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+
+    h1 {
+      @include display(clamp(2.2rem, 5.4vw, 3.8rem));
+    }
+  }
+
+  &__eyebrow {
+    @include label-mono;
+    color: var(--accent);
+  }
+
+  &__tagline {
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+    font-weight: 600;
+    color: $text;
+    max-width: 30ch;
+    line-height: 1.4;
+  }
+
+  &__intro {
+    color: $muted;
+    max-width: 58ch;
+    line-height: 1.7;
+  }
+
+  &__ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  // Icône-orbe lumineuse.
+  &__orb {
+    position: relative;
+    display: none;
+    place-items: center;
+    justify-self: center;
+
+    @include md {
+      display: grid;
+    }
+
+    > svg {
+      position: relative;
+      font-size: 7.5rem;
+      color: var(--accent);
+      filter: drop-shadow(0 0 32px var(--accent));
+    }
+  }
+
+  &__orb-glow {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+    border: 1px solid var(--accent-soft);
+    animation: dl-feature-breathe 7s ease-in-out infinite;
+  }
+
+  @keyframes dl-feature-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.14); opacity: 1; }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  &__chip {
+    @include label-mono;
+    font-size: 0.68rem;
+    color: $text;
+    border: 1px solid rgba(185, 160, 255, 0.25);
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 999px;
+    padding: 7px 14px;
+  }
+
+  // ===== Sections =====
+  &__section {
+    margin-top: 60px;
+
+    h2 {
+      @include display(clamp(1.35rem, 2.6vw, 1.9rem));
+      margin-bottom: 24px;
+    }
+  }
+
+  &__benefits {
+    display: grid;
+    gap: 16px;
+
+    @include md {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    > .dl-reveal {
+      display: grid;
+    }
+  }
+
+  &__benefit {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 26px 22px;
+    border-radius: 18px;
+    background: $surface;
+    border: 1px solid rgba(185, 160, 255, 0.14);
+    height: 100%;
+    transition: transform $transition, border-color $transition;
+
+    &:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    > span {
+      font-size: 1.7rem;
+    }
+
+    h3 {
+      font-family: $font-display;
+      font-size: 1.05rem;
+      line-height: 1.35;
+    }
+
+    p {
+      color: $muted;
+      line-height: 1.65;
+    }
+  }
+
+  &__steps {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 14px;
+    max-width: 760px;
+
+    li {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: $surface;
+      border: 1px solid rgba(185, 160, 255, 0.12);
+
+      h3 {
+        font-family: $font-display;
+        font-size: 1rem;
+        margin-bottom: 4px;
+      }
+
+      p {
+        color: $muted;
+        line-height: 1.65;
+      }
+    }
+  }
+
+  &__step-num {
+    @include label-mono;
+    font-size: 1.1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &__checklist {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+
+    @include md {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: $muted;
+      line-height: 1.5;
+
+      svg {
+        color: var(--accent);
+        flex-shrink: 0;
+        margin-top: 4px;
+      }
+    }
+  }
+
+  &__cta {
+    margin-top: 64px;
+    text-align: center;
+    padding: 44px 26px;
+    border-radius: 22px;
+    background: radial-gradient(560px 280px at 50% 0%, var(--accent-soft), transparent 70%), $surface-2;
+    border: 1px solid rgba(162, 75, 255, 0.3);
+    display: grid;
+    gap: 18px;
+    justify-items: center;
+
+    h2 {
+      @include display(clamp(1.3rem, 2.6vw, 1.8rem));
+      max-width: 26ch;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__orb-glow {
+      animation: none;
+    }
+  }
+}

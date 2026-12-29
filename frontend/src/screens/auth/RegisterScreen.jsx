@@ -44,6 +44,7 @@ const RegisterScreen = () => {
         role,
         captchaToken,
         withTrial: withTrial && role === "dj",
+        ref: searchParams.get("ref") || undefined, // parrainage (IDEA-048)
         language: (i18n.resolvedLanguage || "fr").slice(0, 2),
       }).unwrap();
       setDone(true);

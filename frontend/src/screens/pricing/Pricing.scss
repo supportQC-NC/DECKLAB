@@ -232,6 +232,55 @@
     color: $magenta !important;
   }
 
+  // Tableau comparatif « qui a quoi » (IDEA-047).
+  &__compare {
+    margin-top: 56px;
+
+    h2 {
+      @include display(1.35rem);
+      text-align: center;
+    }
+  }
+
+  &__compare-sub {
+    color: $muted;
+    text-align: center;
+    margin: 8px 0 26px;
+  }
+
+  &__compare-block {
+    margin-top: 26px;
+
+    h3 {
+      @include label-mono;
+      color: $magenta;
+      margin-bottom: 10px;
+    }
+  }
+
+  &__compare-table {
+    td:first-child {
+      white-space: normal;
+      min-width: 220px;
+    }
+
+    th:not(:first-child),
+    td:not(:first-child) {
+      text-align: center;
+    }
+  }
+
+  &__compare-cell {
+    .is-yes {
+      color: #9af0c8;
+      font-weight: 700;
+    }
+
+    .is-no {
+      color: rgba(202, 194, 224, 0.3);
+    }
+  }
+
   &__trial {
     display: flex;
     flex-wrap: wrap;

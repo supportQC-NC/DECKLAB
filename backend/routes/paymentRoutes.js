@@ -5,6 +5,7 @@ import {
   getStatus,
   getMyPayments,
   getInvoice,
+  getInvoicePdf,
   checkPromo,
   getTrialInfo,
   startTrial,
@@ -21,6 +22,7 @@ router.get("/status/:reference", protect, getStatus);
 router.get("/mine", protect, getMyPayments);
 // Facturation, promo et essai (IDEA-023)
 router.get("/invoice/:reference", protect, getInvoice);
+router.get("/invoice/:reference/pdf", protect, getInvoicePdf);
 router.post("/promo/check", protect, checkPromo);
 router.get("/trial/info", getTrialInfo);
 router.post("/trial", protect, startTrial);

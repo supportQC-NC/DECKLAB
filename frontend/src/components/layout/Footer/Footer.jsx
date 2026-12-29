@@ -16,10 +16,11 @@ const Footer = () => {
   const [feedback, setFeedback] = useState(null);
 
   const moduleLinks = [
-    { href: "/#academy", label: t("modules.academy.title") },
-    { href: "/#tools", label: t("modules.tools.title") },
-    { href: "/#map", label: t("modules.map.title") },
-    { href: "/#booking", label: t("modules.booking.title") },
+    { href: "/academy", label: t("modules.academy.title") },
+    { href: "/tools", label: t("modules.tools.title") },
+    { href: "/library", label: t("modules.library.title") },
+    { href: "/map", label: t("modules.map.title") },
+    { href: "/booking", label: t("modules.booking.title") },
   ];
 
   const soonLinks = [{ label: t("footer.equipment") }];
@@ -93,6 +94,9 @@ const Footer = () => {
           <Link to="/contest">{t("footer.contest")}</Link>
           <Link to="/community">{t("footer.community")}</Link>
           <Link to="/market">{t("footer.market")}</Link>
+          <Link to="/scene">{t("footer.scene")}</Link>
+          <Link to="/radio">{t("footer.radio")}</Link>
+          <Link to="/guide-etablissements">{t("footer.proguide")}</Link>
           {soonLinks.map(({ label }) => (
             <span key={label} className="dl-footer__soon-item">
               {label} <SoonBadge />
@@ -109,7 +113,6 @@ const Footer = () => {
       </div>
 
       <div className="dl-footer__bottom container">
-        <p>{t("footer.legal")}</p>
         <p>
           © {year} DeckLab — {t("footer.rights")}
         </p>

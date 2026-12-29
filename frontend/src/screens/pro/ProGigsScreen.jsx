@@ -11,6 +11,7 @@ import {
   useUpdateGigMutation,
   useGetGigApplicationsQuery,
   useHandleApplicationMutation,
+  useSignGigReportMutation,
 } from "../../slices/bookingApiSlice";
 import { useGetMyVenuesQuery } from "../../slices/venuesApiSlice";
 import { useStartConversationMutation } from "../../slices/messagesApiSlice";
@@ -32,6 +33,8 @@ const EMPTY = {
   transport: "",
   accommodation: "",
   description: "",
+  isSos: false, // SOS remplacement (IDEA-032)
+  isOpenDecks: false, // open decks (IDEA-037)
 };
 
 const ProGigsScreen = () => {
@@ -43,6 +46,7 @@ const ProGigsScreen = () => {
   const [createGig, { isLoading: creating }] = useCreateGigMutation();
   const [updateGig] = useUpdateGigMutation();
   const [handleApplication] = useHandleApplicationMutation();
+  const [signReport] = useSignGigReportMutation();
   const [startConversation] = useStartConversationMutation();
 
   const [form, setForm] = useState(null);
@@ -125,6 +129,28 @@ const ProGigsScreen = () => {
               <input type="text" placeholder={t("booking.accommodation")} value={form.accommodation} onChange={set("accommodation")} />
             </div>
             <textarea rows={4} placeholder={t("booking.pro.descriptionPh")} value={form.description} onChange={set("description")} maxLength={2000} />
+            <div className="dl-admin-form__row">
+              <label style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={form.isSos}
+                  onChange={(e) => setForm({ ...form, isSos: e.target.checked })}
+                  style={{ width: "auto" }}
+                />
+                <span>🆘 {t("booking.pro.sosLabel")}</span>
+              </label>
+              <label style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}>
+                <input
+                  type="checkbox"
+                  checked={form.isOpenDecks}
+                  onChange={(e) => setForm({ ...form, isOpenDecks: e.target.checked })}
+                  style={{ width: "auto" }}
+                />
+                <span>🎚 {t("booking.pro.openDecksLabel")}</span>
+              </label>
+            </div>
+            {form.isSos && <p className="dl-tool__hint">{t("booking.pro.sosHint")}</p>}
+            {form.isOpenDecks && <p className="dl-tool__hint">{t("booking.pro.openDecksHint")}</p>}
             <div className="dl-admin-form__row">
               <Button variant="primary" type="submit" disabled={creating}>
                 {t("booking.pro.publish")}
@@ -267,6 +293,34 @@ const ProGigsScreen = () => {
                         <button type="button" className="dl-pill dl-pill--off" onClick={() => decide(app, "rejected")}>
                           {t("venues.admin.reject")}
                         </button>
+                      </div>
+                    )}
+                    {/* ===== Fiche de soirée co-signée (IDEA-033), après la date ===== */}
+                    {app.status === "accepted" && new Date(gig.date) < new Date() && (
+                      <div className="dl-tool__row">
+                        {app.report?.djConfirmedAt && app.report?.proConfirmedAt ? (
+                          <span className="dl-pill dl-pill--ok">✅ {t("report.cosigned")}</span>
+                        ) : app.report?.proConfirmedAt ? (
+                          <span className="dl-pill">{t("report.waitingDj")}</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="dl-pill dl-pill--violet"
+                            onClick={async () => {
+                              const attendance = window.prompt(t("report.attendancePrompt"), "");
+                              try {
+                                await signReport({
+                                  id: app._id,
+                                  attendance: attendance ? Number(attendance) : undefined,
+                                }).unwrap();
+                              } catch (err) {
+                                setError(err?.data?.message || t("auth.errors.generic"));
+                              }
+                            }}
+                          >
+                            ✍️ {t("report.confirmPro")}
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
