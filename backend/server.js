@@ -44,10 +44,12 @@ import crewRoutes from "./routes/crewRoutes.js";
 import sceneRoutes from "./routes/sceneRoutes.js";
 import radioRoutes from "./routes/radioRoutes.js";
 import resourceRoutes from "./routes/resourceRoutes.js";
+import promoRoutes from "./routes/promoRoutes.js";
 import embedRoutes from "./routes/embedRoutes.js";
 import { startStemService } from "./services/stemService.js";
 import { startLifecycleScheduler } from "./services/lifecycleService.js";
 import { scheduleLinkCheck } from "./services/linkCheckService.js";
+import { schedulePromoSweep } from "./services/promoReminderService.js";
 
 const PORT = process.env.PORT || 5000;
 
@@ -111,6 +113,7 @@ app.use("/api/crews", crewRoutes);
 app.use("/api/scene", sceneRoutes);
 app.use("/api/radio", radioRoutes);
 app.use("/api/resources", resourceRoutes);
+app.use("/api/promo", promoRoutes);
 // Widgets embarquables (IDEA-035) — pages HTML autonomes, intégrables en iframe.
 app.use("/embed", embedRoutes);
 
@@ -193,4 +196,5 @@ app.listen(PORT, () => {
   // E-mails de cycle de vie : relances de progression Academy (DEC-042).
   startLifecycleScheduler();
   scheduleLinkCheck(); // Ressources : vérification hebdomadaire des liens (DEC-078)
+  schedulePromoSweep(); // Promo Studio : relances dues + rappels de relevé (DEC-081)
 });

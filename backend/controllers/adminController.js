@@ -11,7 +11,39 @@ import Report from "../models/ReportModel.js";
 import Payment from "../models/PaymentModel.js";
 import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
 import Party from "../models/PartyModel.js";
+import Claim from "../models/ClaimModel.js";
+import ResourceLink from "../models/ResourceLinkModel.js";
 import logAdminAction from "../services/adminLogService.js";
+
+// File « À traiter » (DEC-080) : tout ce qui attend une action humaine.
+// Partagé entre le dashboard et les badges de la sidebar.
+const getPendingBlock = async () => {
+  const [reports, claims, resourceProposals, deadLinks, venuesToReview] = await Promise.all([
+    Report.countDocuments({ status: "pending" }),
+    Claim.countDocuments({ status: "pending" }),
+    ResourceLink.countDocuments({ status: "pending" }),
+    ResourceLink.countDocuments({
+      status: "approved",
+      $or: [{ "lastCheck.ok": false }, { "brokenBy.0": { $exists: true } }],
+    }),
+    Venue.countDocuments({ isPublished: false }),
+  ]);
+  return {
+    reports,
+    claims,
+    resourceProposals,
+    deadLinks,
+    venuesToReview,
+    total: reports + claims + resourceProposals + deadLinks + venuesToReview,
+  };
+};
+
+// @desc    Compteurs « à traiter » seuls — léger, pollable par la sidebar
+// @route   GET /api/admin/pending
+// @access  Admin
+const getPendingCounts = asyncHandler(async (req, res) => {
+  res.json(await getPendingBlock());
+});
 
 const PAGE_SIZE = 20;
 
@@ -90,6 +122,7 @@ const getDashboardStats = asyncHandler(async (req, res) => {
   paymentDocs.forEach((p) => (revenueSeries[weekIndex(p.createdAt)] += p.priceEur || 0));
 
   res.json({
+    pending: await getPendingBlock(), // file « À traiter » (DEC-080)
     series: {
       signups: signupSeries,
       revenue: revenueSeries.map((v) => Math.round(v * 100) / 100),
@@ -139,10 +172,16 @@ const getUsers = asyncHandler(async (req, res) => {
   if (req.query.verified === "false") filter.isEmailVerified = false;
 
   const total = await User.countDocuments(filter);
+  // Projection stricte (audit sécurité) : jamais de sessions (jti vivants),
+  // de hashes de tokens ni de données volumineuses dans la liste admin.
   const users = await User.find(filter)
+    .select(
+      "-sessions -emailVerificationToken -emailVerificationExpire -resetPasswordToken -resetPasswordExpire -savedGigSearches -unavailableDates -gamify -emailPrefs -preferences"
+    )
     .sort({ createdAt: -1 })
     .skip((page - 1) * PAGE_SIZE)
-    .limit(PAGE_SIZE);
+    .limit(PAGE_SIZE)
+    .lean();
 
   res.json({ users, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total });
 });
@@ -300,6 +339,7 @@ const getAdminLogs = asyncHandler(async (req, res) => {
 
 export {
   getDashboardStats,
+  getPendingCounts,
   getUsers,
   updateUserRole,
   toggleUserActive,

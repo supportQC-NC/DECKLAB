@@ -20,6 +20,7 @@
     "legal:seed": "node backend/scripts/seedLegal.js",
     "school:apply": "node backend/scripts/applySchoolUpdates.js",
     "resources:seed": "node backend/scripts/seedResourceTags.js",
+    "promo:seed": "node backend/scripts/seedPromoTargets.js",
     "blog:seed": "node backend/scripts/seedArticles.js",
     "demo:seed": "node backend/scripts/seedDemo.js",
     "demo:destroy": "node backend/scripts/seedDemo.js -d"

@@ -14,7 +14,8 @@
     "pros": "Venues",
     "pricing": "Plans",
     "blog": "Blog",
-    "resources": "Resources"
+    "resources": "Resources",
+    "promo": "Promo Studio"
   },
   "hero": {
     "eyebrow": "The international DJ platform",
@@ -464,7 +465,8 @@
       "reviews": "Reviews",
       "newsletter": "Newsletter",
       "contests": "Contests",
-      "resources": "Resources"
+      "resources": "Resources",
+      "promo": "Promo Studio"
     },
     "navGroups": {
       "pilot": "Overview",
@@ -559,12 +561,21 @@
       "add": "Add",
       "empty": "No categories yet.",
       "confirmDelete": "Delete the category “{{name}}”?"
+    },
+    "todo": {
+      "title": "{{count}} action(s) waiting",
+      "clear": "Nothing to process — all caught up",
+      "reports": "report(s)",
+      "claims": "claim(s)",
+      "resourceProposals": "suggested resource(s)",
+      "deadLinks": "dead link(s) to fix",
+      "venuesToReview": "listing(s) to publish"
     }
   },
   "blog": {
     "eyebrow": "News & guides",
     "title": "The DeckLab blog",
-    "desc": "News, guides, mixing techniques, gear reviews and music discoveries.",
+    "desc": "Electronic news, portraits, business, DJ culture and practical guides — the DJs' media.",
     "all": "All",
     "empty": "No published articles yet — come back soon!",
     "notFound": "Article not found or unpublished.",
@@ -2455,6 +2466,215 @@
       "whatsapp": "WhatsApp",
       "linkedin": "LinkedIn",
       "telegram": "Telegram"
+    }
+  },
+  "header": {
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "mainNav": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "promo": {
+    "subtitle": "Your AI press agent: tailored pitches for labels and media, a social communication plan, follower tracking with predictions — everything goes out under YOUR name.",
+    "proOnly": "DJ Pro exclusive — the tool that turns your releases into opportunities.",
+    "gate": {
+      "f1": "AI pitches tailored to each label, media, radio or curator",
+      "f2": "Sending from YOUR mailbox (personal SMTP) + follow-up mini-CRM",
+      "f3": "A custom social communication plan, week by week",
+      "f4": "Follower history, growth curves and predictions"
+    },
+    "tabs": {
+      "outreach": "Outreach",
+      "plan": "Com plan",
+      "social": "Followers",
+      "settings": "Settings"
+    },
+    "targetTypes": {
+      "label": "Label",
+      "media": "Media",
+      "radio": "Radio",
+      "blog": "Blog",
+      "curator": "Curator",
+      "platform": "Platform",
+      "venue": "Venue",
+      "agency": "Booking agency"
+    },
+    "statuses": {
+      "todo": "To contact",
+      "sent": "Sent",
+      "replied": "Replied",
+      "rejected": "Declined",
+      "signed": "Signed 🎉"
+    },
+    "networks": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "soundcloud": "SoundCloud",
+      "facebook": "Facebook",
+      "x": "X",
+      "twitch": "Twitch"
+    },
+    "outreach": {
+      "newCampaign": "New campaign",
+      "campaignName": "Campaign name (e.g. Nebula EP release)",
+      "releaseTitle": "Release title",
+      "releaseDate": "Release date",
+      "links": "Listening links (private or public)",
+      "description": "Describe the release: its story, its style, what makes it singular…",
+      "types": {
+        "single": "Single",
+        "ep": "EP",
+        "album": "Album",
+        "mix": "Mix",
+        "remix": "Remix",
+        "autre": "Other"
+      },
+      "created": "Campaign created — add your targets.",
+      "empty": "Create your first campaign to start outreach.",
+      "addTargets": "Add targets",
+      "searchTargets": "Search the directory…",
+      "targetsAdded": "Targets added to the campaign.",
+      "pipeline": "Pipeline ({{count}} targets)",
+      "status": "Status",
+      "generate": "Generate pitch",
+      "regenerate": "Regenerate",
+      "generated": "Pitch generated — proofread before sending.",
+      "viewPitch": "View pitch",
+      "hidePitch": "Hide",
+      "copyBody": "Copy body",
+      "followUp": "Follow-up message (D+10)",
+      "send": "Send",
+      "sentOk": "Sent from your mailbox ✓",
+      "sentAt": "Sent on {{date}}",
+      "mailto": "Open in my mail app",
+      "submitPage": "Demo submission page",
+      "sendNote": "Always proofread a pitch before sending: the AI prepares, YOU sign. Direct sending requires your SMTP settings (Settings tab) and is capped daily.",
+      "goal": "Campaign goal",
+      "subjectLabel": "E-mail subject",
+      "bodyLabel": "E-mail body",
+      "savePitch": "Save my edits",
+      "pitchSaved": "Pitch updated — your version is what will be sent.",
+      "pitchLang": "Pitch language",
+      "langs": {
+        "auto": "Auto (per target)",
+        "fr": "FR",
+        "en": "EN"
+      },
+      "followUpDue": "Follow-up advised — sent over 10 days ago with no reply (the follow-up message is ready inside the pitch).",
+      "recentContact": "Already contacted on {{date}} — wait a little before reaching out again."
+    },
+    "plan": {
+      "networks": "Networks",
+      "weeks": "Weeks",
+      "context": "Context / goal",
+      "contextPlaceholder": "e.g. my single “Nebula” drops February 15, goal 1,000 TikTok followers",
+      "generate": "Generate the com plan",
+      "generated": "Plan generated!",
+      "view": "View plan",
+      "week": "Week {{n}}",
+      "confirmDelete": "Delete this plan?"
+    },
+    "social": {
+      "platform": "Platform",
+      "handle": "Handle (without @)",
+      "channelId": "YouTube channel id (UC…)",
+      "addAccount": "Track this account",
+      "accountAdded": "Account added — log your first reading.",
+      "empty": "Add your social accounts to track your growth.",
+      "followers": "followers",
+      "entryPlaceholder": "Today's count…",
+      "saveEntries": "Save readings",
+      "saved": "Readings saved.",
+      "refreshYoutube": "Auto-fetch YouTube",
+      "prediction": "Trend: {{perWeek}}/week → ≈ {{in4w}} in 4 weeks",
+      "confidence": {
+        "low": "low confidence — keep logging",
+        "medium": "medium confidence"
+      },
+      "needMore": "At least 3 readings are needed to compute a trend.",
+      "confirmDelete": "Remove this account and its whole history?",
+      "hint": "One reading per week is enough: consistency beats frequency. Predictions are trend projections, not promises."
+    },
+    "smtp": {
+      "intro": "Set up your own sending e-mail: your pitches will leave from YOUR address, under YOUR name — DeckLab appears nowhere. Use an app password (Gmail, Outlook…), never your main password.",
+      "host": "SMTP server (e.g. smtp.gmail.com)",
+      "port": "Port",
+      "username": "SMTP username (usually your e-mail)",
+      "password": "App password",
+      "passwordKept": "•••••• (unchanged — type to replace)",
+      "fromEmail": "Sender address (default: username)",
+      "fromName": "Sender name (default: artist name)",
+      "test": "Test connection",
+      "verified": "Connection verified on {{date}}",
+      "confirmDelete": "Delete your SMTP settings?",
+      "security": "🔒 Your password is encrypted (AES-256) and never sent back to the browser. Sends are capped daily and logged."
+    },
+    "admin": {
+      "hint": "Directory of outreach targets offered to DJ Pro members. PUBLIC professional contacts only — remove any entry upon request (right of removal, DEC-081).",
+      "create": "New target",
+      "name": "Name",
+      "country": "Country",
+      "styles": "Accepted styles (comma-separated)",
+      "website": "Website",
+      "contactEmail": "Public pro e-mail (optional)",
+      "submitUrl": "Official demo submission page (optional)",
+      "notes": "Known guidelines (format, delays…)",
+      "active": "Active",
+      "empty": "No targets — run npm run promo:seed or create one.",
+      "confirmDelete": "Delete “{{name}}”?",
+      "scope": "Scope",
+      "global": "Global"
+    },
+    "goals": {
+      "release": "🎵 Promote a track",
+      "booking": "📇 Booking one-sheet",
+      "press": "📰 Press / interview",
+      "playlist": "🎧 Playlist placement"
+    },
+    "goalHints": {
+      "release": "The AI champions your release to labels, radios and blogs: signing, airplay, review.",
+      "booking": "The AI writes a mini one-sheet to land gigs: your value for THEIR crowd, set formats, indicative fee, with your press kit (EPK) link included automatically.",
+      "press": "The AI pitches a concrete editorial angle drawn from your journey — profile, interview, review.",
+      "playlist": "Ultra-short pitch calibrated for curators: precise genre, mood, “for fans of”, direct link."
+    },
+    "myTargets": {
+      "add": "My private target",
+      "hint": "🔒 This target is visible only to you (and the admins) — never to other DJs. Perfect for personal contacts: your local club, a booker met at a party…",
+      "created": "Private target added to your directory.",
+      "confirmDelete": "Delete your target “{{name}}”?"
+    },
+    "stats": {
+      "sent": "pitches sent",
+      "replies": "replies received",
+      "rate": "response rate",
+      "signed": "signed"
+    },
+    "onesheet": "My one-sheet PDF",
+    "import": {
+      "button": "Import CSV",
+      "hint": "One target per line, semicolon-separated columns: name;type;email;website;country;notes (type: label, media, radio, blog, curator, platform, venue, agency). Max 50 lines per import, duplicates skipped.",
+      "run": "Import these targets"
+    },
+    "templates": {
+      "save": "Save as template",
+      "namePrompt": "Template name (e.g. “Local club pitch”):",
+      "saved": "Template saved — reusable across all your campaigns.",
+      "apply": "Start from a template",
+      "applied": "Template applied — personalise it before sending.",
+      "manage": "My pitch templates ({{count}})",
+      "confirmDelete": "Delete template “{{name}}”?"
+    },
+    "goal": {
+      "set": "Set a goal",
+      "followers": "Follower goal",
+      "byDate": "By",
+      "line": "{{target}} followers by {{date}} —",
+      "onTrack": "on track (≈ {{projected}} projected) ✓",
+      "offTrack": "≈ {{gap}} short at the current pace",
+      "saved": "Goal saved.",
+      "cleared": "Goal removed."
     }
   }
 }

@@ -105,6 +105,35 @@ const AdminDashboardScreen = () => {
 
       {data && (
         <>
+          {/* ===== File « À traiter » (DEC-080) — ce qui attend une action ===== */}
+          {data.pending && (
+            <section className="dl-admin-todo">
+              <h2 className="dl-pro__subtitle">
+                {data.pending.total > 0
+                  ? `⚡ ${t("admin.todo.title", { count: data.pending.total })}`
+                  : `✅ ${t("admin.todo.clear")}`}
+              </h2>
+              {data.pending.total > 0 && (
+                <div className="dl-admin-todo__row">
+                  {[
+                    { n: data.pending.reports, key: "reports", to: "/admin/reports" },
+                    { n: data.pending.claims, key: "claims", to: "/admin/claims" },
+                    { n: data.pending.resourceProposals, key: "resourceProposals", to: "/admin/resources" },
+                    { n: data.pending.deadLinks, key: "deadLinks", to: "/admin/resources" },
+                    { n: data.pending.venuesToReview, key: "venuesToReview", to: "/admin/venues" },
+                  ]
+                    .filter((item) => item.n > 0)
+                    .map((item) => (
+                      <Link key={item.key} to={item.to} className="dl-admin-todo__card">
+                        <strong>{item.n}</strong>
+                        <span>{t(`admin.todo.${item.key}`)}</span>
+                      </Link>
+                    ))}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* ===== Tendances 8 semaines + exports CSV (IDEA-046) ===== */}
           {data.series && (
             <div className="dl-stat-grid" style={{ marginBottom: 14 }}>

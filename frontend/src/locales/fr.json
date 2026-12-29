@@ -14,7 +14,8 @@
     "pros": "Établissements",
     "pricing": "Offres",
     "blog": "Blog",
-    "resources": "Ressources"
+    "resources": "Ressources",
+    "promo": "Promo Studio"
   },
   "hero": {
     "eyebrow": "Plateforme internationale pour DJs",
@@ -464,7 +465,8 @@
       "reviews": "Avis",
       "newsletter": "Newsletter",
       "contests": "Concours",
-      "resources": "Ressources"
+      "resources": "Ressources",
+      "promo": "Promo Studio"
     },
     "navGroups": {
       "pilot": "Pilotage",
@@ -559,12 +561,21 @@
       "add": "Ajouter",
       "empty": "Aucune catégorie pour le moment.",
       "confirmDelete": "Supprimer la catégorie « {{name}} » ?"
+    },
+    "todo": {
+      "title": "{{count}} action(s) en attente",
+      "clear": "Rien à traiter — tout est à jour",
+      "reports": "signalement(s)",
+      "claims": "revendication(s)",
+      "resourceProposals": "ressource(s) proposée(s)",
+      "deadLinks": "lien(s) mort(s) à corriger",
+      "venuesToReview": "fiche(s) à publier"
     }
   },
   "blog": {
     "eyebrow": "Actualités & guides",
     "title": "Le blog DeckLab",
-    "desc": "Actualités, guides, techniques de mix, tests matériels et découvertes musicales.",
+    "desc": "Actualités électro, portraits, business, culture DJ et guides pratiques — le média des DJs.",
     "all": "Tout",
     "empty": "Aucun article publié pour le moment — revenez bientôt !",
     "notFound": "Article introuvable ou non publié.",
@@ -2455,6 +2466,215 @@
       "whatsapp": "WhatsApp",
       "linkedin": "LinkedIn",
       "telegram": "Telegram"
+    }
+  },
+  "header": {
+    "notifications": "Notifications",
+    "messages": "Messages",
+    "mainNav": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu"
+  },
+  "promo": {
+    "subtitle": "Votre attaché de presse IA : pitchs personnalisés pour labels et médias, plan de communication réseaux, suivi de vos followers avec prédictions — tout part de VOTRE nom.",
+    "proOnly": "Exclusivité DJ Pro — l'outil qui transforme vos sorties en opportunités.",
+    "gate": {
+      "f1": "Pitchs IA personnalisés par label, média, radio ou curateur",
+      "f2": "Envoi depuis VOTRE boîte mail (SMTP personnel) + mini-CRM de suivi",
+      "f3": "Plan de communication réseaux sur mesure, semaine par semaine",
+      "f4": "Historique de followers, courbes de progression et prédictions"
+    },
+    "tabs": {
+      "outreach": "Outreach",
+      "plan": "Plan de com",
+      "social": "Followers",
+      "settings": "Réglages"
+    },
+    "targetTypes": {
+      "label": "Label",
+      "media": "Média",
+      "radio": "Radio",
+      "blog": "Blog",
+      "curator": "Curateur",
+      "platform": "Plateforme",
+      "venue": "Établissement",
+      "agency": "Agence de booking"
+    },
+    "statuses": {
+      "todo": "À contacter",
+      "sent": "Envoyé",
+      "replied": "Répondu",
+      "rejected": "Refusé",
+      "signed": "Signé 🎉"
+    },
+    "networks": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "soundcloud": "SoundCloud",
+      "facebook": "Facebook",
+      "x": "X",
+      "twitch": "Twitch"
+    },
+    "outreach": {
+      "newCampaign": "Nouvelle campagne",
+      "campaignName": "Nom de la campagne (ex. Sortie EP Nébula)",
+      "releaseTitle": "Titre de la sortie",
+      "releaseDate": "Date de sortie",
+      "links": "Liens d'écoute (privés ou publics)",
+      "description": "Décrivez la sortie : son histoire, son style, ce qui la rend singulière…",
+      "types": {
+        "single": "Single",
+        "ep": "EP",
+        "album": "Album",
+        "mix": "Mix",
+        "remix": "Remix",
+        "autre": "Autre"
+      },
+      "created": "Campagne créée — ajoutez vos cibles.",
+      "empty": "Créez votre première campagne pour commencer l'outreach.",
+      "addTargets": "Ajouter des cibles",
+      "searchTargets": "Rechercher dans l'annuaire…",
+      "targetsAdded": "Cibles ajoutées à la campagne.",
+      "pipeline": "Suivi ({{count}} cibles)",
+      "status": "Statut",
+      "generate": "Générer le pitch",
+      "regenerate": "Régénérer",
+      "generated": "Pitch généré — relisez-le avant envoi.",
+      "viewPitch": "Voir le pitch",
+      "hidePitch": "Masquer",
+      "copyBody": "Copier le corps",
+      "followUp": "Message de relance (J+10)",
+      "send": "Envoyer",
+      "sentOk": "Envoyé depuis votre boîte ✓",
+      "sentAt": "Envoyé le {{date}}",
+      "mailto": "Ouvrir dans ma messagerie",
+      "submitPage": "Page d'envoi de démos",
+      "sendNote": "Relisez toujours un pitch avant envoi : l'IA prépare, c'est VOUS qui signez. L'envoi direct nécessite vos réglages SMTP (onglet Réglages) et est plafonné quotidiennement.",
+      "goal": "Objectif de la campagne",
+      "subjectLabel": "Objet de l'e-mail",
+      "bodyLabel": "Corps de l'e-mail",
+      "savePitch": "Enregistrer mes modifications",
+      "pitchSaved": "Pitch mis à jour — c'est votre version qui sera envoyée.",
+      "pitchLang": "Langue des pitchs",
+      "langs": {
+        "auto": "Auto (selon la cible)",
+        "fr": "FR",
+        "en": "EN"
+      },
+      "followUpDue": "Relance conseillée — envoyé il y a plus de 10 jours sans réponse (le message de relance est prêt dans le pitch).",
+      "recentContact": "Déjà contactée le {{date}} — attendez un peu avant de re-solliciter."
+    },
+    "plan": {
+      "networks": "Réseaux",
+      "weeks": "Semaines",
+      "context": "Contexte / objectif",
+      "contextPlaceholder": "ex. sortie de mon single « Nébula » le 15 février, objectif 1 000 abonnés TikTok",
+      "generate": "Générer le plan de com",
+      "generated": "Plan généré !",
+      "view": "Voir le plan",
+      "week": "Semaine {{n}}",
+      "confirmDelete": "Supprimer ce plan ?"
+    },
+    "social": {
+      "platform": "Plateforme",
+      "handle": "Pseudo (sans @)",
+      "channelId": "Id de chaîne YouTube (UC…)",
+      "addAccount": "Suivre ce compte",
+      "accountAdded": "Compte ajouté — enregistrez votre premier relevé.",
+      "empty": "Ajoutez vos comptes réseaux pour suivre votre progression.",
+      "followers": "abonnés",
+      "entryPlaceholder": "Relevé du jour…",
+      "saveEntries": "Enregistrer les relevés",
+      "saved": "Relevés enregistrés.",
+      "refreshYoutube": "Relever YouTube automatiquement",
+      "prediction": "Tendance : {{perWeek}}/semaine → ≈ {{in4w}} dans 4 semaines",
+      "confidence": {
+        "low": "fiabilité faible — continuez les relevés",
+        "medium": "fiabilité moyenne"
+      },
+      "needMore": "3 relevés minimum pour calculer une tendance.",
+      "confirmDelete": "Retirer ce compte et tout son historique ?",
+      "hint": "Un relevé par semaine suffit : la régularité vaut mieux que la fréquence. Les prédictions sont des projections de tendance, pas des promesses."
+    },
+    "smtp": {
+      "intro": "Configurez votre propre e-mail d'envoi : vos pitchs partiront de VOTRE adresse, avec VOTRE nom — DeckLab n'apparaît nulle part. Utilisez un mot de passe d'application (Gmail, Outlook…), jamais votre mot de passe principal.",
+      "host": "Serveur SMTP (ex. smtp.gmail.com)",
+      "port": "Port",
+      "username": "Identifiant SMTP (souvent votre e-mail)",
+      "password": "Mot de passe d'application",
+      "passwordKept": "•••••• (inchangé — saisir pour remplacer)",
+      "fromEmail": "Adresse d'expédition (défaut : identifiant)",
+      "fromName": "Nom d'expéditeur (défaut : nom d'artiste)",
+      "test": "Tester la connexion",
+      "verified": "Connexion vérifiée le {{date}}",
+      "confirmDelete": "Supprimer vos réglages SMTP ?",
+      "security": "🔒 Votre mot de passe est chiffré (AES-256) et n'est jamais renvoyé au navigateur. Les envois sont plafonnés quotidiennement et journalisés."
+    },
+    "admin": {
+      "hint": "Annuaire des cibles d'outreach proposées aux DJ Pro. Contacts PROFESSIONNELS PUBLICS uniquement — retirez toute entrée sur demande de l'intéressé (droit de retrait, DEC-081).",
+      "create": "Nouvelle cible",
+      "name": "Nom",
+      "country": "Pays",
+      "styles": "Styles acceptés (séparés par des virgules)",
+      "website": "Site web",
+      "contactEmail": "E-mail pro public (optionnel)",
+      "submitUrl": "Page officielle d'envoi de démos (optionnel)",
+      "notes": "Consignes connues (format, délais…)",
+      "active": "Active",
+      "empty": "Aucune cible — lancez npm run promo:seed ou créez-en.",
+      "confirmDelete": "Supprimer « {{name}} » ?",
+      "scope": "Portée",
+      "global": "Globale"
+    },
+    "goals": {
+      "release": "🎵 Promouvoir un son",
+      "booking": "📇 Plaquette booking",
+      "press": "📰 Presse / interview",
+      "playlist": "🎧 Placement playlist"
+    },
+    "goalHints": {
+      "release": "L'IA défend votre sortie auprès de labels, radios et blogs : signature, diffusion, chronique.",
+      "booking": "L'IA rédige une mini-plaquette pour décrocher des dates : votre valeur pour LEUR public, formats de sets, tarif indicatif et lien vers votre press kit (EPK) inclus automatiquement.",
+      "press": "L'IA propose un angle éditorial concret tiré de votre parcours — portrait, interview, chronique.",
+      "playlist": "Pitch ultra-court calibré pour les curateurs : genre précis, ambiance, « for fans of », lien direct."
+    },
+    "myTargets": {
+      "add": "Ma cible privée",
+      "hint": "🔒 Cette cible n'est visible que par vous (et l'administration) — jamais par les autres DJs. Idéal pour vos contacts personnels : le club de votre ville, un booker rencontré en soirée…",
+      "created": "Cible privée ajoutée à votre annuaire.",
+      "confirmDelete": "Supprimer votre cible « {{name}} » ?"
+    },
+    "stats": {
+      "sent": "pitchs envoyés",
+      "replies": "réponses reçues",
+      "rate": "taux de réponse",
+      "signed": "signés"
+    },
+    "onesheet": "Ma plaquette PDF",
+    "import": {
+      "button": "Importer CSV",
+      "hint": "Une cible par ligne, colonnes séparées par des point-virgules : nom;type;email;site;pays;notes (type : label, media, radio, blog, curator, platform, venue, agency). Max 50 lignes par import, doublons ignorés.",
+      "run": "Importer ces cibles"
+    },
+    "templates": {
+      "save": "Sauver comme modèle",
+      "namePrompt": "Nom du modèle (ex. « Pitch club local ») :",
+      "saved": "Modèle enregistré — réutilisable sur toutes vos campagnes.",
+      "apply": "Partir d'un modèle",
+      "applied": "Modèle appliqué — personnalisez-le avant envoi.",
+      "manage": "Mes modèles de pitch ({{count}})",
+      "confirmDelete": "Supprimer le modèle « {{name}} » ?"
+    },
+    "goal": {
+      "set": "Définir un objectif",
+      "followers": "Objectif d'abonnés",
+      "byDate": "Pour le",
+      "line": "{{target}} abonnés pour le {{date}} —",
+      "onTrack": "trajectoire OK (≈ {{projected}} projetés) ✓",
+      "offTrack": "il manque ≈ {{gap}} au rythme actuel",
+      "saved": "Objectif enregistré.",
+      "cleared": "Objectif retiré."
     }
   }
 }

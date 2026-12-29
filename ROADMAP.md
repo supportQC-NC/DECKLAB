@@ -532,6 +532,9 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Module Ressources /resources : liens par thèmes + badges, propositions validées par admin, réservé abonnés (DEC-078) | À valider |
 | Admin Ressources : modération, CRUD, thèmes & badges (DEC-078) | À valider |
 | Blog mode média : une, chapo, temps de lecture, partage social, à lire aussi, encart inscription, og:type article (DEC-079) | À valider |
+| Promo Studio phase A : annuaire cibles admin, pitchs IA, mini-CRM outreach, SMTP personnel chiffré, saisie followers + courbes (IDEA-056, DEC-081 — DJ Pro + admin) | À valider |
+| Promo Studio phase B complète : plan de com IA, prédictions, rappels hebdo, objectifs chiffrés + itération 3 (relances, stats, import CSV, plaquette PDF, langue auto, pont calendrier, anti-doublon, modèles) (IDEA-056, DEC-081) | À valider |
+| Promo Studio phase C : APIs réseaux officielles (YouTube puis Meta/TikTok), envoi assisté (IDEA-056, DEC-081) | Reporté |
 
 ### Transverse — Internationalisation
 

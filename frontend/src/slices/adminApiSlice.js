@@ -9,6 +9,11 @@ export const adminApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: `${ADMIN_URL}/stats` }),
       providesTags: ["AdminStats"],
     }),
+    // File « À traiter » (DEC-080) — léger, pollé par la sidebar admin.
+    getAdminPending: builder.query({
+      query: () => ({ url: `${ADMIN_URL}/pending` }),
+      providesTags: ["AdminStats"],
+    }),
     getAdminUsers: builder.query({
       query: ({ page = 1, search = "", role = "", verified = "" } = {}) => ({
         url: `${ADMIN_URL}/users`,
@@ -59,6 +64,7 @@ export const adminApiSlice = apiSlice.injectEndpoints({
 
 export const {
   useGetAdminStatsQuery,
+  useGetAdminPendingQuery,
   useGetAdminUsersQuery,
   useUpdateUserRoleMutation,
   useToggleUserActiveMutation,

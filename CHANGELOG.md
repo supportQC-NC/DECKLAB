@@ -24,6 +24,59 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-30 — Promo Studio : copilote IA marketing & communication (IDEA-056, DEC-081 — phases A + cœur de B)
+
+- **Phase concernée** : PHASE 4 — ordre du propriétaire (« parfait on code tout ça !! ») après validation du cadrage DEC-081.
+- **Fonctionnalités ajoutées** (réservé DJ Pro + admin/superadmin, garde `requirePromo` ; teaser verrouillé avec checklist + CTA offres pour les autres) :
+  - **Outreach IA** : annuaire de cibles (labels/médias/radios/blogs/curateurs/plateformes) ; campagnes par sortie (titre, format, date, liens, description) ; pitch IA par cible (objet + corps 120-180 mots + relance J+10, FR/EN, nourri du profil réel — consigne stricte : n'inventer AUCUN fait) ; mini-CRM (à contacter → envoyé → répondu → refusé → signé), copie presse-papiers, lien mailto pré-rempli, page de démos pour les cibles sans e-mail. Coût : 2 crédits/pitch (promo_pitch, configurable).
+  - **SMTP personnel (envoi en son nom)** : réglages par DJ (hôte/port/SSL/identifiant/mot de passe d'application/expéditeur), mot de passe **chiffré AES-256-GCM** (utils/cryptoVault.js, clé PROMO_SMTP_KEY ou dérivée de JWT_SECRET), jamais renvoyé au client, bouton « tester la connexion » (verify), **plafond quotidien** d'envois (Setting promo.sendDailyCap, défaut 20), envoi en texte brut depuis l'adresse du DJ.
+  - **Plan de com IA** : calendrier éditorial multi-réseaux (1-12 semaines, ≤5 réseaux) réaliste pour un artiste seul — thèmes hebdo, posts concrets par plateforme (jour, format, hashtags), conseils personnalisés. Coût : 3 crédits (promo_plan).
+  - **Followers** : comptes suivis (7 plateformes, max 12), relevés manuels groupés + **relevé automatique YouTube** (API Data v3, YOUTUBE_API_KEY), historique en base (SocialSnapshot), sparklines, **prédiction par régression linéaire** (tendance/semaine, projection 4 et 8 semaines, fiabilité affichée honnêtement — jamais « élevée »).
+  - **Admin** : écran Annuaire Promo (CRUD complet, consigne RGPD affichée), entrée sidebar 🚀, AdminLog sur toutes les actions.
+  - **Seed** `npm run promo:seed` : 6 cibles réelles via leurs pages PUBLIQUES officielles (LabelRadar, SubmitHub, Groover, Spinnin' Demodrop, Tsugi, Mixmag) — aucun e-mail inventé.
+- **Fichiers concernés** : backend : models/{PromoTarget,PromoCampaign,PromoPlan,SocialAccount,SocialSnapshot}Model.js (nouveaux), UserModel.js (promoSmtp select:false), controllers/promoController.js (nouveau), routes/promoRoutes.js (nouveau), services/promoAiService.js (nouveau), utils/cryptoVault.js (nouveau), services/creditService.js (coûts promo_*), scripts/seedPromoTargets.js (nouveau), server.js, exemple.env (PROMO_SMTP_KEY, YOUTUBE_API_KEY), package.json (promo:seed) ; frontend : screens/promo/* (nouveaux), screens/admin/AdminPromoTargetsScreen.jsx (nouveau), slices/{apiSlice,promoApiSlice}.js, components/Admin/AdminLayout.jsx, components/layout/Header/Header.jsx, index.js, locales FR/EN (bloc promo.*).
+- **Itération 3 (« je valide tout » — les 9 axes d'amélioration)** :
+  1. **Séquenceur de relances** : balayage quotidien (promoReminderService, planifié dans server.js) — pitch envoyé depuis 10+ jours sans réponse → notification « ⏰ N relance(s) à envoyer » (une seule fois par cible, champ followUpNotifiedAt) + badge « relance conseillée » sur l'item.
+  2. **Statistiques d'outreach réelles** : GET /api/promo/stats (agrégat par statut et par objectif) → bandeau 4 indicateurs (envoyés, réponses, taux de réponse, signés).
+  3. **Import CSV de cibles privées** : POST /targets/import (max 50/appel, dédoublonné par nom, plafond 200 respecté, lignes invalides ignorées) + panneau d'import côté écran (format nom;type;email;site;pays;notes).
+  4. **Plaquette de booking PDF** : utils/pdfOneSheet.js (même mécanique maison que la facture — zéro dépendance) : nom d'artiste en très grand, barre néon, bio repliée, bloc tarif/dispos/matériel/mobilité, références, liens d'écoute, EPK mis en avant ; GET /api/promo/onesheet.pdf?lang=fr|en + bouton « 📄 Ma plaquette PDF ».
+  5. **Langue auto par cible** : sélecteur Auto/FR/EN — en Auto, pitch en français si la cible est dans un pays francophone, anglais sinon.
+  6. **Pont plan de com → calendrier** : les posts des plans apparaissent dans /calendar (kind promoPost, accent magenta) — semaine N depuis la création du plan, jour conseillé (fr/en) converti en date réelle, horizon 90 jours.
+  7. **Rappels hebdo de relevé + objectifs chiffrés** : rappel « 📈 pensez à votre relevé » si aucun relevé depuis 7 j (dédoublonné 6 j via les notifications) ; objectif par compte (X abonnés pour telle date, champ goal) avec **verdict de trajectoire** (projection à la date cible : « trajectoire OK ✓ » / « il manque ≈ N »).
+  8. **Anti-doublon de contact** : getCampaigns renvoie le dernier envoi par cible TOUTES campagnes confondues → ⚠ « déjà contactée le … » sur le picker et les items (fenêtre 6 semaines).
+  9. **Modèles de pitch réutilisables** : PromoTemplateModel (max 20), « 💾 Sauver comme modèle » depuis le panneau d'édition, « Partir d'un modèle » sur les cibles sans pitch, gestionnaire avec suppression.
+  Fichiers ajoutés : services/promoReminderService.js, utils/pdfOneSheet.js, models/PromoTemplateModel.js ; modifiés : promoController/promoRoutes/bookingController (calendrier)/server.js, PromoCampaignModel (followUpNotifiedAt), SocialAccountModel (goal), écran + slice + locales (2106 = 2106) + Calendar.scss. Build « Compiled successfully ».
+- **Itération 2 (questions du propriétaire : destinataires, objectifs multiples, annuaire privé)** :
+  - **Objectifs de campagne** : chaque campagne choisit son but — 🎵 promouvoir un son, 📇 plaquette de booking (le pitch devient une mini-plaquette : valeur pour LEUR public, formats de sets, tarif indicatif, **lien EPK inclus automatiquement**), 📰 presse/interview (angle éditorial), 🎧 placement playlist (pitch 80-120 mots calibré curateurs). Le prompt IA change entièrement selon l'objectif ; 2 nouveaux types de cibles : Établissement et Agence de booking.
+  - **Cibles privées** : chaque DJ Pro peut créer SES cibles (max 200) — visibles par lui et l'administration uniquement, badge 🔒, CRUD complet depuis l'onglet Outreach ; l'admin voit la portée (Globale / 🔒 utilisateur) dans son annuaire.
+  - **Pitch éditable avant envoi** : objet, corps et relance deviennent des champs modifiables (« l'IA prépare, le DJ signe ») — la version éditée est celle envoyée.
+- **Tests réalisés** : node --check sur les 8 fichiers backend ; `promo:seed` exécuté (6 cibles créées) ; build CRA « Compiled successfully » ; parité FR/EN 2079 = 2079.
+- **Problèmes restant à résoudre** : redémarrer le serveur dev pour charger /api/promo ; générations IA et envoi SMTP à tester en réel par le propriétaire (CLAUDE_KEY + un SMTP perso) ; restes de phase B : rappels hebdo de relevé et objectifs chiffrés ; phase C (APIs Meta/TikTok) reportée.
+
+## 2026-12-30 — Administration v2 : file « À traiter », badges sidebar, verrou de rôle, durcissement (DEC-080)
+
+- **Phase concernée** : PHASE 3/4 — demande du propriétaire (« améliorer considérablement l'administration, colonne vertébrale de DeckLab »).
+- **Fonctionnalités ajoutées** :
+  - **File « À traiter »** en tête du dashboard : cartes alerte cliquables (signalements, revendications, ressources proposées, liens morts, fiches à publier) ou message « ✅ Rien à traiter » — alimentée par un helper backend partagé.
+  - **Badges temps réel sur la sidebar admin** : `GET /api/admin/pending` (endpoint léger, poll 60 s) → pastilles magenta sur Signalements, Revendications, Ressources, Établissements.
+- **Corrections (audit du 2026-12-30)** :
+  - **Verrou de rôle au niveau des routes** : un modérateur qui tape /admin/users ou /admin/settings dans l'URL est redirigé vers sa file (la restriction n'existait que dans la sidebar — faille M3).
+  - **Liste utilisateurs durcie** : exclusion des sessions (jti vivants), des hashes de tokens de vérification/reset et des champs volumineux (recherches sauvegardées, disponibilités, gamify, préférences) + `.lean()` (faille #16).
+- **Fichiers concernés** : backend : controllers/adminController.js, routes/adminRoutes.js ; frontend : components/Admin/{AdminLayout.jsx,AdminLayout.scss}, screens/admin/AdminDashboardScreen.jsx, slices/adminApiSlice.js, locales FR/EN (admin.todo.*).
+- **Tests réalisés** : node --check backend OK ; build CRA « Compiled successfully » ; parité FR/EN 1946 = 1946.
+- **Problèmes restant à résoudre** : à vérifier en navigateur avec le compte superadmin (la session de test du navigateur est sur un compte démo DJ) ; prochains chantiers admin proposés : pagination réelle des paiements (limite 200 actuelle), recherche globale admin, page « À traiter » dédiée si le volume grossit.
+
+## 2026-12-30 — Header minimaliste : burger à toutes les tailles, barre d'icônes, déconnexion en icône
+
+- **Phase concernée** : Transverse — demande du propriétaire (« un burger même pour les grands écrans… on laisse juste le logo, la loupe, le sélecteur de langue ; le reste dans le burger ; déconnexion juste un icône »).
+- **Modifications** :
+  - **Barre minimale à toutes les tailles** : logo · loupe (recherche globale) · FR/EN · icônes rapides (notifications avec badge, messages, communauté, profil, **déconnexion en icône seule** avec title/aria) · burger. Sous 768 px, seuls loupe + langue + notifications + burger restent (le reste vit dans le panneau) — la barre ne déborde jamais.
+  - **Panneau burger universel** : toute la navigation (Blog, Academy, Outils, Ressources, DJ Map, Booking, DJs, Établissements, Offres) + liens de rôle (admin/pro) + profil & déconnexion (icône) + connexion/inscription pour les visiteurs. Plein écran en mobile, **tiroir ancré à droite (400 px, ombre portée)** en desktop.
+  - Au passage : la double-render des actions du header (relevée à l'audit) disparaît, les aria-labels codés en dur passent par i18n (header.*), le logout ne lève plus de rejection non gérée (catch ajouté), et la devise du blog ne mentionne plus les « techniques de mix » (règle éditoriale DEC-079).
+- **Fichiers concernés** : frontend : components/layout/Header/{Header.jsx,Header.scss}, locales FR/EN (header.*, blog.desc).
+- **Tests réalisés** : build CRA « Compiled successfully » ; parité FR/EN 1939 = 1939 ; vérifié en navigateur (localhost:3000) — barre minimale et tiroir droit avec tous les liens, profil et icône de déconnexion, capture validée.
+- **Problèmes restant à résoudre** : aucun.
+
 ## 2026-12-30 — Ressources v3 : vérificateur de liens, collections, ressource de la semaine, passerelle blog, header (DEC-078)
 
 - **Phase concernée** : PHASE 4 — validation propriétaire des 5 améliorations proposées (« oui fait tout ça parfait ») + « accessible depuis le header ».

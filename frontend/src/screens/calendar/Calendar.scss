@@ -184,3 +184,9 @@
     }
   }
 }
+
+// Posts planifiés par Promo Studio (DEC-081) — accent magenta distinct.
+.dl-cal__event--promoPost {
+  background: rgba(232, 121, 249, 0.18);
+  border-left-color: $magenta;
+}

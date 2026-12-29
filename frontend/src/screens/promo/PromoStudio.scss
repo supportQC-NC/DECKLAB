@@ -1,0 +1,246 @@
+// PromoStudio.scss — Promo Studio (DEC-081). Mobile-first, charte Néon Club.
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-promo {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg {
+    padding-top: 130px;
+  }
+
+  &__head {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    margin-bottom: 22px;
+
+    h1 {
+      @include display(clamp(1.7rem, 3.6vw, 2.5rem));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      svg { color: $violet-electric; }
+    }
+
+    p { color: $muted; max-width: 680px; }
+  }
+
+  &__gate {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+    padding: 24px;
+    border: 1px solid $line;
+    border-radius: 16px;
+    background: $surface;
+  }
+
+  &__gate-pill { display: inline-flex; gap: 8px; align-items: center; }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+
+    svg { vertical-align: -2px; }
+  }
+
+  &__panel { display: grid; gap: 18px; }
+
+  &__subtitle {
+    @include display(1.05rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding-top: 8px;
+  }
+
+  // ===== Outreach =====
+  &__targets {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  }
+
+  &__target {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid $line;
+    background: $surface;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color $transition;
+
+    &:hover { border-color: $violet; }
+    &.is-picked { border-color: $magenta; background: rgba(232, 121, 249, 0.08); }
+
+    strong { font-size: 0.92rem; }
+    span { color: $muted; font-size: 0.78rem; }
+  }
+
+  &__items { display: grid; gap: 12px; }
+
+  &__item {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 12px;
+    background: $surface;
+  }
+
+  &__item-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__status {
+    max-width: 180px;
+
+    &.is-signed { border-color: #22c55e; color: #22c55e; }
+    &.is-replied { border-color: #38bdf8; color: #38bdf8; }
+    &.is-rejected { border-color: #ef4444; color: #ef4444; }
+    &.is-sent { border-color: #f59e0b; color: #f59e0b; }
+  }
+
+  &__pitch {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    background: $surface-2;
+
+    pre {
+      white-space: pre-wrap;
+      font-family: $font-body;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: rgba(244, 239, 251, 0.88);
+    }
+
+    details summary { cursor: pointer; color: $muted; font-weight: 600; }
+  }
+
+  &__pitch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  // ===== Plans =====
+  &__plan {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 12px;
+    background: $surface;
+  }
+
+  &__plan-body {
+    display: grid;
+    gap: 14px;
+    color: rgba(244, 239, 251, 0.88);
+    line-height: 1.6;
+  }
+
+  &__week {
+    h3 { font-size: 0.95rem; color: $violet-electric; margin-bottom: 6px; }
+    ul { display: grid; gap: 6px; padding-left: 18px; }
+    em { color: $muted; font-style: normal; font-size: 0.85rem; }
+  }
+
+  &__tips { display: grid; gap: 6px; list-style: none; color: $muted; }
+
+  // ===== Followers =====
+  &__accounts {
+    display: grid;
+    gap: 14px;
+
+    @include md { grid-template-columns: repeat(2, 1fr); }
+    @include lg { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  &__account {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 12px;
+    background: $surface;
+  }
+
+  &__account-body { display: grid; gap: 8px; justify-items: start; }
+
+  &__followers {
+    @include display(1.6rem);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    em {
+      font-family: $font-body;
+      font-style: normal;
+      font-size: 0.78rem;
+      color: $muted;
+      text-transform: none;
+    }
+  }
+
+  &__confidence { color: $muted; font-size: 0.78rem; }
+}
+
+// ===== Itération 2 : objectifs, cibles privées, pitch éditable =====
+.dl-promo__target {
+  position: relative;
+}
+
+.dl-promo__target-del {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: $muted;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover { color: #ef4444; }
+}
+
+.dl-promo__pitch {
+  input,
+  textarea {
+    width: 100%;
+    font-family: $font-body;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .dl-promo__pitch-row input {
+    font-weight: 700;
+  }
+}
+
+// ===== Itération 3 : alertes et verdicts =====
+.dl-promo__warn {
+  color: #f59e0b;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.dl-promo__due {
+  color: $magenta;
+  font-size: 0.88rem;
+  font-weight: 700;
+}

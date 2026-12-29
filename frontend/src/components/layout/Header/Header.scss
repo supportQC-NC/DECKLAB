@@ -13,7 +13,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 18px;
+    gap: 14px;
     height: 68px;
 
     @include lg {
@@ -34,11 +34,31 @@
     }
   }
 
-  // ===== Navigation : panneau plein écran en mobile, barre en desktop =====
+  // ===== Barre minimale (toutes tailles) : loupe, langue, icônes, burger =====
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    @include lg {
+      gap: 14px;
+    }
+  }
+
+  // Icônes secondaires masquées sur très petit écran (elles restent dans le
+  // panneau burger) — la barre ne doit jamais déborder.
+  &__md {
+    display: none;
+
+    @include md {
+      display: grid;
+    }
+  }
+
+  // ===== Panneau burger — TOUTE la navigation, à toutes les tailles =====
   // IMPORTANT : le header a un backdrop-filter, qui fait de lui le bloc
-  // englobant de ses descendants `fixed` (le panneau se retrouvait écrasé
-  // dans la barre et passait « sous » le contenu). On ancre donc le panneau
-  // en ABSOLU sous la barre : fiable, et il hérite du z-index du header.
+  // englobant de ses descendants `fixed` ; le panneau est donc ancré en
+  // ABSOLU sous la barre et hérite du z-index du header.
   &__nav {
     position: absolute;
     top: 100%;
@@ -57,19 +77,15 @@
       display: flex;
     }
 
+    // Grand écran : tiroir ancré à droite, pas une barre horizontale.
     @include lg {
-      position: static;
-      top: auto;
       left: auto;
-      right: auto;
-      height: auto;
-      overflow: visible;
-      background: transparent;
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 26px;
-      padding: 0;
+      width: min(400px, 90vw);
+      height: calc(100vh - 76px);
+      height: calc(100dvh - 76px);
+      border-left: 1px solid $line;
+      box-shadow: -24px 0 60px rgba(6, 4, 11, 0.6);
+      padding: 30px 34px 48px;
     }
   }
 
@@ -89,35 +105,25 @@
       color: $text;
       text-shadow: 0 0 14px rgba(162, 75, 255, 0.8);
     }
-
-    @include lg {
-      font-size: 0.92rem;
-      padding: 0;
-      border-bottom: none;
-    }
   }
 
-  // Actions dupliquées : visibles dans le panneau mobile…
-  &__nav-actions {
+  // Actions du panneau : rôles, profil, connexion/inscription.
+  &__panel-actions {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    margin-top: 22px;
-
-    @include lg {
-      display: none;
-    }
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 24px;
   }
 
-  // …et dans la barre en desktop.
-  &__actions {
-    display: none;
+  // Profil + icône de déconnexion côte à côte.
+  &__panel-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 
-    @include lg {
-      display: flex;
-      align-items: center;
-      gap: 16px;
+    > a:first-child {
+      flex-grow: 1;
     }
   }
 
@@ -131,10 +137,11 @@
     font-size: 1.35rem;
     width: 42px;
     height: 42px;
+    flex-shrink: 0;
     cursor: pointer;
 
-    @include lg {
-      display: none;
+    &:hover {
+      border-color: $violet-electric;
     }
   }
 }

@@ -1,6 +1,7 @@
 import express from "express";
 import {
   getDashboardStats,
+  getPendingCounts,
   getUsers,
   updateUserRole,
   toggleUserActive,
@@ -88,6 +89,7 @@ const router = express.Router();
 router.use(protect, authorize("admin", "superadmin"));
 
 router.get("/stats", getDashboardStats);
+router.get("/pending", getPendingCounts);
 router.get("/users", getUsers);
 router.put("/users/:id/role", updateUserRole);
 router.put("/users/:id/active", toggleUserActive);

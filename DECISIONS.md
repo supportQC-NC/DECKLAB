@@ -885,6 +885,32 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Alternatives envisagées** : SDK de partage tiers (rejeté — URLs d'intention suffisent, zéro dépendance ni tracking) ; compteurs de partages (reporté — nécessite des APIs tierces) ; HTML brut dans le Markdown pour la mise en page (rejeté — rehype-raw rouvrirait le risque XSS, la syntaxe d'extension d'images suffit).
 - **Statut** : Validée
 
+### DEC-080 — Administration v2 : file « À traiter », badges sidebar, verrou de rôle, durcissement
+
+- **Date** : 2026-12-30
+- **Contexte** : Demande du propriétaire : « il faut considérablement améliorer la partie administration qui est la colonne vertébrale de DeckLab ». L'audit du jour avait relevé deux failles admin : les modérateurs accèdent à tous les écrans /admin/* par URL directe, et la liste utilisateurs renvoie les documents bruts (sessions/jti vivants, hashes de tokens).
+- **Décision retenue** :
+  1. **File « À traiter »** : helper backend partagé `getPendingBlock()` (signalements, revendications, propositions de ressources, liens morts — signalés ou détectés par le cron, fiches établissements non publiées) ; bandeau en tête du dashboard avec cartes alerte cliquables, ou « ✅ tout est à jour ».
+  2. **Badges temps réel sur la sidebar** : endpoint léger `GET /api/admin/pending` pollé toutes les 60 s par AdminLayout — compteurs magenta sur Signalements, Revendications, Ressources, Établissements.
+  3. **Verrou de rôle au niveau des routes** : AdminLayout redirige un modérateur hors de toute URL /admin/* non marquée `mod: true` (correction de l'audit M3 — la restriction n'existait que dans la sidebar).
+  4. **Durcissement** : la liste admin des utilisateurs exclut désormais sessions, tokens de vérification/reset, recherches sauvegardées, disponibilités, gamify et préférences (correction de l'audit #16) + `.lean()`.
+- **Alternatives envisagées** : badge count par WebSocket/SSE (rejeté — un poll 60 s suffit largement pour un back-office) ; page « À traiter » dédiée (reporté — le bandeau dashboard + badges couvrent le besoin tant que le volume reste maîtrisé).
+- **Statut** : Validée
+
+### DEC-081 — Promo Studio : cadrage validé du copilote IA marketing & communication (IDEA-056)
+
+- **Date** : 2026-12-30
+- **Contexte** : Demande du propriétaire (« sans coder ») : une feature réservée aux admins et au plan DJ le plus cher — l'IA aide le DJ-producteur à solliciter médias/labels, et un second volet construit un plan de com réseaux avec suivi des followers en base (historique, progression, prédictions). Cadrage complet rédigé en IDEA-056 ; quatre arbitrages posés en questions et tranchés par le propriétaire.
+- **Décision retenue** :
+  1. **Nom** : « Promo Studio ».
+  2. **Accès** : DJ Pro + admin/superadmin uniquement ; teaser verrouillé 🔒 visible des autres plans.
+  3. **Envoi** : préparation seule par défaut — l'IA génère pitch/communiqué/relance, l'utilisateur envoie depuis sa propre boîte (mailto pré-rempli). Jamais d'envoi massif par DeckLab.
+     **Option « SMTP personnel » (ajout propriétaire)** : le DJ peut configurer son propre e-mail + SMTP (hôte, port, identifiant, mot de passe d'application) pour envoyer en un clic depuis Promo Studio TOUT EN partant de sa propre boîte — l'e-mail reflète le DJ, pas DeckLab. Exigences : mot de passe chiffré au repos (AES, clé serveur en variable d'env), jamais renvoyé au client, bouton « tester la connexion », plafond quotidien d'envois anti-abus, journal des envois, nodemailer existant réutilisé avec transport par utilisateur.
+  4. **Followers phase 1** : saisie manuelle assistée (rappel hebdomadaire, formulaire multi-réseaux) + relevé automatique via l'API YouTube Data ; Instagram/TikTok en phase ultérieure via APIs officielles ; scraping proscrit (CLAUDE.md §5.2).
+  5. Architecture et phasage A/B/C tels que détaillés en IDEA-056 (modèles Promo*/Social*, /api/promo, crédits IA configurables, /promo à 3 onglets, annuaire de cibles en admin — contacts pro publics, droit de retrait).
+- **Alternatives envisagées** : envoi par DeckLab (rejeté — spam/RGPD/délivrabilité) ; attendre les APIs Meta/TikTok avant de livrer (rejeté — des mois de validation pour rien en phase 1) ; ouverture aux établissements Premium (rejetée — dilution de l'exclusivité DJ Pro).
+- **Statut** : Validée (cadrage). Le développement de la phase A démarrera sur ordre explicite du propriétaire.
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

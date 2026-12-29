@@ -489,6 +489,46 @@ const myCalendarEvents = async (user) => {
     }
   }
 
+  // Pont Promo Studio (DEC-081, itération 3) : les posts des plans de com
+  // apparaissent dans l'agenda — semaine N à partir de la création du plan,
+  // jour conseillé par l'IA (fr/en) converti en date réelle.
+  try {
+    const { default: PromoPlan } = await import("../models/PromoPlanModel.js");
+    const DAY_INDEX = {
+      dimanche: 0, lundi: 1, mardi: 2, mercredi: 3, jeudi: 4, vendredi: 5, samedi: 6,
+      sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6,
+    };
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const horizon = new Date(Date.now() + 90 * DAY_MS);
+    const plans = await PromoPlan.find({
+      user: user._id,
+      createdAt: { $gte: new Date(Date.now() - 90 * DAY_MS) },
+    }).lean();
+    for (const plan of plans) {
+      const base = new Date(plan.createdAt);
+      for (const week of plan.content?.weeks || []) {
+        for (const post of week.posts || []) {
+          const dayIdx = DAY_INDEX[String(post.day || "").toLowerCase().trim()];
+          if (dayIdx === undefined) continue;
+          const offset = (dayIdx - base.getDay() + 7) % 7;
+          const date = new Date(base.getTime() + ((week.week - 1) * 7 + offset) * DAY_MS);
+          if (date < new Date(Date.now() - 7 * DAY_MS) || date > horizon) continue;
+          events.push({
+            id: `${plan._id}-${week.week}-${post.network}-${dayIdx}`,
+            date,
+            startTime: "",
+            durationHours: 0,
+            title: `📣 ${post.network} — ${String(post.idea || "").slice(0, 70)}`,
+            place: plan.title || "Plan de com",
+            kind: "promoPost",
+          });
+        }
+      }
+    }
+  } catch {
+    // Promo Studio indisponible : l'agenda reste fonctionnel.
+  }
+
   const freshUser = await User.findById(user._id).select("unavailableDates");
   return { events, unavailableDates: freshUser?.unavailableDates || [] };
 };

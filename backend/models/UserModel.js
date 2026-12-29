@@ -94,6 +94,23 @@ const userSchema = new mongoose.Schema(
       reminded7: { type: Boolean, default: false }, // e-mail J-7 envoyé (IDEA-023)
       reminded1: { type: Boolean, default: false }, // e-mail J-1 envoyé (IDEA-023)
     },
+    // SMTP personnel Promo Studio (DEC-081) : l'envoi des pitchs part de la
+    // boîte du DJ. Mot de passe CHIFFRÉ (cryptoVault), jamais renvoyé au
+    // client — select:false sur tout le bloc.
+    promoSmtp: {
+      type: {
+        host: { type: String, trim: true, maxlength: 160 },
+        port: { type: Number, min: 1, max: 65535, default: 587 },
+        secure: { type: Boolean, default: false },
+        username: { type: String, trim: true, maxlength: 160 },
+        passEncrypted: { type: String }, // AES-256-GCM (cryptoVault)
+        fromEmail: { type: String, trim: true, lowercase: true, maxlength: 160 },
+        fromName: { type: String, trim: true, maxlength: 80 },
+        verifiedAt: Date, // dernier « tester la connexion » réussi
+      },
+      select: false,
+      default: undefined,
+    },
     // Période d'essai (IDEA-023) : une seule par compte, à vie.
     trialUsed: { type: Boolean, default: false },
     // Essai demandé à l'inscription (refonte accueil) : activé automatiquement

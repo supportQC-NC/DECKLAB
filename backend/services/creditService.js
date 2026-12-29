@@ -9,7 +9,15 @@ import CreditTransaction from "../models/CreditTransactionModel.js";
 // - crédits inclus réinitialisés tous les 30 jours, crédits ACHETÉS permanents.
 
 // Coûts par action (configurables via Paramètres admin `credits.costs`).
-const DEFAULT_COSTS = { setbuilder: 1, stems: 5, mixreport: 2, coach: 1, bio: 1 };
+const DEFAULT_COSTS = {
+  setbuilder: 1,
+  stems: 5,
+  mixreport: 2,
+  coach: 1,
+  bio: 1,
+  promo_pitch: 2, // Promo Studio : pitch personnalisé par cible (DEC-081)
+  promo_plan: 3, // Promo Studio : plan de com multi-réseaux (DEC-081)
+};
 
 // Packs de recharge (configurables via Paramètres admin `credits.packs`).
 const DEFAULT_PACKS = [
