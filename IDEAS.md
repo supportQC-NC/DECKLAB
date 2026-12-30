@@ -572,3 +572,27 @@ Réservoir d'idées pour les évolutions futures du projet.
 - **Complexité estimée** : Élevée (3 phases) — mais la phase A réutilise massivement l'existant (IA serveur, crédits, EPK, notifications).
 - **Arbitrages du propriétaire (2026-12-30)** : ① préparation seule — l'utilisateur envoie depuis sa boîte, **PLUS option « SMTP personnel »** (ajout propriétaire) : le DJ peut enregistrer son propre e-mail d'envoi + serveur SMTP pour envoyer ses pitchs en un clic DEPUIS Promo Studio tout en partant de SA boîte (identité et réputation d'envoi = les siennes) — mot de passe SMTP CHIFFRÉ au repos (jamais renvoyé au client), bouton « tester la connexion », plafond d'envois/jour anti-abus, journalisation ; ② followers phase 1 = saisie assistée + API YouTube ; ③ accès DJ Pro + admin uniquement (teaser verrouillé pour les autres plans) ; ④ nom retenu : **Promo Studio**.
 - **Statut** : Acceptée le 2026-12-30 (DEC-081) — développement NON lancé (« sans coder » : cadrage seul), phase A prête à démarrer sur ordre du propriétaire.
+
+### IDEA-057 — Mini-CRM / compta DJ (« genre Dolibarr mais spécial DJ, simple »)
+
+- **Date** : 2026-12-30 (proposée par le propriétaire — cadrage rédigé, AUCUN code)
+- **Problème visé** : la gestion administrative du DJ indépendant — devis, factures, encaissements, registre des recettes pour le comptable — aujourd'hui éclatée entre Excel, Dolibarr (surdimensionné) et des papiers. L'objectif n'est PAS de refaire Dolibarr : c'est un outil MINIMAL, orienté métier DJ, qui facilite la compta.
+- **Briques DeckLab déjà en place à réutiliser** :
+  - Devis PDF avec numérotation personnelle (DEC-087, user.quoteCounter, moteur pdfQuote) ;
+  - Moteur PDF maison (factures DeckLab, pdfInvoice/assemblePdf) ;
+  - Dates jouées : candidatures acceptées + fiches co-signées (budget de l'offre connu) ;
+  - Calculateur de cachet HT/taxe/TTC ; agenda /calendar ; mini-CRM Promo (pattern kanban + journal).
+- **Périmètre v1 proposé (volontairement étroit)** :
+  1. **Clients** : carnet de clients du DJ (nom, type établissement/particulier/agence, e-mail, téléphone, adresse, n° d'identification RIDET/SIRET, notes) — PRIVÉ au DJ (comme l'annuaire Promo), lien optionnel vers une fiche DJ Map.
+  2. **Devis stockés et suivis** : les devis (aujourd'hui téléchargés puis oubliés) sont enregistrés en base avec statuts — brouillon → envoyé → accepté → refusé/expiré ; renvoi du PDF à tout moment ; pré-remplissage depuis une offre booking acceptée ou depuis le calculateur de cachet.
+  3. **Factures** : conversion devis → facture en 1 clic (ou facture directe) ; numérotation personnelle SÉQUENTIELLE SANS TROU (exigence légale) FACT-AAAA-0001 ; mêmes mentions (légal libre, taxe %), PDF même moteur ; statuts émise → payée (date + mode : virement, espèces, chèque) → en retard.
+  4. **Encaissements & relances** : marquer payé ; vue « impayés » avec ancienneté ; rappel notification à J+X (configurable) — PAS d'envoi d'e-mail de relance automatique au client en v1.
+  5. **Registre des recettes** : vue annuelle par mois (HT, taxe, TTC, nombre de factures), compatible micro-entrepreneur ; **export CSV « pour mon comptable »** ; total annuel vs seuils configurables (alerte d'approche de seuil, SANS conseil fiscal).
+- **V2 (hors périmètre v1)** : dépenses simples (matériel, déplacements, abonnements) pour un résultat simple ; relances e-mail automatiques ; multi-devises consolidées ; pièces jointes (contrats signés).
+- **Garde-fous juridiques** : DeckLab GÉNÈRE des documents POUR LE COMPTE du DJ (il en reste l'émetteur responsable) ; aucun conseil fiscal (textes neutres, seuils saisis par l'utilisateur) ; pas de certification logiciel de caisse (pas d'encaissement B2C en espèces géré par DeckLab) ; données privées au DJ (+ admin support), export complet RGPD.
+- **Architecture prévue (stack imposée)** : modèles DjClient, DjDocument (kind devis|facture, lignes, statuts, PDF régénérable — on stocke les DONNÉES, pas le fichier) ; /api/office (protect) ; officeController + réutilisation pdfQuote/pdfInvoice ; frontend /office à onglets (Clients · Devis · Factures · Recettes) ; FR/EN, mobile-first.
+- **Points à trancher avant développement** : ① nom du module (« DJ Office » ? « Compta » ? « Gestion » ?) ; ② plan d'accès (DJ Plus ? DJ Pro ? — recommandation : DJ Plus, c'est un argument d'abonnement de masse, Promo Studio restant l'exclusivité Pro) ; ③ factures en v1 ou devis seuls d'abord ; ④ migration des devis DEC-087 : le compteur existant continue ; ⑤ seuils/alertes par pays (saisie libre recommandée).
+- **Intérêt pour les utilisateurs** : énorme pour les indépendants — l'administratif est la 2e douleur du DJ après « trouver des dates », et aucune suite DJ ne le couvre.
+- **Potentiel commercial** : fort — argument de rétention de l'abonnement (les données comptables créent un ancrage durable).
+- **Complexité estimée** : Moyenne — la génération PDF, la numérotation, les clients privés et les ponts booking existent déjà ; le cœur du travail est le modèle DjDocument et l'écran à onglets.
+- **Statut** : À étudier
