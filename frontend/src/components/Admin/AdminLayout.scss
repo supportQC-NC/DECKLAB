@@ -518,3 +518,48 @@
 
   a { color: #f5d08a; text-decoration: underline; }
 }
+
+// ===== Graphe revenus 12 mois (DEC-087) =====
+.dl-revenue__chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 8px;
+  align-items: end;
+  height: 180px;
+  margin: 14px 0 10px;
+}
+
+.dl-revenue__col {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  height: 100%;
+  grid-template-rows: 1fr auto auto;
+
+  span {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.62rem;
+    opacity: 0.6;
+  }
+
+  strong {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.68rem;
+  }
+}
+
+.dl-revenue__bar {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  height: 100%;
+  border-radius: 6px 6px 0 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+
+  i {
+    display: block;
+    width: 100%;
+    min-height: 2px;
+  }
+}

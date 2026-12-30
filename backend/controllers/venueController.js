@@ -261,6 +261,109 @@ const getMyVenues = asyncHandler(async (req, res) => {
   res.json(venues);
 });
 
+// @desc    Vue d'ensemble pro (DEC-087, §7) : TOUTES mes fiches agrégées —
+//          candidatures à traiter, avis sans réponse, vues 30 j, campagnes.
+// @route   GET /api/venues/pro/overview
+// @access  Pro / Admin
+const getProOverview = asyncHandler(async (req, res) => {
+  const venues = await Venue.find({
+    $or: [
+      { createdBy: req.user._id },
+      { claimedBy: req.user._id },
+      { managers: req.user._id },
+    ],
+  })
+    .select("name city reviewStats")
+    .lean();
+  const venueIds = venues.map((v) => v._id);
+
+  const [{ default: Review }, { default: SponsoredCampaignModel }] = await Promise.all([
+    import("../models/ReviewModel.js"),
+    import("../models/SponsoredCampaignModel.js"),
+  ]);
+
+  const gigIds = venueIds.length
+    ? await Gig.find({ venue: { $in: venueIds } }).distinct("_id")
+    : [];
+
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const [
+    pendingApplications,
+    latestApplications,
+    openGigs,
+    reviewsNoReply,
+    activeCampaigns,
+    viewsAgg,
+  ] = await Promise.all([
+    gigIds.length
+      ? Application.countDocuments({ gig: { $in: gigIds }, status: "pending" })
+      : 0,
+    gigIds.length
+      ? Application.find({ gig: { $in: gigIds }, status: "pending" })
+          .populate("dj", "name profile.artistName")
+          .populate({ path: "gig", select: "title date venue", populate: { path: "venue", select: "name" } })
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean()
+      : [],
+    gigIds.length ? Gig.countDocuments({ venue: { $in: venueIds }, status: "open" }) : 0,
+    venueIds.length
+      ? Review.find({
+          venue: { $in: venueIds },
+          status: "published",
+          "venueReply.text": { $in: [null, ""] },
+        })
+          .populate("venue", "name")
+          .populate("author", "name profile.artistName")
+          .sort({ createdAt: -1 })
+          .limit(5)
+          .lean()
+      : [],
+    venueIds.length
+      ? SponsoredCampaignModel.find({
+          venue: { $in: venueIds },
+          status: "active",
+          endAt: { $gt: new Date() },
+        })
+          .populate("venue", "name")
+          .select("venue placement endAt stats")
+          .lean()
+      : [],
+    venueIds.length
+      ? VenueDailyStat.aggregate([
+          { $match: { venue: { $in: venueIds }, date: { $gte: since } } },
+          { $group: { _id: null, views: { $sum: "$views" } } },
+        ])
+      : [],
+  ]);
+
+  res.json({
+    venuesCount: venues.length,
+    venues: venues.slice(0, 10),
+    views30: viewsAgg[0]?.views || 0,
+    openGigs,
+    pendingApplications,
+    latestApplications: latestApplications.map((a) => ({
+      id: a._id,
+      dj: a.dj?.profile?.artistName || a.dj?.name || "DJ",
+      gig: a.gig?.title,
+      venue: a.gig?.venue?.name,
+      date: a.gig?.date,
+      at: a.createdAt,
+    })),
+    reviewsNoReply: reviewsNoReply.map((r) => ({
+      id: r._id,
+      venue: r.venue?.name,
+      venueId: r.venue?._id,
+      author: r.author?.profile?.artistName || r.author?.name || "DJ",
+      rating: r.rating,
+      comment: (r.comment || "").slice(0, 140),
+      at: r.createdAt,
+    })),
+    activeCampaigns,
+  });
+});
+
 // @desc    Inviter un co-gestionnaire sur une fiche (compte pro existant)
 // @route   POST /api/venues/:id/managers { email }
 // @access  Pro (propriétaire de la fiche) / Admin — DEC-083 (§7)
@@ -720,6 +823,7 @@ export {
   publicGeocode,
   geocode,
   getMyVenues,
+  getProOverview,
   addVenueManager,
   removeVenueManager,
   createVenue,

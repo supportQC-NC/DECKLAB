@@ -739,7 +739,75 @@ const getMyReferral = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc    Générer un devis PDF depuis le calculateur de cachet (§6, DEC-087)
+// @route   POST /api/users/me/quote-pdf
+// @access  Privé
+const generateQuotePdf = asyncHandler(async (req, res) => {
+  const { client, event, lines, taxPct, currency, notes, legal } = req.body;
+  const clientName = String(client?.name || "").trim().slice(0, 120);
+  if (!clientName) {
+    res.status(400);
+    throw new Error("Le nom du client est requis");
+  }
+  const cleanLines = (Array.isArray(lines) ? lines : [])
+    .map((l) => ({
+      label: String(l.label || "").trim().slice(0, 90),
+      amount: Math.max(0, Number(l.amount) || 0),
+    }))
+    .filter((l) => l.label && l.amount > 0)
+    .slice(0, 8);
+  if (!cleanLines.length) {
+    res.status(400);
+    throw new Error("Au moins une ligne de montant est requise");
+  }
+  const pct = Math.min(100, Math.max(0, Number(taxPct) || 0));
+  const totalHt = cleanLines.reduce((s, l) => s + l.amount, 0);
+  const taxAmount = (totalHt * pct) / 100;
+
+  // Compteur personnel atomique : DEVIS-AAAA-0001 propre à chaque DJ.
+  const me = await User.findOneAndUpdate(
+    { _id: req.user._id },
+    { $inc: { quoteCounter: 1 } },
+    { new: true }
+  ).select("name email preferences profile quoteCounter");
+  const quoteNumber = `DEVIS-${new Date().getFullYear()}-${String(me.quoteCounter).padStart(4, "0")}`;
+
+  const lang = me.preferences?.language === "en" ? "en" : "fr";
+  const { buildQuotePdf, quoteLabels } = await import("../utils/pdfQuote.js");
+  const pdf = buildQuotePdf({
+    quoteNumber,
+    date: new Date().toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR"),
+    dj: {
+      name: me.profile?.artistName || me.name,
+      email: me.email,
+      location: [me.profile?.city, me.profile?.country].filter(Boolean).join(", "),
+      legal: String(legal || "").trim().slice(0, 110), // SIRET/RIDET saisi librement
+    },
+    client: {
+      name: clientName,
+      location: String(client?.location || "").trim().slice(0, 110),
+    },
+    event: {
+      date: String(event?.date || "").trim().slice(0, 40),
+      place: String(event?.place || "").trim().slice(0, 80),
+      hours: String(event?.hours || "").trim().slice(0, 40),
+    },
+    lines: cleanLines,
+    totalHt,
+    taxPct: pct,
+    taxAmount,
+    totalTtc: totalHt + taxAmount,
+    currency: ["EUR", "XPF", "USD", "CHF", "CAD"].includes(currency) ? currency : "EUR",
+    notes: String(notes || "").slice(0, 600),
+    labels: quoteLabels(lang),
+  });
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${quoteNumber}.pdf"`);
+  res.send(pdf);
+});
+
 export {
+  generateQuotePdf,
   getMyOverview,
   getMyReferral,
   updateAvatar,

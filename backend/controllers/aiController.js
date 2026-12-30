@@ -216,4 +216,36 @@ const mashupFinder = asyncHandler(async (req, res) => {
   }
 });
 
-export { setBuilder, mixReport, coach, improveBio, mashupFinder };
+// @desc    Programme d'entraînement personnalisé 4 semaines (§4.1, DEC-087)
+// @route   POST /api/ai/training
+// @access  Privé (crédits IA)
+const trainingProgram = asyncHandler(async (req, res) => {
+  const LEVELS = ["debutant", "confirme", "pro"];
+  const level = LEVELS.includes(req.body.level) ? req.body.level : "debutant";
+  const hoursPerWeek = Math.min(30, Math.max(1, Number(req.body.hoursPerWeek) || 3));
+
+  const { cost } = await spendCredits(req.user._id, "training");
+  try {
+    const { default: buildTrainingProgram } = await import("../services/trainingService.js");
+    const program = await buildTrainingProgram({
+      level,
+      goals: String(req.body.goals || "").slice(0, 300),
+      hoursPerWeek,
+      gear: String(req.body.gear || "").slice(0, 150),
+      language: req.user.preferences?.language || "fr",
+    });
+    await addXp(req.user._id, 5);
+    res.json(program);
+  } catch (error) {
+    await refundCredits(req.user._id, "training", cost);
+    console.error(`[ai] Training: ${error.message}`);
+    res.status(error.statusCode || 502);
+    throw new Error(
+      error.statusCode
+        ? error.message
+        : "Le service IA est momentanément indisponible. Réessayez."
+    );
+  }
+});
+
+export { setBuilder, mixReport, coach, improveBio, mashupFinder, trainingProgram };

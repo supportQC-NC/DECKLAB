@@ -7,6 +7,7 @@ import {
   publicGeocode,
   geocode,
   getMyVenues,
+  getProOverview,
   addVenueManager,
   removeVenueManager,
   createVenue,
@@ -45,6 +46,7 @@ router.use(protect, authorize("pro", "admin", "superadmin"));
 
 router.post("/geocode", geocode);
 router.get("/mine", getMyVenues);
+router.get("/pro/overview", getProOverview); // dashboard pro (§7, DEC-087)
 router.get("/search", searchVenues);
 router.get("/claims/mine", getMyClaims);
 router.post("/", createVenue);

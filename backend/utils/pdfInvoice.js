@@ -7,8 +7,8 @@
 // Mise en page : wordmark DECKLAB violet, bandeau néon, blocs vendeur /
 // client, tableau des lignes, total mis en avant, pied légal.
 
-const PAGE_W = 595.28; // A4 portrait (points)
-const PAGE_H = 841.89;
+export const PAGE_W = 595.28; // A4 portrait (points)
+export const PAGE_H = 841.89;
 
 // Texte → WinAnsi (latin-1 + € en 0x80), parenthèses/backslash échappés.
 const winAnsi = (value) => {
@@ -29,8 +29,8 @@ const winAnsi = (value) => {
   return out;
 };
 
-// Petit constructeur de flux de contenu.
-class Content {
+// Petit constructeur de flux de contenu (partagé avec pdfQuote — DEC-087).
+export class Content {
   constructor() {
     this.ops = [];
   }
@@ -62,11 +62,40 @@ class Content {
   }
 }
 
-const VIOLET = "0.545 0.184 0.961"; // #8B2FF5
-const MAGENTA = "0.91 0.475 0.976"; // #E879F9
-const INK = "0.09 0.07 0.14";
-const MUTED = "0.42 0.4 0.5";
-const LIGHT = "0.965 0.955 0.985";
+export const VIOLET = "0.545 0.184 0.961"; // #8B2FF5
+export const MAGENTA = "0.91 0.475 0.976"; // #E879F9
+export const INK = "0.09 0.07 0.14";
+export const MUTED = "0.42 0.4 0.5";
+export const LIGHT = "0.965 0.955 0.985";
+
+// Assemble un flux de contenu en fichier PDF A4 complet (objets + xref).
+export const assemblePdf = (content) => {
+  const stream = content.toString();
+  const objects = [];
+  objects.push("<< /Type /Catalog /Pages 2 0 R >>"); // 1
+  objects.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"); // 2
+  objects.push(
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`
+  ); // 3
+  objects.push(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`); // 4
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"); // 5
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"); // 6
+
+  let body = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj, i) => {
+    offsets.push(Buffer.byteLength(body, "latin1"));
+    body += `${i + 1} 0 obj\n${obj}\nendobj\n`;
+  });
+  const xrefPos = Buffer.byteLength(body, "latin1");
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i += 1) {
+    body += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  }
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+  return Buffer.from(body, "latin1");
+};
 
 // Construit le Buffer PDF d'une facture.
 export const buildInvoicePdf = ({
@@ -156,32 +185,7 @@ export const buildInvoicePdf = ({
   c.text(footer, 48, 60, { size: 7.5, color: MUTED });
   c.text("decklab — plateforme internationale pour DJs", 48, 48, { size: 7.5, color: MUTED });
 
-  // ===== Assemblage du fichier PDF =====
-  const stream = c.toString();
-  const objects = [];
-  objects.push("<< /Type /Catalog /Pages 2 0 R >>"); // 1
-  objects.push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"); // 2
-  objects.push(
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`
-  ); // 3
-  objects.push(`<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`); // 4
-  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"); // 5
-  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"); // 6
-
-  let body = "%PDF-1.4\n";
-  const offsets = [0];
-  objects.forEach((obj, i) => {
-    offsets.push(Buffer.byteLength(body, "latin1"));
-    body += `${i + 1} 0 obj\n${obj}\nendobj\n`;
-  });
-  const xrefPos = Buffer.byteLength(body, "latin1");
-  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i <= objects.length; i += 1) {
-    body += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
-  }
-  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
-
-  return Buffer.from(body, "latin1");
+  return assemblePdf(c);
 };
 
 // Libellés FR/EN de la facture PDF.

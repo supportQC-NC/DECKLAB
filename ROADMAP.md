@@ -551,6 +551,10 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Affiliation matériel (§9) | Reporté |
 | Mix Analyzer : analyse fréquentielle 3 bandes + verdict de balance (§4.8 complété, DEC-086) | À valider |
 | Sonde chaîne audio (venv Python/Demucs, FFmpeg) sur /admin/health (DEC-086) | À valider |
+| Devis PDF du DJ depuis le calculateur de cachet (§6, DEC-087) | À valider |
+| Tableau de bord pro /pro : candidatures, avis sans réponse, audience, campagnes (§7, DEC-087) | À valider |
+| Défi d'entraînement hebdo (26 exercices cyclés, +10 XP) + programme IA 4 semaines (§4.1, DEC-087) | À valider |
+| Revenus admin : 12 mois par source, MRR, conversion essai, expirations J-7 (DEC-087) | À valider |
 | Co-gestion des fiches (§7) : invitations de comptes pro, 5 max, retrait (DEC-083) | À valider |
 | Préférences push par catégorie dans le centre de notifications (DEC-083) | À valider |
 | Sauvegarde MongoDB quotidienne automatique (BACKUP_ENABLED) + statut sur /admin/health (DEC-083) | À valider |

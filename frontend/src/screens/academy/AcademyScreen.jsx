@@ -23,6 +23,8 @@ import {
   useGetMyProgressQuery,
   useGetAcademyStatsQuery,
   useGetPathsQuery,
+  useGetWeeklyChallengeQuery,
+  useCompleteWeeklyChallengeMutation,
 } from "../../slices/academyApiSlice";
 import SectionTitle from "../../components/common/SectionTitle/SectionTitle";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -49,7 +51,11 @@ const AcademyScreen = () => {
     skip: !userInfo,
   });
   const { data: paths } = useGetPathsQuery(); // parcours guidés (IDEA-025)
+  // Défi hebdo + programme d'entraînement (§4.1, DEC-087).
+  const { data: challenge } = useGetWeeklyChallengeQuery();
+  const [completeChallenge, { isLoading: completing }] = useCompleteWeeklyChallengeMutation();
   usePageTitle("DJ Academy");
+  const challengeLang = i18n.resolvedLanguage === "en" ? "en" : "fr";
 
   const progressFor = (course) => {
     const progress = progressList?.find((p) => p.course === course._id);
@@ -94,6 +100,43 @@ const AcademyScreen = () => {
           <div className="dl-academy__stat">
             <strong>{stats.questions}</strong>
             <span>{t("academy.stats.questions")}</span>
+          </div>
+        </div>
+      )}
+
+      {/* ===== Défi d'entraînement de la semaine (§4.1, DEC-087) ===== */}
+      {challenge?.challenge && (
+        <div className="dl-academy__challenge">
+          <div>
+            <span className="dl-academy__challenge-eyebrow">
+              🏋️ {t("academy.challenge.eyebrow", { week: challenge.week })}
+            </span>
+            <h3>{challenge.challenge[challengeLang].title}</h3>
+            <p>{challenge.challenge[challengeLang].desc}</p>
+            <span className="dl-tool__hint">
+              {t("academy.challenge.count", { count: challenge.completions })}
+            </span>
+          </div>
+          <div className="dl-academy__challenge-actions">
+            {userInfo ? (
+              challenge.done ? (
+                <span className="dl-pill dl-pill--ok">✓ {t("academy.challenge.done")}</span>
+              ) : (
+                <button
+                  type="button"
+                  className="dl-pill dl-pill--violet"
+                  disabled={completing}
+                  onClick={() => completeChallenge()}
+                >
+                  {t("academy.challenge.complete")}
+                </button>
+              )
+            ) : (
+              <Link to="/login" className="dl-pill">{t("academy.challenge.login")}</Link>
+            )}
+            <Link to="/academy/training" className="dl-pill">
+              📋 {t("academy.challenge.training")}
+            </Link>
           </div>
         </div>
       )}

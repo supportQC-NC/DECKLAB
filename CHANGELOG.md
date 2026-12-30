@@ -24,6 +24,19 @@ Historique chronologique des modifications du projet, de la plus récente à la 
 
 ---
 
+## 2026-12-30 — Devis PDF, dashboard pro, défis & programmes Academy, revenus admin (DEC-087)
+
+- **Phase concernée** : PHASE 4 (§6, §7, §4.1) + PHASE 3 (pilotage) — « ok fait tout ca ::!! ».
+- **Fonctionnalités ajoutées** :
+  1. **Devis PDF (§6)** : utils/pdfQuote.js (moteur PDF maison mutualisé — Content/assemblePdf/couleurs exportés de pdfInvoice, facture refactorée sans changement de rendu) ; POST /api/users/me/quote-pdf (lignes validées, numérotation personnelle atomique user.quoteCounter → DEVIS-2026-0001, devise EUR/XPF/USD/CHF/CAD, mention légale libre, conditions 5 lignes) ; FeeTool : bouton « 📄 Générer un devis PDF » (connectés) avec formulaire client/prestation/légal/conditions → téléchargement direct. Testé hors ligne : PDF 3,4 Ko valide.
+  2. **Tableau de bord pro /pro (§7)** : GET /api/venues/pro/overview (fiches créées+revendiquées+co-gérées agrégées : candidatures pending + 5 dernières, avis sans venueReply, vues 30 j, offres ouvertes, campagnes actives) ; ProDashboardScreen (6 cartes, réutilise Dashboard.scss) ; lien « Tableau de bord » en tête des liens pro du burger.
+  3. **Défi hebdo Academy (§4.1)** : backend/data/practiceChallenges.js (26 exercices concrets FR/EN, cyclés par semaine ISO), ChallengeCompletionModel (unique user×semaine), GET /api/academy/challenge/current + POST /complete (+10 XP, erreur claire si déjà relevé) ; bandeau défi sur la page Academy (titre, description, compteur communautaire, bouton « Je l'ai relevé »).
+  4. **Programme d'entraînement IA (§4.1)** : trainingService (4 semaines, séances minutées respectant le volume horaire, étapes mesurables, livrable final), POST /api/ai/training (2 crédits remboursables, +5 XP), écran /academy/training (niveau/objectifs/heures/matériel → programme détaillé).
+  5. **Revenus admin /admin/revenue** : GET /api/admin/revenue (12 mois par source avec mois à zéro inclus, MRR = actifs×tarif courant, conversion essai→payant, expirations sous 7 j) ; AdminRevenueScreen (stats, graphe 12 mois empilé par source avec légende, table des expirations) ; entrée sidebar « Revenus » (groupe Pilotage).
+- **Fichiers concernés** : backend : utils/pdfInvoice (refactor exports) + pdfQuote (nouveau), userController (+generateQuotePdf) + userRoutes, UserModel (quoteCounter), venueController (+getProOverview) + venueRoutes, data/practiceChallenges.js + ChallengeCompletionModel (nouveaux), academyController (+2) + academyRoutes, services/trainingService.js (nouveau), creditService (training:2), aiController (+trainingProgram) + aiRoutes, adminController (+getRevenueStats) + adminRoutes ; frontend : FeeTool (section devis), ProDashboardScreen (nouveau), AcademyScreen + Academy.scss (bandeau défi), TrainingScreen (nouveau), AdminRevenueScreen (nouveau) + AdminLayout(.scss) (nav + graphe), Header (lien pro), index.js (3 routes), slices venues/academy/ai/admin ; locales FR/EN (tools.fee.quote.*, proDash.*, academy.challenge.*, training.*, admin.revenue.*, admin.nav.revenue).
+- **Tests réalisés** : npm test 13/13 ; node --check sur les 16 fichiers backend ; build CRA « Compiled successfully » ; parité FR/EN 2449 = 2449 ; PDF de devis généré et validé hors ligne (%PDF-1.4 → %%EOF).
+- **Problèmes restant à résoudre** : devis non stockés en base (v1 : téléchargement direct, compteur seul persisté) ; le graphe revenus n'affiche pas les remboursements en négatif (comptés dans le mois d'encaissement).
+
 ## 2026-12-30 — Calculateur de cachet : champ taxe TVA/TGC, totaux HT/TTC
 
 - **Phase concernée** : PHASE 4 — DJ Tools (demande propriétaire).

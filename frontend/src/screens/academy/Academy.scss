@@ -960,3 +960,46 @@
     font-size: 0.74rem;
   }
 }
+
+// ===== Défi d'entraînement hebdo (§4.1, DEC-087) =====
+.dl-academy__challenge {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 22px;
+  margin: 26px 0;
+  border: 1px solid rgba(162, 75, 255, 0.35);
+  border-left: 4px solid #a24bff;
+  border-radius: 14px;
+  background: rgba(139, 47, 245, 0.07);
+
+  @media (min-width: 900px) {
+    grid-template-columns: 1fr auto;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 6px 0;
+  }
+
+  p {
+    opacity: 0.85;
+    line-height: 1.55;
+    max-width: 640px;
+  }
+}
+
+.dl-academy__challenge-eyebrow {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e879f9;
+}
+
+.dl-academy__challenge-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}

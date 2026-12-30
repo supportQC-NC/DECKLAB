@@ -522,6 +522,41 @@
       "buttonLabelPrompt": "Texte du bouton :"
     }
   },
+  "proDash": {
+    "title": "Tableau de bord pro",
+    "headerLink": "Tableau de bord",
+    "subtitle": "Toutes vos fiches agrégées : candidatures à traiter, avis en attente de réponse, audience et campagnes.",
+    "applications": "Candidatures à traiter",
+    "applicationsHint": "candidature(s) en attente sur vos offres",
+    "manageGigs": "Gérer mes offres",
+    "reviews": "Avis sans réponse",
+    "reviewsHint": "Le droit de réponse rassure les DJs ET les futurs clients — répondez-y depuis la fiche.",
+    "audience": "Vues (30 jours)",
+    "audienceHint": "Consultations publiques de toutes vos fiches sur la carte et le booking.",
+    "venues": "Mes établissements",
+    "manageVenues": "Gérer mes fiches",
+    "openGigs": "Offres ouvertes",
+    "openGigsHint": "offre(s) actuellement visibles des DJs",
+    "postGig": "Publier une offre",
+    "campaigns": "Campagnes sponsorisées",
+    "noCampaign": "Aucune campagne active — mettez une fiche en avant sur la carte, le blog ou le booking.",
+    "boost": "Sponsoriser une fiche",
+    "until": "jusqu'au {{date}}"
+  },
+  "training": {
+    "title": "Programme d'entraînement",
+    "hint": "L'IA construit 4 semaines de pratique structurée et réaliste selon votre niveau, vos objectifs et votre temps disponible — exercices concrets et mesurables, livrable final.",
+    "level": "Niveau",
+    "hours": "Heures / semaine",
+    "goals": "Objectifs",
+    "goalsPh": "ex. réussir mes premiers double drops et enregistrer un set d'une heure",
+    "gear": "Matériel",
+    "gearPh": "ex. DDJ-FLX4 + Serato DJ Lite",
+    "build": "Construire mon programme (2 crédits)",
+    "building": "Construction du programme…",
+    "week": "Semaine {{n}}",
+    "deliverable": "Livrable final"
+  },
   "dash": {
     "title": "Mon espace",
     "headerLink": "Mon espace",
@@ -580,6 +615,7 @@
       "sponsor": "Campagnes",
       "equipment": "Matériel DJ",
       "gigs": "Offres",
+      "revenue": "Revenus",
       "health": "Santé système"
     },
     "navGroups": {
@@ -591,6 +627,22 @@
     },
     "search": {
       "placeholder": "Recherche admin…"
+    },
+    "revenue": {
+      "title": "Revenus",
+      "hint": "Encaissements réels (paiements capturés) sur 12 mois, par source. Le MRR est approché : abonnés actifs × tarif mensuel courant de leur offre.",
+      "mrr": "MRR approché",
+      "active": "Actifs · {{plan}}",
+      "trialConv": "Essai → payant ({{converted}}/{{total}})",
+      "last12": "12 derniers mois (€)",
+      "sources": {
+        "subscription": "Abonnements",
+        "credits": "Crédits IA",
+        "sponsor": "Campagnes"
+      },
+      "expiring": "Abonnements expirant sous 7 jours",
+      "noExpiring": "Aucune expiration dans les 7 prochains jours.",
+      "expiringHint": "Les relances automatiques J-7/J-1 partent déjà par e-mail — cette liste sert au suivi manuel (appel, geste commercial)."
     },
     "gigs": {
       "title": "Offres de prestations",
@@ -1281,6 +1333,19 @@
       "tax": "Taxe ({{pct}} %)",
       "totalHt": "Total HT",
       "totalTtc": "Total TTC",
+      "quote": {
+        "button": "Générer un devis PDF",
+        "loginHint": "Connectez-vous pour transformer ce calcul en devis PDF professionnel.",
+        "hint": "Le devis reprend les lignes du calcul ci-dessus, à votre nom d'artiste, avec numérotation personnelle (DEVIS-2026-0001…). Valable 30 jours.",
+        "clientName": "Client / établissement *",
+        "clientLocation": "Ville, pays du client (optionnel)",
+        "eventDate": "Date de la prestation (ex. 14/02/2027)",
+        "eventPlace": "Lieu de la prestation (optionnel)",
+        "legal": "Mention légale : SIRET/RIDET, statut… (optionnel, figure sur le devis)",
+        "notes": "Conditions (acompte, annulation, matériel…) — optionnel, 5 lignes max",
+        "generating": "Génération…",
+        "download": "📄 Télécharger le devis"
+      },
       "recommended": "💡 Cachet conseillé",
       "recommendedTtc": "💡 Cachet conseillé (TTC, taxe incluse)",
       "floor": "Plancher",
@@ -2332,6 +2397,14 @@
     "eyebrow": "Apprendre",
     "title": "DJ Academy",
     "desc": "Des formations structurées pour progresser derrière les platines, du premier enchaînement aux routines de performance.",
+    "challenge": {
+      "eyebrow": "Défi de la semaine · {{week}}",
+      "count": "{{count}} DJ(s) l'ont relevé cette semaine",
+      "done": "Défi relevé cette semaine",
+      "complete": "✓ Je l'ai relevé (+10 XP)",
+      "login": "Se connecter pour participer",
+      "training": "Mon programme d'entraînement"
+    },
     "levels": {
       "beginner": "Débutant",
       "intermediate": "Intermédiaire",

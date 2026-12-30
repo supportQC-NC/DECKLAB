@@ -3,6 +3,7 @@ import {
   getDashboardStats,
   getPendingCounts,
   getSystemHealth,
+  getRevenueStats,
   globalAdminSearch,
   getUsers,
   updateUserRole,
@@ -93,6 +94,7 @@ router.use(protect, authorize("admin", "superadmin"));
 router.get("/stats", getDashboardStats);
 router.get("/pending", getPendingCounts);
 router.get("/health", getSystemHealth);
+router.get("/revenue", getRevenueStats); // revenus (DEC-087)
 router.get("/search", globalAdminSearch);
 router.get("/users", getUsers);
 router.put("/users/:id/role", updateUserRole);

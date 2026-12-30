@@ -150,6 +150,9 @@ const Header = () => {
                 )}
                 {isPro && (
                   <>
+                    <Button variant="ghost" to="/pro" onClick={close}>
+                      {t("proDash.headerLink")}
+                    </Button>
                     <Button variant="ghost" to="/pro/etablissements" onClick={close}>
                       {t("venues.pro.headerLink")}
                     </Button>

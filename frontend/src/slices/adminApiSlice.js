@@ -66,6 +66,11 @@ export const adminApiSlice = apiSlice.injectEndpoints({
       }),
       providesTags: ["AdminLogs"],
     }),
+    // Revenus (DEC-087).
+    getAdminRevenue: builder.query({
+      query: () => ({ url: `${ADMIN_URL}/revenue` }),
+      providesTags: ["AdminStats"],
+    }),
     // Modération des offres de prestations (PHASE 3, DEC-085).
     getAdminGigs: builder.query({
       query: () => ({ url: `${ADMIN_URL}/gigs` }),
@@ -94,6 +99,7 @@ export const {
   useGetSettingsQuery,
   useUpsertSettingMutation,
   useGetAdminLogsQuery,
+  useGetAdminRevenueQuery,
   useGetAdminGigsQuery,
   useCloseAdminGigMutation,
   useDeleteAdminGigMutation,

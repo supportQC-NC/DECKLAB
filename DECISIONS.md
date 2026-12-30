@@ -971,6 +971,18 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Alternatives envisagées** : FFT complète par segment (rejeté — 3 filtres un pôle suffisent pour un verdict de balance et restent instantanés sur 2 h de mix) ; analyse serveur FFmpeg ebur128 (reporté — l'estimation locale LUFS suffit, zéro upload) ; avis matériel réservés aux abonnés (rejeté — l'avis communautaire nourrit le SEO des fiches, gate = connexion simple).
 - **Statut** : Validée
 
+### DEC-087 — Devis PDF du DJ, tableau de bord pro, défis & programmes Academy, revenus admin
+
+- **Date** : 2026-12-30
+- **Contexte** : Quatre axes proposés après l'itération du calculateur de cachet, tous validés (« ok fait tout ca ::!! »).
+- **Décision retenue** :
+  1. **Devis PDF (§6)** : depuis le calculateur de cachet, un connecté génère un devis PDF à SON nom d'artiste (le DJ est l'émetteur, pas DeckLab) — lignes du calcul, HT/taxe/TTC, client, prestation, mention légale libre (SIRET/RIDET), conditions, validité 30 jours, numérotation PERSONNELLE atomique (user.quoteCounter → DEVIS-AAAA-0001). Moteur PDF maison mutualisé (Content/assemblePdf extraits de pdfInvoice). Pied : « Ceci n'est pas une facture ».
+  2. **Tableau de bord pro (/pro, §7)** : agrégation de TOUTES les fiches du compte (créées, revendiquées, co-gérées) — candidatures en attente (avec les 5 dernières), avis publiés SANS réponse (relance du droit de réponse §5.7), vues 30 j cumulées, offres ouvertes, campagnes actives avec stats. Lien « Tableau de bord » en tête des liens pro du burger.
+  3. **Academy (§4.1)** : défi d'entraînement HEBDO — 26 exercices concrets rédigés (FR/EN) cyclés par semaine ISO, participation « je l'ai relevé » (+10 XP, 1×/semaine, compteur communautaire) ; programme d'entraînement personnalisé 4 semaines par l'IA (niveau, objectifs, h/semaine, matériel → séances minutées avec étapes mesurables + livrable final), 2 crédits, écran /academy/training.
+  4. **Revenus admin (/admin/revenue)** : 12 mois d'encaissements réels empilés par source (abonnements/crédits/campagnes), MRR approché (actifs × tarif mensuel courant), conversion essai→payant, liste des abonnements expirant sous 7 jours (suivi manuel, les relances auto existant déjà).
+- **Alternatives envisagées** : devis stocké en base avec suivi des statuts (reporté — le PDF téléchargé suffit en v1, le compteur garantit déjà l'unicité) ; défis gérés en admin (rejeté — 26 défis éditoriaux cyclés, zéro maintenance) ; MRR exact par factures (rejeté — l'approximation actifs×tarif est honnête et lisible, l'exactitude viendra avec la compta).
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

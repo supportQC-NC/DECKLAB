@@ -70,6 +70,15 @@ export const academyApiSlice = apiSlice.injectEndpoints({
     verifyCertificate: builder.query({
       query: (certId) => ({ url: `${ACADEMY_URL}/certificate/verify/${certId}` }),
     }),
+    // Défi d'entraînement hebdo (§4.1, DEC-087).
+    getWeeklyChallenge: builder.query({
+      query: () => ({ url: "/api/academy/challenge/current" }),
+      providesTags: ["Gamify"],
+    }),
+    completeWeeklyChallenge: builder.mutation({
+      query: () => ({ url: "/api/academy/challenge/complete", method: "POST" }),
+      invalidatesTags: ["Gamify"],
+    }),
     getPaths: builder.query({
       query: () => ({ url: `${ACADEMY_URL}/paths/list` }),
       providesTags: ["Courses", "Progress"],
@@ -137,6 +146,8 @@ export const academyApiSlice = apiSlice.injectEndpoints({
 export const {
   useGetCoursesQuery,
   useGetCourseQuery,
+  useGetWeeklyChallengeQuery,
+  useCompleteWeeklyChallengeMutation,
   useGetAcademyStatsQuery,
   useGetMyProgressQuery,
   useToggleLessonMutation,

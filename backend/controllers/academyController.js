@@ -736,7 +736,57 @@ const translateCourseAdmin = asyncHandler(async (req, res) => {
   res.json(course);
 });
 
+// ===== Défi d'entraînement hebdo (§4.1, DEC-087) =====
+
+// Semaine ISO courante "AAAA-Wnn".
+const isoWeek = () => {
+  const d = new Date();
+  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = date.getUTCDay() || 7;
+  date.setUTCDate(date.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+  const week = Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
+  return { key: `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`, week };
+};
+
+// @desc    Défi de la semaine (+ participation et compteur)
+// @route   GET /api/academy/challenge/current
+// @access  Public (optionalAuth — « relevé » personnel si connecté)
+const getWeeklyChallenge = asyncHandler(async (req, res) => {
+  const { default: CHALLENGES } = await import("../data/practiceChallenges.js");
+  const { default: ChallengeCompletion } = await import("../models/ChallengeCompletionModel.js");
+  const { key, week } = isoWeek();
+  const challenge = CHALLENGES[week % CHALLENGES.length];
+  const [count, mine] = await Promise.all([
+    ChallengeCompletion.countDocuments({ week: key }),
+    req.user ? ChallengeCompletion.exists({ week: key, user: req.user._id }) : null,
+  ]);
+  res.json({ week: key, challenge, completions: count, done: Boolean(mine) });
+});
+
+// @desc    Marquer le défi de la semaine comme relevé (+10 XP, une fois)
+// @route   POST /api/academy/challenge/complete
+// @access  Privé
+const completeWeeklyChallenge = asyncHandler(async (req, res) => {
+  const { default: ChallengeCompletion } = await import("../models/ChallengeCompletionModel.js");
+  const { key } = isoWeek();
+  try {
+    await ChallengeCompletion.create({ user: req.user._id, week: key });
+  } catch (error) {
+    if (error.code === 11000) {
+      res.status(400);
+      throw new Error("Défi déjà relevé cette semaine — rendez-vous lundi !");
+    }
+    throw error;
+  }
+  await addXp(req.user._id, 10);
+  const count = await ChallengeCompletion.countDocuments({ week: key });
+  res.status(201).json({ message: "Défi relevé ! +10 XP", completions: count });
+});
+
 export {
+  getWeeklyChallenge,
+  completeWeeklyChallenge,
   getCourses,
   getAcademyStats,
   getCourseBySlug,

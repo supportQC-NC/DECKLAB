@@ -33,6 +33,7 @@ import {
   RiAdvertisementLine,
   RiSoundModuleLine,
   RiCalendarEventLine,
+  RiMoneyEuroCircleLine,
 } from "react-icons/ri";
 import "./AdminLayout.scss";
 
@@ -41,7 +42,10 @@ import "./AdminLayout.scss";
 const GROUPS = [
   {
     key: "admin.navGroups.pilot",
-    links: [{ to: "/admin", end: true, key: "admin.nav.dashboard", Icon: RiDashboardLine }],
+    links: [
+      { to: "/admin", end: true, key: "admin.nav.dashboard", Icon: RiDashboardLine },
+      { to: "/admin/revenue", key: "admin.nav.revenue", Icon: RiMoneyEuroCircleLine },
+    ],
   },
   {
     key: "admin.navGroups.content",

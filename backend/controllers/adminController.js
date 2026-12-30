@@ -102,6 +102,100 @@ const getSystemHealth = asyncHandler(async (req, res) => {
   });
 });
 
+// @desc    Statistiques de revenus (DEC-087) : 12 mois par source, MRR
+//          approché, conversion essai→payant, abonnements expirant sous 7 j.
+// @route   GET /api/admin/revenue
+// @access  Admin
+const getRevenueStats = asyncHandler(async (req, res) => {
+  const { default: Payment } = await import("../models/PaymentModel.js");
+  const { default: Plan } = await import("../models/PlanModel.js");
+  const User = (await import("../models/UserModel.js")).default;
+
+  const since = new Date();
+  since.setMonth(since.getMonth() - 11);
+  since.setDate(1);
+  since.setHours(0, 0, 0, 0);
+
+  const [byMonth, activeByPlan, plans, trials, trialConverted, expiring] = await Promise.all([
+    Payment.aggregate([
+      { $match: { status: { $in: ["captured", "refunded"] }, createdAt: { $gte: since } } },
+      {
+        $group: {
+          _id: {
+            month: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+            type: "$type",
+          },
+          totalEur: { $sum: "$priceEur" },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { "_id.month": 1 } },
+    ]),
+    User.aggregate([
+      { $match: { "subscription.status": "active", "subscription.until": { $gt: new Date() } } },
+      { $group: { _id: "$subscription.plan", count: { $sum: 1 } } },
+    ]),
+    Plan.find().select("key priceMonthly").lean(),
+    User.countDocuments({ trialUsed: true }),
+    User.countDocuments({
+      trialUsed: true,
+      "subscription.status": "active",
+      "subscription.lastPaymentRef": { $ne: "TRIAL" },
+    }),
+    User.find({
+      "subscription.status": "active",
+      "subscription.until": {
+        $gt: new Date(),
+        $lt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      },
+    })
+      .select("name email subscription.plan subscription.until")
+      .sort({ "subscription.until": 1 })
+      .limit(20)
+      .lean(),
+  ]);
+
+  // 12 mois complets, zéros inclus.
+  const months = [];
+  const cursor = new Date(since);
+  for (let i = 0; i < 12; i++) {
+    const key = cursor.toISOString().slice(0, 7);
+    const entry = { month: key, subscription: 0, credits: 0, sponsor: 0, total: 0 };
+    byMonth
+      .filter((r) => r._id.month === key)
+      .forEach((r) => {
+        entry[r._id.type] = Math.round(r.totalEur * 100) / 100;
+        entry.total += r.totalEur;
+      });
+    entry.total = Math.round(entry.total * 100) / 100;
+    months.push(entry);
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  const priceByPlan = Object.fromEntries(plans.map((p) => [p.key, Number(p.priceMonthly) || 0]));
+  const mrr = activeByPlan.reduce(
+    (sum, row) => sum + (priceByPlan[row._id] || 0) * row.count,
+    0
+  );
+
+  res.json({
+    months,
+    mrr: Math.round(mrr * 100) / 100,
+    activeByPlan: activeByPlan.map((r) => ({ plan: r._id, count: r.count })),
+    trial: {
+      total: trials,
+      converted: trialConverted,
+      pct: trials > 0 ? Math.round((trialConverted / trials) * 100) : 0,
+    },
+    expiring: expiring.map((u) => ({
+      name: u.name,
+      email: u.email,
+      plan: u.subscription?.plan,
+      until: u.subscription?.until,
+    })),
+  });
+});
+
 // @desc    Recherche globale admin (DEC-082) : sauter directement sur un
 //          utilisateur, un article, une fiche ou une ressource.
 // @route   GET /api/admin/search?q=
@@ -422,6 +516,7 @@ export {
   getPendingCounts,
   getSystemHealth,
   globalAdminSearch,
+  getRevenueStats,
   getUsers,
   updateUserRole,
   toggleUserActive,

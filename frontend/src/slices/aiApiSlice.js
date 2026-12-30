@@ -23,6 +23,15 @@ export const aiApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Credits"],
     }),
+    // Programme d'entraînement 4 semaines (§4.1, DEC-087).
+    buildTraining: builder.mutation({
+      query: (data) => ({
+        url: "/api/ai/training",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Credits"],
+    }),
     // Mashup Finder (§4.5, DEC-084) — DJ Pro/admin.
     findMashups: builder.mutation({
       query: (data) => ({
@@ -40,4 +49,5 @@ export const {
   useMixReportMutation,
   useImproveBioMutation,
   useFindMashupsMutation,
+  useBuildTrainingMutation,
 } = aiApiSlice;

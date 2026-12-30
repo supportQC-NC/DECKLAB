@@ -522,6 +522,41 @@
       "buttonLabelPrompt": "Button text:"
     }
   },
+  "proDash": {
+    "title": "Pro dashboard",
+    "headerLink": "Dashboard",
+    "subtitle": "All your listings aggregated: applications to handle, reviews awaiting a reply, audience and campaigns.",
+    "applications": "Applications to handle",
+    "applicationsHint": "application(s) pending on your gigs",
+    "manageGigs": "Manage my gigs",
+    "reviews": "Reviews without a reply",
+    "reviewsHint": "The right of reply reassures DJs AND future clients — answer from the listing page.",
+    "audience": "Views (30 days)",
+    "audienceHint": "Public views of all your listings on the map and booking pages.",
+    "venues": "My venues",
+    "manageVenues": "Manage my listings",
+    "openGigs": "Open gigs",
+    "openGigsHint": "gig(s) currently visible to DJs",
+    "postGig": "Post a gig",
+    "campaigns": "Sponsored campaigns",
+    "noCampaign": "No active campaign — boost a listing on the map, the blog or booking.",
+    "boost": "Sponsor a listing",
+    "until": "until {{date}}"
+  },
+  "training": {
+    "title": "Training program",
+    "hint": "The AI builds 4 weeks of structured, realistic practice from your level, goals and available time — concrete, measurable drills and a final deliverable.",
+    "level": "Level",
+    "hours": "Hours / week",
+    "goals": "Goals",
+    "goalsPh": "e.g. land my first double drops and record a one-hour set",
+    "gear": "Gear",
+    "gearPh": "e.g. DDJ-FLX4 + Serato DJ Lite",
+    "build": "Build my program (2 credits)",
+    "building": "Building the program…",
+    "week": "Week {{n}}",
+    "deliverable": "Final deliverable"
+  },
   "dash": {
     "title": "My space",
     "headerLink": "My space",
@@ -580,6 +615,7 @@
       "sponsor": "Campaigns",
       "equipment": "DJ Gear",
       "gigs": "Gigs",
+      "revenue": "Revenue",
       "health": "System health"
     },
     "navGroups": {
@@ -591,6 +627,22 @@
     },
     "search": {
       "placeholder": "Admin search…"
+    },
+    "revenue": {
+      "title": "Revenue",
+      "hint": "Actual collected payments over 12 months, by source. MRR is approximate: active subscribers × current monthly price of their plan.",
+      "mrr": "Approx. MRR",
+      "active": "Active · {{plan}}",
+      "trialConv": "Trial → paid ({{converted}}/{{total}})",
+      "last12": "Last 12 months (€)",
+      "sources": {
+        "subscription": "Subscriptions",
+        "credits": "AI credits",
+        "sponsor": "Campaigns"
+      },
+      "expiring": "Subscriptions expiring within 7 days",
+      "noExpiring": "No expiration in the next 7 days.",
+      "expiringHint": "Automatic D-7/D-1 email reminders already go out — this list is for manual follow-up (call, goodwill gesture)."
     },
     "gigs": {
       "title": "Gig listings",
@@ -1281,6 +1333,19 @@
       "tax": "Tax ({{pct}} %)",
       "totalHt": "Total excl. tax",
       "totalTtc": "Total incl. tax",
+      "quote": {
+        "button": "Generate a PDF quote",
+        "loginHint": "Sign in to turn this calculation into a professional PDF quote.",
+        "hint": "The quote reuses the lines above, under your artist name, with your personal numbering (DEVIS-2026-0001…). Valid 30 days.",
+        "clientName": "Client / venue *",
+        "clientLocation": "Client city, country (optional)",
+        "eventDate": "Event date (e.g. 14/02/2027)",
+        "eventPlace": "Event place (optional)",
+        "legal": "Legal line: business ID, status… (optional, shown on the quote)",
+        "notes": "Terms (deposit, cancellation, gear…) — optional, 5 lines max",
+        "generating": "Generating…",
+        "download": "📄 Download the quote"
+      },
       "recommended": "💡 Recommended fee",
       "recommendedTtc": "💡 Recommended fee (incl. tax)",
       "floor": "Floor",
@@ -2331,6 +2396,14 @@
   "academy": {
     "eyebrow": "Learn",
     "title": "DJ Academy",
+    "challenge": {
+      "eyebrow": "Challenge of the week · {{week}}",
+      "count": "{{count}} DJ(s) completed it this week",
+      "done": "Challenge completed this week",
+      "complete": "✓ I did it (+10 XP)",
+      "login": "Sign in to take part",
+      "training": "My training program"
+    },
     "desc": "Structured courses to progress behind the decks, from your first transition to performance routines.",
     "levels": {
       "beginner": "Beginner",

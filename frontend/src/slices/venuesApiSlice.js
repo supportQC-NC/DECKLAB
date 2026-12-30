@@ -40,6 +40,11 @@ export const venuesApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: `${VENUES_URL}/mine` }),
       providesTags: ["MyVenues"],
     }),
+    // Dashboard pro agrégé (§7, DEC-087).
+    getProOverview: builder.query({
+      query: () => ({ url: `${VENUES_URL}/pro/overview` }),
+      providesTags: ["MyVenues", "GigApplications", "Reviews", "Sponsor"],
+    }),
     createVenue: builder.mutation({
       query: (data) => ({ url: VENUES_URL, method: "POST", body: data }),
       invalidatesTags: ["MyVenues", "AdminVenues"],
@@ -148,6 +153,7 @@ export const {
   usePublicGeocodeMutation,
   useGeocodeAddressMutation,
   useGetMyVenuesQuery,
+  useGetProOverviewQuery,
   useAddVenueManagerMutation,
   useRemoveVenueManagerMutation,
   useCreateVenueMutation,

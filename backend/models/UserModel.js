@@ -121,6 +121,8 @@ const userSchema = new mongoose.Schema(
       select: false,
       default: undefined,
     },
+    // Numérotation des devis émis par le DJ (DEC-087) — compteur personnel.
+    quoteCounter: { type: Number, default: 0 },
     // Période d'essai (IDEA-023) : une seule par compte, à vie.
     trialUsed: { type: Boolean, default: false },
     // Essai demandé à l'inscription (refonte accueil) : activé automatiquement

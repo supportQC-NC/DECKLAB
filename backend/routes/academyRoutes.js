@@ -12,6 +12,8 @@ import {
   getCertificate,
   verifyCertificate,
   getPaths,
+  getWeeklyChallenge,
+  completeWeeklyChallenge,
 } from "../controllers/academyController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import optionalAuth from "../middleware/optionalAuth.js";
@@ -33,6 +35,10 @@ router.get("/certificate/:slug", protect, getCertificate);
 
 // Parcours guidés (IDEA-025)
 router.get("/paths/list", optionalAuth, getPaths);
+
+// Défi d'entraînement hebdo (§4.1, DEC-087) — AVANT /:slug.
+router.get("/challenge/current", optionalAuth, getWeeklyChallenge);
+router.post("/challenge/complete", protect, completeWeeklyChallenge);
 
 // QCM : correction serveur, seuil 70 % (DEC-025)
 router.post("/:slug/quiz/:index", protect, submitQuiz);

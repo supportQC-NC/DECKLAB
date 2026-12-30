@@ -5,6 +5,7 @@ import {
   coach,
   improveBio,
   mashupFinder,
+  trainingProgram,
 } from "../controllers/aiController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -31,5 +32,7 @@ router.post("/coach", coach);
 router.post("/bio", improveBio);
 // Mashup Finder (§4.5, DEC-084) : réservé DJ Pro/admin (même gate que Promo).
 router.post("/mashup", requireDjPro, mashupFinder);
+// Programme d'entraînement (§4.1, DEC-087) : crédits IA, tous plans.
+router.post("/training", trainingProgram);
 
 export default router;

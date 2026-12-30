@@ -2,9 +2,11 @@
 // Estimation purement indicative (annoncé) : taux horaire, préparation,
 // déplacement, matériel, majorations → fourchette basse/haute + récap copiable.
 import { useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
 import ToolLayout from "./ToolLayout";
 import Button from "../../components/common/Button/Button";
+import { downloadBlob } from "../../utils/audio";
 
 const CURRENCIES = ["EUR", "XPF", "USD", "CHF", "CAD"];
 
@@ -23,6 +25,17 @@ const FeeTool = () => {
   // calculé est HT, la taxe donne le TTC à facturer.
   const [taxPct, setTaxPct] = useState("0");
   const [copied, setCopied] = useState(false);
+  // Devis PDF (§6, DEC-087) : le cachet calculé devient un document pro.
+  const { userInfo } = useSelector((state) => state.auth);
+  const [quoteOpen, setQuoteOpen] = useState(false);
+  const [clientName, setClientName] = useState("");
+  const [clientLocation, setClientLocation] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [eventPlace, setEventPlace] = useState("");
+  const [legal, setLegal] = useState("");
+  const [notes, setNotes] = useState("");
+  const [quoteBusy, setQuoteBusy] = useState(false);
+  const [quoteError, setQuoteError] = useState(null);
 
   const n = (v) => Math.max(0, Number(String(v).replace(",", ".")) || 0);
 
@@ -66,6 +79,45 @@ const FeeTool = () => {
       />
     </div>
   );
+
+  const generateQuote = async (e) => {
+    e.preventDefault();
+    setQuoteError(null);
+    setQuoteBusy(true);
+    try {
+      const lines = [
+        { label: t("tools.fee.base"), amount: result.base },
+        result.surcharge > 0 && { label: t("tools.fee.surcharge"), amount: result.surcharge },
+        result.travel > 0 && { label: t("tools.fee.travel"), amount: result.travel },
+        result.gear > 0 && { label: t("tools.fee.gear"), amount: result.gear },
+      ].filter(Boolean);
+      const response = await fetch("/api/users/me/quote-pdf", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client: { name: clientName, location: clientLocation },
+          event: { date: eventDate, place: eventPlace },
+          lines,
+          taxPct: n(taxPct),
+          currency,
+          notes,
+          legal,
+        }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || t("auth.errors.generic"));
+      }
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const name = disposition.match(/filename="([^"]+)"/)?.[1] || "devis-decklab.pdf";
+      downloadBlob(await response.blob(), name);
+    } catch (err) {
+      setQuoteError(err.message);
+    } finally {
+      setQuoteBusy(false);
+    }
+  };
 
   const copy = async () => {
     const lines = [
@@ -180,7 +232,73 @@ const FeeTool = () => {
         <Button variant="primary" onClick={copy}>
           {copied ? t("tools.fee.copied") : t("tools.fee.copy")}
         </Button>
+        {userInfo && (
+          <Button variant="secondary" onClick={() => setQuoteOpen((o) => !o)}>
+            📄 {t("tools.fee.quote.button")}
+          </Button>
+        )}
       </div>
+      {!userInfo && <p className="dl-tool__hint">{t("tools.fee.quote.loginHint")}</p>}
+
+      {/* ===== Devis PDF (§6, DEC-087) ===== */}
+      {quoteOpen && userInfo && (
+        <form className="dl-admin-form" onSubmit={generateQuote}>
+          <p className="dl-tool__hint">{t("tools.fee.quote.hint")}</p>
+          <div className="dl-admin-form__row">
+            <input
+              type="text"
+              placeholder={t("tools.fee.quote.clientName")}
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              required
+              maxLength={120}
+            />
+            <input
+              type="text"
+              placeholder={t("tools.fee.quote.clientLocation")}
+              value={clientLocation}
+              onChange={(e) => setClientLocation(e.target.value)}
+              maxLength={110}
+            />
+          </div>
+          <div className="dl-admin-form__row">
+            <input
+              type="text"
+              placeholder={t("tools.fee.quote.eventDate")}
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              maxLength={40}
+            />
+            <input
+              type="text"
+              placeholder={t("tools.fee.quote.eventPlace")}
+              value={eventPlace}
+              onChange={(e) => setEventPlace(e.target.value)}
+              maxLength={80}
+            />
+          </div>
+          <input
+            type="text"
+            placeholder={t("tools.fee.quote.legal")}
+            value={legal}
+            onChange={(e) => setLegal(e.target.value)}
+            maxLength={110}
+          />
+          <textarea
+            rows={3}
+            placeholder={t("tools.fee.quote.notes")}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={600}
+          />
+          {quoteError && <p className="dl-admin-page__error">{quoteError}</p>}
+          <div className="dl-admin-form__row">
+            <Button variant="primary" type="submit" disabled={quoteBusy || result.total <= 0}>
+              {quoteBusy ? t("tools.fee.quote.generating") : t("tools.fee.quote.download")}
+            </Button>
+          </div>
+        </form>
+      )}
 
       <p className="dl-tool__hint">{t("tools.fee.disclaimer")}</p>
     </ToolLayout>

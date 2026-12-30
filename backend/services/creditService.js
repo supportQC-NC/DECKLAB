@@ -19,6 +19,7 @@ const DEFAULT_COSTS = {
   promo_pitch: 2, // Promo Studio : pitch personnalisé par cible (DEC-081)
   promo_plan: 3, // Promo Studio : plan de com multi-réseaux (DEC-081)
   mashup: 2, // Mashup Finder : paires compatibles + plans de construction (DEC-084)
+  training: 2, // Academy : programme d'entraînement 4 semaines (DEC-087)
 };
 
 // Packs de recharge (configurables via Paramètres admin `credits.packs`).
