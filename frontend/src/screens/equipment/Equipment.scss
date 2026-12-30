@@ -1,0 +1,184 @@
+// Equipment.scss — DJ Equipment (§4.7, DEC-084). Mobile-first, Néon Club.
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-equipment {
+  padding-top: 110px;
+  padding-bottom: 70px;
+
+  @include lg { padding-top: 130px; }
+
+  &__head {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+
+    h1 { @include display(clamp(1.6rem, 3.4vw, 2.4rem)); }
+    p { color: $muted; max-width: 640px; }
+  }
+
+  &__filters {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 24px;
+
+    @include md { grid-template-columns: 2fr 1fr 1fr; }
+  }
+
+  &__grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+
+    @include md { grid-template-columns: repeat(3, 1fr); }
+    @include lg { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  &__card {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 16px;
+    border: 1px solid $line;
+    border-radius: 14px;
+    background: $surface;
+    text-decoration: none;
+    color: $text;
+    transition: border-color 0.2s, transform 0.2s;
+
+    &:hover {
+      border-color: $violet-electric;
+      transform: translateY(-2px);
+    }
+
+    img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;
+      border-radius: 10px;
+      background: $surface-2;
+    }
+
+    strong { font-size: 0.98rem; line-height: 1.3; }
+  }
+
+  &__placeholder {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    background: $surface-2;
+    font-size: 2rem;
+
+    &--lg { font-size: 4rem; min-height: 260px; }
+  }
+
+  &__brand {
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $magenta;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  &__crumb {
+    margin-bottom: 18px;
+    font-size: 0.88rem;
+    color: $muted;
+
+    a { color: $magenta; text-decoration: none; &:hover { text-decoration: underline; } }
+  }
+
+  &__detail {
+    display: grid;
+    gap: 26px;
+    margin-bottom: 36px;
+
+    @include lg { grid-template-columns: 2fr 3fr; align-items: start; }
+  }
+
+  &__visual img {
+    width: 100%;
+    border-radius: 16px;
+    background: $surface-2;
+    object-fit: contain;
+  }
+
+  &__info {
+    display: grid;
+    gap: 14px;
+
+    h1 { @include display(clamp(1.5rem, 3vw, 2.2rem)); }
+    h2 { @include display(1rem); margin-top: 8px; }
+  }
+
+  &__desc {
+    color: rgba(244, 239, 251, 0.9);
+    line-height: 1.65;
+
+    p + p { margin-top: 10px; }
+    strong { color: $violet-electric; }
+  }
+
+  // Avis communautaires (DEC-086)
+  &__reviews {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  &__rating {
+    color: #ffd98a;
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+
+  &__review-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  &__review {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border: 1px solid $line;
+    border-radius: 12px;
+    background: $surface;
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    p { line-height: 1.55; font-size: 0.93rem; }
+  }
+
+  &__specs {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid $line;
+
+      &:first-child {
+        color: $muted;
+        font-family: $font-mono;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        width: 42%;
+      }
+    }
+  }
+}

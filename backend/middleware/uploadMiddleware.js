@@ -2,6 +2,15 @@ import path from "path";
 import fs from "fs";
 import multer from "multer";
 
+// ===== Durcissement images (audit 2026-12-30, faille #2) =====
+// L'extension STOCKÉE est dérivée du type MIME validé — JAMAIS de
+// l'originalname : un « x.html » déclaré image/png devenait une page HTML
+// servie sur l'origine du site (XSS stocké). Double contrôle : le MIME ET
+// l'extension d'origine doivent être des formats image autorisés.
+const IMAGE_EXT_BY_MIME = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
+const IMAGE_ORIG_EXTS = [".jpg", ".jpeg", ".png", ".webp"];
+const imageExt = (file) => IMAGE_EXT_BY_MIME[file.mimetype] || ".jpg";
+
 // Upload d'images (DEC-017) : /uploads/blog, images uniquement, 5 Mo max.
 const BLOG_DIR = path.join(path.resolve(), "uploads", "blog");
 fs.mkdirSync(BLOG_DIR, { recursive: true });
@@ -9,9 +18,9 @@ fs.mkdirSync(BLOG_DIR, { recursive: true });
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, BLOG_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file);
     const base = path
-      .basename(file.originalname, ext)
+      .basename(file.originalname, path.extname(file.originalname))
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .slice(0, 40);
@@ -20,8 +29,10 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowed = ["image/jpeg", "image/png", "image/webp"];
-  if (allowed.includes(file.mimetype)) return cb(null, true);
+  const origExt = path.extname(file.originalname).toLowerCase();
+  if (IMAGE_EXT_BY_MIME[file.mimetype] && IMAGE_ORIG_EXTS.includes(origExt)) {
+    return cb(null, true);
+  }
   cb(new Error("Format d'image non autorisé (jpeg, png, webp)"));
 };
 
@@ -38,7 +49,7 @@ fs.mkdirSync(VENUES_DIR, { recursive: true });
 const venueStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, VENUES_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
     const base = path
       .basename(file.originalname, ext)
       .toLowerCase()
@@ -61,7 +72,7 @@ fs.mkdirSync(AVATARS_DIR, { recursive: true });
 const avatarStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, AVATARS_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
     cb(null, `${req.user._id}-${Date.now()}${ext}`);
   },
 });
@@ -79,7 +90,7 @@ fs.mkdirSync(MARKET_DIR, { recursive: true });
 const marketStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, MARKET_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
     cb(null, `${req.user._id}-${Date.now()}${ext}`);
   },
 });
@@ -97,7 +108,7 @@ fs.mkdirSync(POSTS_DIR, { recursive: true });
 const postStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, POSTS_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
     cb(null, `${req.user._id}-${Date.now()}${ext}`);
   },
 });
@@ -142,13 +153,31 @@ fs.mkdirSync(COVERS_DIR, { recursive: true });
 const coverStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, COVERS_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
     cb(null, `${req.user._id}-${Date.now()}${ext}`);
   },
 });
 
 export const uploadCover = multer({
   storage: coverStorage,
+  fileFilter,
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
+// Photos de presse EPK (DEC-081) : /uploads/press, 4 Mo, 2 max par profil.
+const PRESS_DIR = path.join(path.resolve(), "uploads", "press");
+fs.mkdirSync(PRESS_DIR, { recursive: true });
+
+const pressStorage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, PRESS_DIR),
+  filename: (req, file, cb) => {
+    const ext = imageExt(file); // extension depuis le MIME validé (audit #2)
+    cb(null, `${req.user._id}-${Date.now()}${ext}`);
+  },
+});
+
+export const uploadPressPhoto = multer({
+  storage: pressStorage,
   fileFilter,
   limits: { fileSize: 4 * 1024 * 1024 },
 });
@@ -200,17 +229,18 @@ export const uploadStemTrack = multer({
 const REVIEWS_DIR = path.join(path.resolve(), "uploads", "reviews");
 fs.mkdirSync(REVIEWS_DIR, { recursive: true });
 
+const PROOF_EXT_BY_MIME = { ...IMAGE_EXT_BY_MIME, "application/pdf": ".pdf" };
+
 const reviewStorage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, REVIEWS_DIR),
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = PROOF_EXT_BY_MIME[file.mimetype] || ".bin"; // audit #2
     cb(null, `${req.user._id}-${Date.now()}${ext}`);
   },
 });
 
 const proofFilter = (req, file, cb) => {
-  const allowed = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
-  if (allowed.includes(file.mimetype)) return cb(null, true);
+  if (PROOF_EXT_BY_MIME[file.mimetype]) return cb(null, true);
   cb(new Error("Justificatif non autorisé (jpeg, png, webp ou pdf)"));
 };
 

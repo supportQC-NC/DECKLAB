@@ -9,6 +9,13 @@ export const adminApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: `${ADMIN_URL}/stats` }),
       providesTags: ["AdminStats"],
     }),
+    getAdminHealth: builder.query({
+      query: () => ({ url: `${ADMIN_URL}/health` }),
+      providesTags: ["AdminStats"],
+    }),
+    adminGlobalSearch: builder.query({
+      query: (q) => ({ url: `${ADMIN_URL}/search`, params: { q } }),
+    }),
     // File « À traiter » (DEC-080) — léger, pollé par la sidebar admin.
     getAdminPending: builder.query({
       query: () => ({ url: `${ADMIN_URL}/pending` }),
@@ -59,12 +66,27 @@ export const adminApiSlice = apiSlice.injectEndpoints({
       }),
       providesTags: ["AdminLogs"],
     }),
+    // Modération des offres de prestations (PHASE 3, DEC-085).
+    getAdminGigs: builder.query({
+      query: () => ({ url: `${ADMIN_URL}/gigs` }),
+      providesTags: ["AdminGigs"],
+    }),
+    closeAdminGig: builder.mutation({
+      query: (id) => ({ url: `${ADMIN_URL}/gigs/${id}/close`, method: "PUT" }),
+      invalidatesTags: ["AdminGigs", "Gigs", "AdminLogs"],
+    }),
+    deleteAdminGig: builder.mutation({
+      query: (id) => ({ url: `${ADMIN_URL}/gigs/${id}`, method: "DELETE" }),
+      invalidatesTags: ["AdminGigs", "Gigs", "AdminLogs"],
+    }),
   }),
 });
 
 export const {
   useGetAdminStatsQuery,
   useGetAdminPendingQuery,
+  useGetAdminHealthQuery,
+  useAdminGlobalSearchQuery,
   useGetAdminUsersQuery,
   useUpdateUserRoleMutation,
   useToggleUserActiveMutation,
@@ -72,4 +94,7 @@ export const {
   useGetSettingsQuery,
   useUpsertSettingMutation,
   useGetAdminLogsQuery,
+  useGetAdminGigsQuery,
+  useCloseAdminGigMutation,
+  useDeleteAdminGigMutation,
 } = adminApiSlice;

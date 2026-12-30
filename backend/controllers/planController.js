@@ -6,7 +6,11 @@ import logAdminAction from "../services/adminLogService.js";
 // @route   GET /api/plans
 // @access  Public
 const getPublicPlans = asyncHandler(async (req, res) => {
-  const plans = await Plan.find({ isEnabled: true }).sort({ order: 1 });
+  // Cache 60 s (audit §7.1) : la page d'accueil et /pricing frappaient Mongo
+  // à chaque visite pour des offres qui changent rarement.
+  const plans = await cached("plans:public", 60000, () =>
+    Plan.find({ isEnabled: true }).sort({ order: 1 }).lean()
+  );
   res.json(plans);
 });
 
@@ -49,6 +53,8 @@ const updatePlan = asyncHandler(async (req, res) => {
   if (req.body.isFeatured !== undefined) plan.isFeatured = Boolean(req.body.isFeatured);
 
   await plan.save();
+  cacheDel("plan:"); // offres modifiées → caches invalidés (audit §7.1)
+  cacheDel("plans:public");
   await logAdminAction(req.user, "plan.update", {
     targetType: "Plan",
     targetId: plan.key,
@@ -85,6 +91,8 @@ const createPlan = asyncHandler(async (req, res) => {
     throw new Error("Nom FR et nom EN requis");
   }
 
+  cacheDel("plan:");
+  cacheDel("plans:public");
   const plan = await Plan.create({
     key,
     audience: req.body.audience,
@@ -142,6 +150,8 @@ const deletePlan = asyncHandler(async (req, res) => {
     );
   }
   await plan.deleteOne();
+  cacheDel("plan:");
+  cacheDel("plans:public");
   await logAdminAction(req.user, "plan.delete", {
     targetType: "Plan",
     targetId: key,

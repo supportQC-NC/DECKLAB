@@ -11,6 +11,7 @@ const campaignItemSchema = new mongoose.Schema(
     // Dernier pitch généré par l'IA pour CETTE cible (objet + corps + relance).
     pitch: {
       subject: { type: String, trim: true, maxlength: 200 },
+      subjectAlts: [{ type: String, trim: true, maxlength: 200 }], // variantes A/B
       body: { type: String, maxlength: 6000 },
       followUp: { type: String, maxlength: 3000 },
       language: { type: String, enum: ["fr", "en"], default: "fr" },
@@ -19,7 +20,15 @@ const campaignItemSchema = new mongoose.Schema(
     sentAt: Date, // envoi via SMTP personnel (plafond quotidien)
     // Séquenceur de relances : notification J+10 envoyée une seule fois.
     followUpNotifiedAt: Date,
+    followUpSentAt: Date, // relance envoyée (un clic, SMTP personnel)
     note: { type: String, trim: true, maxlength: 500 },
+    // Historique horodaté de la relation (notes du DJ + événements auto).
+    log: [
+      {
+        at: { type: Date, default: Date.now },
+        text: { type: String, trim: true, maxlength: 300 },
+      },
+    ],
   },
   { _id: true }
 );
@@ -44,9 +53,20 @@ const promoCampaignSchema = new mongoose.Schema(
       description: { type: String, trim: true, maxlength: 1500 },
     },
     items: [campaignItemSchema],
+    // Smartlink public de la sortie (DEC-081, itération 6) : /r/<slug> —
+    // une page unique avec tous les liens d'écoute, à partager partout.
+    smartlink: {
+      slug: { type: String, lowercase: true, trim: true },
+      clicks: { type: Number, default: 0 },
+    },
     isArchived: { type: Boolean, default: false },
   },
   { timestamps: true }
+);
+
+promoCampaignSchema.index(
+  { "smartlink.slug": 1 },
+  { unique: true, partialFilterExpression: { "smartlink.slug": { $type: "string" } } }
 );
 
 promoCampaignSchema.index({ user: 1, isArchived: 1, updatedAt: -1 });

@@ -19,6 +19,9 @@ const FeeTool = () => {
   const [gearFlat, setGearFlat] = useState("0");
   const [nightPct, setNightPct] = useState("0");
   const [holidayPct, setHolidayPct] = useState("0");
+  // Taxe sur la vente (demande propriétaire) : TVA, TGC… en % — le cachet
+  // calculé est HT, la taxe donne le TTC à facturer.
+  const [taxPct, setTaxPct] = useState("0");
   const [copied, setCopied] = useState(false);
 
   const n = (v) => Math.max(0, Number(String(v).replace(",", ".")) || 0);
@@ -27,17 +30,21 @@ const FeeTool = () => {
     const base = n(hourlyRate) * (n(setHours) + n(prepHours));
     const surcharge = base * ((n(nightPct) + n(holidayPct)) / 100);
     const travel = n(km) * n(ratePerKm);
-    const total = base + surcharge + travel + n(gearFlat);
+    const total = base + surcharge + travel + n(gearFlat); // HT
+    const tax = total * (n(taxPct) / 100);
+    const totalTtc = total + tax;
     return {
       base,
       surcharge,
       travel,
       gear: n(gearFlat),
       total,
-      low: total * 0.9,
-      high: total * 1.15,
+      tax,
+      totalTtc,
+      low: totalTtc * 0.9,
+      high: totalTtc * 1.15,
     };
-  }, [hourlyRate, setHours, prepHours, km, ratePerKm, gearFlat, nightPct, holidayPct]);
+  }, [hourlyRate, setHours, prepHours, km, ratePerKm, gearFlat, nightPct, holidayPct, taxPct]);
 
   const fmt = (v) =>
     new Intl.NumberFormat(i18n.language === "fr" ? "fr-FR" : "en-GB", {
@@ -66,8 +73,11 @@ const FeeTool = () => {
       result.surcharge > 0 && `${t("tools.fee.surcharge")} : ${fmt(result.surcharge)}`,
       result.travel > 0 && `${t("tools.fee.travel")} : ${fmt(result.travel)}`,
       result.gear > 0 && `${t("tools.fee.gear")} : ${fmt(result.gear)}`,
-      `${t("tools.fee.total")} : ${fmt(result.total)}`,
-      `${t("tools.fee.range")} : ${fmt(result.low)} – ${fmt(result.high)}`,
+      `${t("tools.fee.totalHt")} : ${fmt(result.total)}`,
+      result.tax > 0 && `${t("tools.fee.tax", { pct: taxPct })} : ${fmt(result.tax)}`,
+      `${result.tax > 0 ? t("tools.fee.recommendedTtc") : t("tools.fee.recommended")} : ${fmt(result.totalTtc)}`,
+      `${t("tools.fee.floor")} : ${fmt(result.low)}`,
+      `${t("tools.fee.ceiling")} : ${fmt(result.high)}`,
     ].filter(Boolean);
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
@@ -106,13 +116,29 @@ const FeeTool = () => {
         {field("fee-gear", t("tools.fee.gearFlat"), gearFlat, setGearFlat)}
         {field("fee-night", t("tools.fee.nightPct"), nightPct, setNightPct, "5")}
         {field("fee-holiday", t("tools.fee.holidayPct"), holidayPct, setHolidayPct, "5")}
+        {field("fee-tax", t("tools.fee.taxPct"), taxPct, setTaxPct, "0.5")}
       </div>
 
-      <div className="dl-tool__display">
-        {fmt(result.low)}
-        <small> – {fmt(result.high)}</small>
+      {/* ===== UN chiffre conseillé, la fourchette expliquée en dessous ===== */}
+      <p className="dl-tool__hint" style={{ marginBottom: 0 }}>
+        {result.tax > 0 ? t("tools.fee.recommendedTtc") : t("tools.fee.recommended")}
+      </p>
+      <div className="dl-tool__display">{fmt(result.totalTtc)}</div>
+
+      <div className="dl-fee__range">
+        <div className="dl-fee__range-item">
+          <span>{t("tools.fee.floor")}</span>
+          <strong>{fmt(result.low)}</strong>
+          <small>{t("tools.fee.floorHint")}</small>
+        </div>
+        <div className="dl-fee__range-item">
+          <span>{t("tools.fee.ceiling")}</span>
+          <strong>{fmt(result.high)}</strong>
+          <small>{t("tools.fee.ceilingHint")}</small>
+        </div>
       </div>
 
+      <h2 className="dl-pro__subtitle">{t("tools.fee.detailTitle")}</h2>
       <table>
         <tbody>
           <tr>
@@ -132,9 +158,21 @@ const FeeTool = () => {
             <td>{fmt(result.gear)}</td>
           </tr>
           <tr>
-            <td>{t("tools.fee.total")}</td>
-            <td>{fmt(result.total)}</td>
+            <td><strong>{t("tools.fee.totalHt")}</strong></td>
+            <td><strong>{fmt(result.total)}</strong></td>
           </tr>
+          {result.tax > 0 && (
+            <>
+              <tr>
+                <td>{t("tools.fee.tax", { pct: taxPct })}</td>
+                <td>{fmt(result.tax)}</td>
+              </tr>
+              <tr>
+                <td><strong>{t("tools.fee.totalTtc")}</strong></td>
+                <td><strong>{fmt(result.totalTtc)}</strong></td>
+              </tr>
+            </>
+          )}
         </tbody>
       </table>
 

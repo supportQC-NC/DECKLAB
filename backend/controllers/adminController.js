@@ -14,6 +14,7 @@ import Party from "../models/PartyModel.js";
 import Claim from "../models/ClaimModel.js";
 import ResourceLink from "../models/ResourceLinkModel.js";
 import logAdminAction from "../services/adminLogService.js";
+import { cacheDel } from "../utils/ttlCache.js";
 
 // File « À traiter » (DEC-080) : tout ce qui attend une action humaine.
 // Partagé entre le dashboard et les badges de la sidebar.
@@ -43,6 +44,81 @@ const getPendingBlock = async () => {
 // @access  Admin
 const getPendingCounts = asyncHandler(async (req, res) => {
   res.json(await getPendingBlock());
+});
+
+// @desc    Santé système (DEC-082) : état des services et des secrets,
+//          derniers balayages, process — la salle des machines de l'opérateur.
+// @route   GET /api/admin/health
+// @access  Admin
+const getSystemHealth = asyncHandler(async (req, res) => {
+  const mongoose = (await import("mongoose")).default;
+  const { getLinkCheckStatus } = await import("../services/linkCheckService.js");
+  const { getPromoSweepStatus } = await import("../services/promoReminderService.js");
+
+  // Ping MongoDB chronométré.
+  let dbPingMs = null;
+  try {
+    const start = Date.now();
+    await mongoose.connection.db.admin().ping();
+    dbPingMs = Date.now() - start;
+  } catch {
+    dbPingMs = -1;
+  }
+
+  const envPresent = (key) => Boolean(process.env[key]);
+  res.json({
+    db: {
+      state: ["déconnecté", "connecté", "connexion…", "déconnexion…"][mongoose.connection.readyState] || "inconnu",
+      pingMs: dbPingMs,
+    },
+    env: {
+      NODE_ENV: process.env.NODE_ENV || "(non défini)",
+      JWT_SECRET: envPresent("JWT_SECRET"),
+      CLAUDE_KEY: envPresent("CLAUDE_KEY"),
+      SMTP_HOST: envPresent("SMTP_HOST"),
+      TURNSTILE_SECRET_KEY: envPresent("TURNSTILE_SECRET_KEY"),
+      MOBUPAY_WEBHOOK_SECRET: envPresent("MOBUPAY_WEBHOOK_SECRET"),
+      MAPBOX_TOKEN: envPresent("MAPBOX_TOKEN"),
+      YOUTUBE_API_KEY: envPresent("YOUTUBE_API_KEY"),
+      PROMO_SMTP_KEY: envPresent("PROMO_SMTP_KEY"),
+      DNS_SERVERS: envPresent("DNS_SERVERS"),
+      VAPID_PUBLIC_KEY: envPresent("VAPID_PUBLIC_KEY"),
+      VAPID_PRIVATE_KEY: envPresent("VAPID_PRIVATE_KEY"),
+    },
+    sweeps: {
+      linkCheck: getLinkCheckStatus(),
+      promoSweep: getPromoSweepStatus(),
+      backup: (await import("../services/backupService.js")).getBackupStatus(),
+      backupEnabled: process.env.BACKUP_ENABLED === "true",
+    },
+    // Chaîne audio locale (§2, DEC-086) : venv Python/Demucs + FFmpeg.
+    audioTools: await (await import("../services/audioToolsService.js")).probeAudioTools(),
+    process: {
+      uptimeSec: Math.round(process.uptime()),
+      memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
+      node: process.version,
+      pid: process.pid,
+    },
+  });
+});
+
+// @desc    Recherche globale admin (DEC-082) : sauter directement sur un
+//          utilisateur, un article, une fiche ou une ressource.
+// @route   GET /api/admin/search?q=
+// @access  Admin
+const globalAdminSearch = asyncHandler(async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 60);
+  if (q.length < 2) return res.json({ users: [], articles: [], venues: [], resources: [] });
+  const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+
+  const { default: Article } = await import("../models/ArticleModel.js");
+  const [users, articles, venues, resources] = await Promise.all([
+    User.find({ $or: [{ name: rx }, { email: rx }] }).select("name email role").limit(5).lean(),
+    Article.find({ title: rx }).select("title slug status").limit(5).lean(),
+    Venue.find({ name: rx }).select("name city type").limit(5).lean(),
+    ResourceLink.find({ title: rx }).select("title status").limit(5).lean(),
+  ]);
+  res.json({ users, articles, venues, resources });
 });
 
 const PAGE_SIZE = 20;
@@ -248,6 +324,9 @@ const toggleUserActive = asyncHandler(async (req, res) => {
   }
 
   target.isActive = target.isActive === false;
+  // Audit 2026-12-30 (faille #4) : désactiver un compte RÉVOQUE toutes ses
+  // sessions — l'accès est coupé immédiatement, pas dans 30 jours.
+  if (target.isActive === false) target.sessions = [];
   await target.save({ validateBeforeSave: false });
   await logAdminAction(req.user, "user.active.toggle", {
     targetType: "User",
@@ -320,6 +399,7 @@ const upsertSetting = asyncHandler(async (req, res) => {
     details: { value },
   });
 
+  cacheDel("setting:"); // réglage modifié → cache invalidé (audit §7.1)
   res.json(setting);
 });
 
@@ -340,6 +420,8 @@ const getAdminLogs = asyncHandler(async (req, res) => {
 export {
   getDashboardStats,
   getPendingCounts,
+  getSystemHealth,
+  globalAdminSearch,
   getUsers,
   updateUserRole,
   toggleUserActive,

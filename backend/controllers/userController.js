@@ -371,6 +371,9 @@ const updateUserProfile = asyncHandler(async (req, res) => {
       throw new Error("Mot de passe actuel incorrect");
     }
     user.password = password;
+    // Audit 2026-12-30 (faille #3) : changer le mot de passe révoque toutes
+    // les AUTRES sessions — seule la session courante survit.
+    user.sessions = (user.sessions || []).filter((s) => s.jti === req.sessionJti);
   }
 
   await user.save();
@@ -437,6 +440,10 @@ const resetPassword = asyncHandler(async (req, res) => {
   user.password = req.body.password;
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
+  // Audit 2026-12-30 (faille #3) : réinitialiser le mot de passe RÉVOQUE
+  // toutes les sessions — si le compte était compromis, l'attaquant est
+  // déconnecté immédiatement (son cookie de 30 jours devient inerte).
+  user.sessions = [];
   await user.save();
 
   res.json({
@@ -454,6 +461,119 @@ const updateAvatar = asyncHandler(async (req, res) => {
   }
   const user = await User.findById(req.user._id);
   user.avatar = `/uploads/avatars/${req.file.filename}`;
+  await user.save({ validateBeforeSave: false });
+  res.json(publicProfile(user));
+});
+
+// @desc    Mon espace (DEC-082) : vue d'ensemble personnelle — le hub qui
+//          fédère booking, crédits, Academy et Promo Studio en un écran.
+// @route   GET /api/users/me/overview
+// @access  Privé
+const getMyOverview = asyncHandler(async (req, res) => {
+  const { default: Application } = await import("../models/ApplicationModel.js");
+  const { default: Gig } = await import("../models/GigModel.js");
+  const { default: Progress } = await import("../models/ProgressModel.js");
+  const { default: PromoCampaign } = await import("../models/PromoCampaignModel.js");
+  const { default: SocialAccount } = await import("../models/SocialAccountModel.js");
+  const { getBalance } = await import("../services/creditService.js");
+
+  const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+  const [acceptedApps, pendingCount, credits, lastProgress, followUpsDue, socialAccounts, proGigs] =
+    await Promise.all([
+      Application.find({ dj: req.user._id, status: "accepted" })
+        .populate({
+          path: "gig",
+          select: "title date startTime venue",
+          populate: { path: "venue", select: "name city" },
+        })
+        .lean(),
+      Application.countDocuments({ dj: req.user._id, status: "pending" }),
+      getBalance(req.user._id),
+      Progress.findOne({ user: req.user._id })
+        .sort({ updatedAt: -1 })
+        .populate("course", "title slug lessons")
+        .lean(),
+      PromoCampaign.aggregate([
+        { $match: { user: req.user._id } },
+        { $unwind: "$items" },
+        {
+          $match: {
+            "items.status": "sent",
+            "items.sentAt": { $lte: tenDaysAgo },
+            "items.followUpSentAt": null,
+          },
+        },
+        { $count: "n" },
+      ]),
+      SocialAccount.countDocuments({ user: req.user._id }),
+      ["pro", "admin", "superadmin"].includes(req.user.role)
+        ? Gig.countDocuments({ createdBy: req.user._id, status: "open", date: { $gte: new Date() } })
+        : 0,
+    ]);
+
+  const upcoming = acceptedApps
+    .filter((app) => app.gig && new Date(app.gig.date) >= new Date(Date.now() - 86400000))
+    .sort((a, b) => new Date(a.gig.date) - new Date(b.gig.date))
+    .slice(0, 3)
+    .map((app) => ({
+      id: app._id,
+      title: app.gig.title,
+      date: app.gig.date,
+      startTime: app.gig.startTime || "",
+      place: [app.gig.venue?.name, app.gig.venue?.city].filter(Boolean).join(" — "),
+    }));
+
+  res.json({
+    upcoming,
+    pendingApplications: pendingCount,
+    credits,
+    academy: lastProgress?.course
+      ? {
+          title: lastProgress.course.title,
+          slug: lastProgress.course.slug,
+          done: (lastProgress.completedLessons || []).length,
+          total: (lastProgress.course.lessons || []).length,
+          certified: Boolean(lastProgress.certificateId),
+        }
+      : null,
+    promo: {
+      followUpsDue: followUpsDue[0]?.n || 0,
+      socialAccounts,
+      hasAccess:
+        ["admin", "superadmin"].includes(req.user.role) ||
+        (req.user.subscription?.status === "active" && req.user.subscription?.plan === "dj_pro"),
+    },
+    proGigsOpen: proGigs,
+  });
+});
+
+// @desc    Photos de presse EPK (DEC-081) — 2 maximum
+// @route   POST /api/users/profile/press-photos
+// @access  Privé
+const addPressPhoto = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    res.status(400);
+    throw new Error("Aucun fichier reçu");
+  }
+  const user = await User.findById(req.user._id);
+  const photos = user.profile?.pressPhotos || [];
+  if (photos.length >= 2) {
+    res.status(400);
+    throw new Error("2 photos de presse maximum — supprimez-en une d'abord");
+  }
+  user.profile.pressPhotos = [...photos, `/uploads/press/${req.file.filename}`];
+  await user.save({ validateBeforeSave: false });
+  res.json(publicProfile(user));
+});
+
+// @desc    Retirer une photo de presse
+// @route   DELETE /api/users/profile/press-photos
+// @access  Privé
+const removePressPhoto = asyncHandler(async (req, res) => {
+  const user = await User.findById(req.user._id);
+  user.profile.pressPhotos = (user.profile?.pressPhotos || []).filter(
+    (url) => url !== String(req.body.url)
+  );
   await user.save({ validateBeforeSave: false });
   res.json(publicProfile(user));
 });
@@ -620,8 +740,11 @@ const getMyReferral = asyncHandler(async (req, res) => {
 });
 
 export {
+  getMyOverview,
   getMyReferral,
   updateAvatar,
+  addPressPhoto,
+  removePressPhoto,
   updateCover,
   getDjDirectory,
   getPublicDjProfile,

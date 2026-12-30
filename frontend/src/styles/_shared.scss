@@ -152,6 +152,13 @@ textarea {
     border-color: rgba(162, 75, 255, 0.5);
     background: rgba(139, 47, 245, 0.12);
   }
+
+  // Mise en avant payante (DEC-083, §8) — TOUJOURS identifiée comme telle.
+  &--sponsored {
+    color: #ffd98a;
+    border-color: rgba(255, 190, 80, 0.5);
+    background: rgba(255, 190, 80, 0.1);
+  }
 }
 
 button.dl-pill {

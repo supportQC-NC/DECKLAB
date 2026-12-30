@@ -5,8 +5,9 @@ import mongoose from "mongoose";
 const paymentSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
-    // "subscription" = abonnement 30 j ; "credits" = pack de recharge (DEC-037).
-    type: { type: String, enum: ["subscription", "credits"], default: "subscription" },
+    // "subscription" = abonnement 30 j ; "credits" = pack de recharge (DEC-037) ;
+    // "sponsor" = campagne sponsorisée d'un établissement (DEC-083).
+    type: { type: String, enum: ["subscription", "credits", "sponsor"], default: "subscription" },
     plan: { type: String, required: true }, // clé de l'offre, ou "credits_<n>"
     // Période facturée : mensuelle (30 j) ou annuelle (365 j, mois offerts).
     billing: { type: String, enum: ["monthly", "yearly"], default: "monthly" },
@@ -34,6 +35,8 @@ const paymentSchema = new mongoose.Schema(
 );
 
 paymentSchema.index({ user: 1, createdAt: -1 });
+// Balayage des paiements abandonnés (subscriptionService, toutes les 6 h).
+paymentSchema.index({ type: 1, status: 1, createdAt: -1 });
 
 const Payment = mongoose.model("Payment", paymentSchema);
 export default Payment;

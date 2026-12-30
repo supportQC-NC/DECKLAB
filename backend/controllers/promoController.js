@@ -14,6 +14,7 @@ import SocialSnapshot from "../models/SocialSnapshotModel.js";
 import User from "../models/UserModel.js";
 import Setting from "../models/SettingModel.js";
 import { generatePitch, generatePlan } from "../services/promoAiService.js";
+import { runPromoSweep } from "../services/promoReminderService.js";
 import { spendCredits, refundCredits } from "../services/creditService.js";
 import { encryptSecret, decryptSecret } from "../utils/cryptoVault.js";
 import { buildOneSheetPdf, oneSheetLabels } from "../utils/pdfOneSheet.js";
@@ -254,9 +255,30 @@ export const getPromoStats = asyncHandler(async (req, res) => {
   });
   const sent = (byStatus.sent || 0) + (byStatus.replied || 0) + (byStatus.rejected || 0) + (byStatus.signed || 0);
   const replies = (byStatus.replied || 0) + (byStatus.signed || 0) + (byStatus.rejected || 0);
+
+  // Taux de réponse PAR TYPE de cible : où votre pitch marche le mieux.
+  const typeRows = await PromoCampaign.aggregate([
+    { $match: { user: req.user._id } },
+    { $unwind: "$items" },
+    { $match: { "items.status": { $ne: "todo" } } },
+    { $lookup: { from: "promotargets", localField: "items.target", foreignField: "_id", as: "target" } },
+    { $unwind: "$target" },
+    { $group: { _id: { type: "$target.type", status: "$items.status" }, n: { $sum: 1 } } },
+  ]);
+  const byType = {};
+  typeRows.forEach(({ _id, n }) => {
+    const bucket = (byType[_id.type] = byType[_id.type] || { sent: 0, replies: 0 });
+    bucket.sent += n;
+    if (["replied", "signed", "rejected"].includes(_id.status)) bucket.replies += n;
+  });
+  Object.values(byType).forEach((bucket) => {
+    bucket.rate = bucket.sent > 0 ? Math.round((bucket.replies / bucket.sent) * 100) : null;
+  });
+
   res.json({
     byStatus,
     byGoal,
+    byType,
     sent,
     replies,
     signed: byStatus.signed || 0,
@@ -326,10 +348,19 @@ export const updateCampaignItem = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Cible introuvable dans la campagne");
   }
+  const STATUS_LABELS = { todo: "À contacter", sent: "Envoyé", replied: "Répondu", rejected: "Refusé", signed: "Signé" };
   if (req.body.status !== undefined && PROMO_ITEM_STATUSES.includes(req.body.status)) {
+    if (item.status !== req.body.status) {
+      item.log.push({ text: `Statut : ${STATUS_LABELS[item.status]} → ${STATUS_LABELS[req.body.status]}` });
+    }
     item.status = req.body.status;
   }
   if (req.body.note !== undefined) item.note = String(req.body.note).trim().slice(0, 500);
+  // Note horodatée ajoutée à l'historique de la relation (cap 50 entrées).
+  if (req.body.addLog && String(req.body.addLog).trim()) {
+    item.log.push({ text: String(req.body.addLog).trim().slice(0, 300) });
+    if (item.log.length > 50) item.log = item.log.slice(-50);
+  }
   // Édition du pitch avant envoi : l'IA prépare, le DJ garde la main.
   // Accepte aussi un pitch SANS génération préalable (modèle appliqué).
   if (req.body.pitch) {
@@ -377,6 +408,9 @@ export const generateItemPitch = asyncHandler(async (req, res) => {
     const pitch = await generatePitch({ user: req.user, campaign, target, language, epkUrl });
     item.pitch = {
       subject: String(pitch.subject || "").slice(0, 200),
+      subjectAlts: (Array.isArray(pitch.subjectAlternatives) ? pitch.subjectAlternatives : [])
+        .slice(0, 2)
+        .map((alt) => String(alt).slice(0, 200)),
       body: String(pitch.body || "").slice(0, 6000),
       followUp: String(pitch.followUp || "").slice(0, 3000),
       language,
@@ -391,46 +425,55 @@ export const generateItemPitch = asyncHandler(async (req, res) => {
   }
 });
 
-// POST /api/promo/campaigns/:id/items/:itemId/send — envoi via SMTP PERSONNEL.
-export const sendItemPitch = asyncHandler(async (req, res) => {
-  const campaign = await findOwnCampaign(req);
+// Prépare l'envoi via le SMTP PERSONNEL du DJ : vérifie pitch/cible/SMTP,
+// applique le plafond quotidien (envois + relances), retourne le transport.
+const prepareSend = async (req, campaign) => {
   const item = campaign.items.id(req.params.itemId);
   if (!item) {
-    res.status(404);
-    throw new Error("Cible introuvable dans la campagne");
+    const err = new Error("Cible introuvable dans la campagne");
+    err.statusCode = 404;
+    throw err;
   }
   if (!item.pitch?.body) {
-    res.status(400);
-    throw new Error("Générez d'abord le pitch de cette cible");
+    const err = new Error("Générez d'abord le pitch de cette cible");
+    err.statusCode = 400;
+    throw err;
   }
   const target = await PromoTarget.findById(item.target).lean();
   if (!target?.contactEmail) {
-    res.status(400);
-    throw new Error("Cette cible n'a pas d'e-mail — utilisez sa page d'envoi de démos");
+    const err = new Error("Cette cible n'a pas d'e-mail — utilisez sa page d'envoi de démos");
+    err.statusCode = 400;
+    throw err;
   }
 
-  // SMTP personnel obligatoire : l'e-mail part de la boîte du DJ (DEC-081).
   const owner = await User.findById(req.user._id).select("+promoSmtp name profile");
   const smtp = owner?.promoSmtp;
   if (!smtp?.host || !smtp?.username || !smtp?.passEncrypted) {
-    res.status(400);
-    throw new Error("Configurez d'abord votre e-mail d'envoi (onglet Réglages)");
+    const err = new Error("Configurez d'abord votre e-mail d'envoi (onglet Réglages)");
+    err.statusCode = 400;
+    throw err;
   }
 
-  // Plafond quotidien anti-abus (Setting promo.sendDailyCap, défaut 20).
+  // Plafond quotidien anti-abus — envois ET relances comptent.
   const capSetting = await Setting.findOne({ key: "promo.sendDailyCap" }).lean();
   const cap = Number(capSetting?.value) > 0 ? Number(capSetting.value) : 20;
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
-  const [sentToday] = await PromoCampaign.aggregate([
+  const [counts] = await PromoCampaign.aggregate([
     { $match: { user: req.user._id } },
     { $unwind: "$items" },
-    { $match: { "items.sentAt": { $gte: startOfDay } } },
-    { $count: "n" },
+    {
+      $group: {
+        _id: null,
+        sends: { $sum: { $cond: [{ $gte: ["$items.sentAt", startOfDay] }, 1, 0] } },
+        followUps: { $sum: { $cond: [{ $gte: ["$items.followUpSentAt", startOfDay] }, 1, 0] } },
+      },
+    },
   ]);
-  if ((sentToday?.n || 0) >= cap) {
-    res.status(429);
-    throw new Error(`Plafond quotidien atteint (${cap} envois/jour) — reprenez demain.`);
+  if ((counts?.sends || 0) + (counts?.followUps || 0) >= cap) {
+    const err = new Error(`Plafond quotidien atteint (${cap} envois/jour) — reprenez demain.`);
+    err.statusCode = 429;
+    throw err;
   }
 
   const transporter = nodemailer.createTransport({
@@ -441,6 +484,14 @@ export const sendItemPitch = asyncHandler(async (req, res) => {
   });
   const fromEmail = smtp.fromEmail || smtp.username;
   const fromName = smtp.fromName || owner.profile?.artistName || owner.name;
+  return { item, target, transporter, fromEmail, fromName };
+};
+
+// POST /api/promo/campaigns/:id/items/:itemId/send — envoi du pitch.
+export const sendItemPitch = asyncHandler(async (req, res) => {
+  const campaign = await findOwnCampaign(req);
+  const { item, target, transporter, fromEmail, fromName } = await prepareSend(req, campaign);
+
   await transporter.sendMail({
     from: `"${fromName}" <${fromEmail}>`,
     to: target.contactEmail,
@@ -451,9 +502,143 @@ export const sendItemPitch = asyncHandler(async (req, res) => {
 
   item.status = "sent";
   item.sentAt = new Date();
+  item.log.push({ text: "Pitch envoyé depuis votre boîte (SMTP personnel)" });
   await campaign.save();
   await campaign.populate("items.target", TARGET_FIELDS);
   res.json(campaign);
+});
+
+// POST /api/promo/campaigns/:id/items/:itemId/send-followup — relance en
+// UN CLIC : envoie le message de relance préparé (J+10), même plafond.
+export const sendItemFollowUp = asyncHandler(async (req, res) => {
+  const campaign = await findOwnCampaign(req);
+  const { item, target, transporter, fromEmail, fromName } = await prepareSend(req, campaign);
+  if (!item.sentAt) {
+    res.status(400);
+    throw new Error("Envoyez d'abord le pitch initial");
+  }
+  if (!item.pitch?.followUp) {
+    res.status(400);
+    throw new Error("Pas de message de relance dans ce pitch");
+  }
+
+  await transporter.sendMail({
+    from: `"${fromName}" <${fromEmail}>`,
+    to: target.contactEmail,
+    subject: `Re: ${item.pitch.subject}`,
+    text: item.pitch.followUp,
+    replyTo: fromEmail,
+  });
+
+  item.followUpSentAt = new Date();
+  item.log.push({ text: "Relance envoyée depuis votre boîte (SMTP personnel)" });
+  await campaign.save();
+  await campaign.populate("items.target", TARGET_FIELDS);
+  res.json(campaign);
+});
+
+// POST /api/promo/campaigns/:id/duplicate — repartir de la même liste de
+// cibles pour une nouvelle sortie (statuts remis à zéro, pitchs vidés).
+export const duplicateCampaign = asyncHandler(async (req, res) => {
+  const source = await findOwnCampaign(req);
+  const copy = await PromoCampaign.create({
+    user: req.user._id,
+    name: `${source.name} (copie)`.slice(0, 120),
+    goal: source.goal,
+    release: source.release,
+    items: source.items.map((item) => ({ target: item.target })),
+  });
+  await copy.populate("items.target", TARGET_FIELDS);
+  res.status(201).json(copy);
+});
+
+// POST /api/promo/campaigns/:id/smartlink — crée (une fois) le lien public
+// /r/<slug> de la sortie. Idempotent : renvoie le slug existant sinon.
+export const createSmartlink = asyncHandler(async (req, res) => {
+  const campaign = await findOwnCampaign(req);
+  if (!campaign.smartlink?.slug) {
+    const base = (campaign.release?.title || campaign.name)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+      .slice(0, 40);
+    // Suffixe aléatoire court : pas de collision, pas d'énumération facile.
+    const suffix = Math.random().toString(36).slice(2, 6);
+    campaign.smartlink = { slug: `${base || "sortie"}-${suffix}`, clicks: 0 };
+    await campaign.save();
+  }
+  res.json({
+    slug: campaign.smartlink.slug,
+    url: `${process.env.CLIENT_URL || "http://localhost:3000"}/r/${campaign.smartlink.slug}`,
+    clicks: campaign.smartlink.clicks,
+  });
+});
+
+// GET /api/promo/public/release/:slug — page smartlink PUBLIQUE (sans
+// compte) : la sortie, ses liens d'écoute et l'artiste. Compte les visites.
+export const getPublicRelease = asyncHandler(async (req, res) => {
+  const campaign = await PromoCampaign.findOneAndUpdate(
+    { "smartlink.slug": String(req.params.slug).toLowerCase() },
+    { $inc: { "smartlink.clicks": 1 } },
+    { new: true }
+  )
+    .populate("user", "name profile avatar")
+    .lean();
+  if (!campaign) {
+    res.status(404);
+    throw new Error("Sortie introuvable");
+  }
+  const owner = campaign.user || {};
+  const links = String(campaign.release?.links || "")
+    .split(/[\s,;]+/)
+    .filter((part) => /^https?:\/\//.test(part))
+    .slice(0, 8);
+  res.json({
+    title: campaign.release?.title || campaign.name,
+    type: campaign.release?.type || "single",
+    date: campaign.release?.date || null,
+    description: campaign.release?.description || "",
+    links,
+    artist: {
+      name: owner.profile?.artistName || owner.name || "DJ",
+      avatar: owner.avatar || null,
+      epkUrl: `/epk/${owner._id}`,
+      socials: owner.profile?.socials || {},
+    },
+  });
+});
+
+// GET /api/promo/campaigns/:id/export.csv — pipeline exporté (CSV ;).
+export const exportCampaignCsv = asyncHandler(async (req, res) => {
+  const campaign = await findOwnCampaign(req);
+  await campaign.populate("items.target", TARGET_FIELDS);
+  // Anti-injection de formules tableur : préfixe ' sur =, +, -, @.
+  const cell = (value) => {
+    let s = String(value ?? "").replace(/"/g, "'");
+    if (/^[=+\-@]/.test(s)) s = `'${s}`;
+    return `"${s}"`;
+  };
+  const fmtDate = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
+  const lines = ["cible;type;email;pays;statut;envoye_le;relance_le;note"];
+  campaign.items.forEach((item) => {
+    lines.push(
+      [
+        cell(item.target?.name),
+        cell(item.target?.type),
+        cell(item.target?.contactEmail),
+        cell(item.target?.country),
+        cell(item.status),
+        cell(fmtDate(item.sentAt)),
+        cell(fmtDate(item.followUpSentAt)),
+        cell(item.note),
+      ].join(";")
+    );
+  });
+  res.setHeader("Content-Type", "text/csv;charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="decklab-campagne.csv"`);
+  res.send("﻿" + lines.join("\n"));
 });
 
 // ===== Plans de communication =====
@@ -692,12 +877,22 @@ export const refreshYoutube = asyncHandler(async (req, res) => {
 
 // ===== SMTP personnel (DEC-081) =====
 
+// PUT /api/promo/report-pref — activer/couper le rapport hebdo par e-mail.
+export const setReportPref = asyncHandler(async (req, res) => {
+  await User.updateOne(
+    { _id: req.user._id },
+    { $set: { "emailPrefs.promoWeekly": Boolean(req.body.enabled) } }
+  );
+  res.json({ enabled: Boolean(req.body.enabled) });
+});
+
 // GET /api/promo/smtp — configuration MASQUÉE (jamais le mot de passe).
 export const getSmtpSettings = asyncHandler(async (req, res) => {
-  const owner = await User.findById(req.user._id).select("+promoSmtp");
+  const owner = await User.findById(req.user._id).select("+promoSmtp emailPrefs");
   const smtp = owner?.promoSmtp;
-  res.json(
-    smtp?.host
+  res.json({
+    weeklyReport: owner?.emailPrefs?.promoWeekly !== false,
+    smtp: smtp?.host
       ? {
           host: smtp.host,
           port: smtp.port,
@@ -708,8 +903,8 @@ export const getSmtpSettings = asyncHandler(async (req, res) => {
           hasPassword: Boolean(smtp.passEncrypted),
           verifiedAt: smtp.verifiedAt || null,
         }
-      : null
-  );
+      : null,
+  });
 });
 
 // PUT /api/promo/smtp — enregistre (mot de passe chiffré au repos).
@@ -766,6 +961,14 @@ export const testSmtpSettings = asyncHandler(async (req, res) => {
 export const deleteSmtpSettings = asyncHandler(async (req, res) => {
   await User.updateOne({ _id: req.user._id }, { $unset: { promoSmtp: 1 } });
   res.json({ message: "Réglages SMTP supprimés" });
+});
+
+// POST /api/promo/admin/run-sweep — balayage immédiat (relances dues,
+// rappels de relevé, rapports hebdo) : tester sans attendre le planificateur.
+export const triggerPromoSweep = asyncHandler(async (req, res) => {
+  await logAdminAction(req.user, "promo_sweep", {});
+  runPromoSweep(); // asynchrone — résultats dans les logs serveur + notifs
+  res.json({ message: "Balayage lancé — relances, rappels et rapports en cours." });
 });
 
 // ===== Admin — annuaire des cibles =====

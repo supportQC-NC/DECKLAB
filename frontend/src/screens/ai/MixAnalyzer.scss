@@ -152,4 +152,39 @@
     color: $text !important;
     font-weight: 600;
   }
+
+  // Balance spectrale 3 bandes (§4.8, DEC-086)
+  &__bands {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  &__band {
+    display: grid;
+    grid-template-columns: 110px 1fr 52px;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.86rem;
+
+    span { color: $muted; }
+    strong { font-family: $font-mono; text-align: right; }
+  }
+
+  &__band-track {
+    height: 10px;
+    border-radius: 5px;
+    background: $surface-2;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      border-radius: 5px;
+
+      &.is-low { background: linear-gradient(90deg, #8b2ff5, #6420c9); }
+      &.is-mid { background: linear-gradient(90deg, #a24bff, #e879f9); }
+      &.is-high { background: linear-gradient(90deg, #e879f9, #7dd3fc); }
+    }
+  }
 }

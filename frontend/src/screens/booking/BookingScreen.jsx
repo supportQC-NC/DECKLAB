@@ -179,9 +179,15 @@ const BookingScreen = () => {
       {data && data.gigs.length > 0 && (
         <>
           <div className="dl-booking__grid">
-            {data.gigs.map((gig) => (
+            {/* Offres promues en tête de page, TOUJOURS badgées (§8, DEC-084). */}
+            {[...data.gigs]
+              .sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0))
+              .map((gig) => (
               <Link key={gig._id} to={`/booking/${gig._id}`} className="dl-booking__card">
                 <span className="dl-blog__tag">
+                  {gig.sponsored && (
+                    <em className="dl-pill dl-pill--sponsored">{t("map.sponsored")}</em>
+                  )}{" "}
                   {gig.isSos && <>🆘 {t("booking.sosBadge")} · </>}
                   {gig.isOpenDecks && <>🎚 {t("booking.openDecksBadge")} · </>}
                   {t(`booking.levels.${gig.level}`)}

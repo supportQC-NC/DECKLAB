@@ -100,13 +100,7 @@ export const verifyWebhookSignature = (rawBody, headers, toleranceSec = 300) => 
     );
   }
 
-  const sigV1 = headers["x-mobupay-signature"];
-  if (sigV1) {
-    const expected = crypto.createHmac("sha256", secret).update(body).digest("hex");
-    return (
-      expected.length === String(sigV1).length &&
-      crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(sigV1)))
-    );
-  }
+  // V1 (HMAC sans timestamp) SUPPRIMÉE (audit 2026-12-30) : un corps signé
+  // V1 capturé était rejouable indéfiniment. Seule la V2 horodatée est admise.
   return false;
 };

@@ -40,6 +40,9 @@ applicationSchema.index(
   { unique: true, partialFilterExpression: { status: "pending" } }
 );
 applicationSchema.index({ dj: 1, createdAt: -1 });
+// Index chauds (audit 2026-12-30) : comptages par offre et par DJ.
+applicationSchema.index({ gig: 1, status: 1 });
+applicationSchema.index({ dj: 1, status: 1 });
 
 const Application = mongoose.model("Application", applicationSchema);
 export default Application;

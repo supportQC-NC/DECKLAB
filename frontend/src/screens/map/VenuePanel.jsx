@@ -1,5 +1,9 @@
 // screens/map/VenuePanel.jsx — fiche établissement en panneau latéral sur la
 // carte (DEC-020). URL partageable via /map?venue=<id>.
+// Pont DJ Map → Promo Studio (DEC-081) : un DJ Pro ajoute la fiche à ses
+// cibles privées d'outreach en un clic.
+import { useState } from "react";
+import { useSelector } from "react-redux";
 import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,8 +15,10 @@ import {
   RiGroupLine,
   RiSoundModuleLine,
   RiDiscLine,
+  RiRocket2Line,
 } from "react-icons/ri";
 import { useGetPublicVenueQuery } from "../../slices/venuesApiSlice";
+import { useCreateMyPromoTargetMutation } from "../../slices/promoApiSlice";
 import ReportButton from "../../components/common/ReportButton/ReportButton";
 import VenueReviews from "../../components/reviews/VenueReviews";
 import Stars from "../../components/reviews/Stars";
@@ -20,6 +26,30 @@ import Stars from "../../components/reviews/Stars";
 const VenuePanel = ({ venueId, onClose }) => {
   const { t } = useTranslation();
   const { data: venue, isLoading, error } = useGetPublicVenueQuery(venueId);
+  const { userInfo } = useSelector((state) => state.auth);
+  const [addPromoTarget, { isLoading: addingTarget }] = useCreateMyPromoTargetMutation();
+  const [promoFeedback, setPromoFeedback] = useState(null);
+
+  const hasPromo =
+    ["admin", "superadmin"].includes(userInfo?.role) ||
+    (userInfo?.subscription?.status === "active" && userInfo?.subscription?.plan === "dj_pro");
+
+  const addToPromo = async () => {
+    setPromoFeedback(null);
+    try {
+      await addPromoTarget({
+        name: venue.name,
+        type: "venue",
+        contactEmail: venue.contactEmail || "",
+        website: venue.website || "",
+        country: venue.country || "",
+        notes: [venue.city, t(`venues.types.${venue.type}`)].filter(Boolean).join(" · "),
+      }).unwrap();
+      setPromoFeedback({ ok: true, text: t("promo.bridge.added") });
+    } catch (err) {
+      setPromoFeedback({ ok: false, text: err?.data?.message || t("auth.errors.generic") });
+    }
+  };
 
   return (
     <div className="dl-venue-panel">
@@ -62,6 +92,9 @@ const VenuePanel = ({ venueId, onClose }) => {
               )}
             </p>
             <div className="dl-map__badges">
+              {venue.sponsored && (
+                <em className="dl-pill dl-pill--sponsored">{t("map.sponsored")}</em>
+              )}
               {venue.verificationStatus === "verified" && (
                 <em className="dl-pill dl-pill--ok">{t("venues.verification.verified")}</em>
               )}
@@ -129,6 +162,25 @@ const VenuePanel = ({ venueId, onClose }) => {
               </div>
             )}
           </dl>
+
+          {/* Pont DJ Map → Promo Studio : la fiche devient une cible privée. */}
+          {hasPromo && (
+            <div className="dl-venue-panel__promo">
+              <button
+                type="button"
+                className="dl-pill dl-pill--violet"
+                disabled={addingTarget}
+                onClick={addToPromo}
+              >
+                <RiRocket2Line aria-hidden="true" /> {t("promo.bridge.button")}
+              </button>
+              {promoFeedback && (
+                <p className={promoFeedback.ok ? "dl-auth__success" : "dl-admin-page__error"}>
+                  {promoFeedback.text}
+                </p>
+              )}
+            </div>
+          )}
 
           <ReportButton targetType="venue" targetId={venue._id} />
 

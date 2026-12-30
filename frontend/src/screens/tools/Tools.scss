@@ -733,3 +733,37 @@
     color: #facc15;
   }
 }
+
+// ===== Calculateur de cachet : fourchette expliquée (plancher / haut) =====
+.dl-fee__range {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 0 22px;
+}
+
+.dl-fee__range-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+
+  span {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.65;
+  }
+
+  strong {
+    font-size: 1.25rem;
+  }
+
+  small {
+    opacity: 0.6;
+    line-height: 1.4;
+  }
+}

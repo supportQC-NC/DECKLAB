@@ -44,6 +44,10 @@ export const usersApiSlice = apiSlice.injectEndpoints({
         body: { password },
       }),
     }),
+    getMyOverview: builder.query({
+      query: () => ({ url: `${USERS_URL}/me/overview` }),
+      providesTags: ["User"],
+    }),
     getProfile: builder.query({
       query: () => ({ url: `${USERS_URL}/profile` }),
       providesTags: ["User"],
@@ -53,6 +57,22 @@ export const usersApiSlice = apiSlice.injectEndpoints({
         url: `${USERS_URL}/profile/avatar`,
         method: "POST",
         body: formData,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    uploadPressPhoto: builder.mutation({
+      query: (formData) => ({
+        url: `${USERS_URL}/profile/press-photos`,
+        method: "POST",
+        body: formData,
+      }),
+      invalidatesTags: ["User"],
+    }),
+    deletePressPhoto: builder.mutation({
+      query: (url) => ({
+        url: `${USERS_URL}/profile/press-photos`,
+        method: "DELETE",
+        body: { url },
       }),
       invalidatesTags: ["User"],
     }),
@@ -138,8 +158,11 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordMutation,
   useGetProfileQuery,
+  useGetMyOverviewQuery,
   useUpdateProfileMutation,
   useUploadAvatarMutation,
+  useUploadPressPhotoMutation,
+  useDeletePressPhotoMutation,
   useGetDjProfileQuery,
   useGetDjDirectoryQuery,
   useUploadCoverMutation,

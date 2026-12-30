@@ -1,35 +1,49 @@
 // controllers/exportController.js — exports CSV admin (IDEA-046) :
 // utilisateurs, abonnés newsletter, paiements. BOM UTF-8 (Excel), champs
 // échappés, séparateur point-virgule (conventions FR).
+// DEC-082 : exports STREAMÉS via curseur Mongoose — la mémoire reste plate
+// quelle que soit la taille des collections (plus de .find() intégral en RAM).
 import asyncHandler from "../middleware/asyncHandler.js";
 import User from "../models/UserModel.js";
 import NewsletterSubscriber from "../models/NewsletterSubscriberModel.js";
 import Payment from "../models/PaymentModel.js";
 
-const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+// Audit 2026-12-30 (faille #15) : neutralise l'injection de formules tableur
+// — un pseudo « =HYPERLINK(...) » s'exécutait dans l'Excel de l'admin.
+const csvCell = (value) => {
+  let s = String(value ?? "").replace(/"/g, '""');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return `"${s}"`;
+};
 
-const sendCsv = (res, filename, headers, rows) => {
-  const body =
-    "﻿" +
-    [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
+const csvLine = (row) => row.map(csvCell).join(";") + "\r\n";
+
+// Streame un CSV ligne à ligne depuis un curseur Mongoose.
+const streamCsv = async (res, filename, headers, cursor, toRow) => {
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.send(body);
+  res.write("﻿" + csvLine(headers));
+  for await (const doc of cursor) {
+    res.write(csvLine(toRow(doc)));
+  }
+  res.end();
 };
 
 // @desc    Export CSV des utilisateurs
 // @route   GET /api/admin/export/users.csv
 // @access  Admin
 const exportUsers = asyncHandler(async (req, res) => {
-  const users = await User.find()
+  const cursor = User.find()
     .select("name email role isActive isEmailVerified subscription createdAt gamify.xp")
     .sort({ createdAt: 1 })
-    .lean();
-  sendCsv(
+    .lean()
+    .cursor();
+  await streamCsv(
     res,
     `decklab-utilisateurs-${new Date().toISOString().slice(0, 10)}.csv`,
     ["Nom", "E-mail", "Rôle", "Actif", "E-mail vérifié", "Offre", "Statut abo", "Fin abo", "XP", "Inscrit le"],
-    users.map((u) => [
+    cursor,
+    (u) => [
       u.name,
       u.email,
       u.role,
@@ -40,7 +54,7 @@ const exportUsers = asyncHandler(async (req, res) => {
       u.subscription?.until ? new Date(u.subscription.until).toISOString().slice(0, 10) : "",
       u.gamify?.xp ?? 0,
       new Date(u.createdAt).toISOString().slice(0, 10),
-    ])
+    ]
   );
 });
 
@@ -48,20 +62,22 @@ const exportUsers = asyncHandler(async (req, res) => {
 // @route   GET /api/admin/export/subscribers.csv
 // @access  Admin
 const exportSubscribers = asyncHandler(async (req, res) => {
-  const subscribers = await NewsletterSubscriber.find()
+  const cursor = NewsletterSubscriber.find()
     .select("email locale source createdAt")
     .sort({ createdAt: 1 })
-    .lean();
-  sendCsv(
+    .lean()
+    .cursor();
+  await streamCsv(
     res,
     `decklab-abonnes-newsletter-${new Date().toISOString().slice(0, 10)}.csv`,
     ["E-mail", "Langue", "Source", "Inscrit le"],
-    subscribers.map((s) => [
+    cursor,
+    (s) => [
       s.email,
       s.locale,
       s.source || "",
       new Date(s.createdAt).toISOString().slice(0, 10),
-    ])
+    ]
   );
 });
 
@@ -69,15 +85,17 @@ const exportSubscribers = asyncHandler(async (req, res) => {
 // @route   GET /api/admin/export/payments.csv
 // @access  Admin
 const exportPayments = asyncHandler(async (req, res) => {
-  const payments = await Payment.find()
+  const cursor = Payment.find()
     .populate("user", "email")
     .sort({ createdAt: 1 })
-    .lean();
-  sendCsv(
+    .lean()
+    .cursor();
+  await streamCsv(
     res,
     `decklab-paiements-${new Date().toISOString().slice(0, 10)}.csv`,
     ["Référence", "Facture", "Client", "Type", "Offre", "Prix EUR", "Montant XPF", "Promo", "Statut", "Sandbox", "Date"],
-    payments.map((p) => [
+    cursor,
+    (p) => [
       p.reference,
       p.invoiceNumber || "",
       p.user?.email || "(compte supprimé)",
@@ -89,7 +107,7 @@ const exportPayments = asyncHandler(async (req, res) => {
       p.status,
       p.sandbox ? "oui" : "non",
       new Date(p.createdAt).toISOString().slice(0, 10),
-    ])
+    ]
   );
 });
 

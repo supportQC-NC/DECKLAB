@@ -65,13 +65,18 @@ export const scoreDjForGig = (gig, venue, user) => {
 };
 
 // Candidats potentiels : DJs actifs avec un profil exploitable.
+// Audit §3.3 : requête bornée (.limit) et .lean() — elle chargeait toute la
+// table des DJs en documents Mongoose à chaque publication d'offre.
 const findCandidates = () =>
   User.find({
     role: "dj",
     isActive: true,
     isEmailVerified: true,
     "profile.musicStyles.0": { $exists: true },
-  }).select("name email profile preferences emailPrefs isProfilePublic");
+  })
+    .select("name email profile preferences emailPrefs isProfilePublic")
+    .limit(1000)
+    .lean();
 
 // Classement pour l'écran pro « DJs suggérés » (profils publics uniquement).
 export const suggestDjsForGig = async (gig, venue, limit = 12) => {

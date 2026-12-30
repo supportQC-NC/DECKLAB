@@ -449,3 +449,72 @@
     }
   }
 }
+
+// ===== Recherche globale + bannière 2FA (DEC-082) =====
+.dl-admin__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 8px 10px;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: $surface;
+
+  svg { color: $muted; flex-shrink: 0; }
+
+  input {
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 0.85rem;
+    min-width: 0;
+
+    &:focus { outline: none; }
+  }
+}
+
+.dl-admin__search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: grid;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: $surface-2;
+  overflow: hidden;
+  box-shadow: 0 14px 40px rgba(6, 4, 11, 0.6);
+
+  button {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    padding: 9px 12px;
+    background: none;
+    border: none;
+    border-bottom: 1px solid $line-soft;
+    color: $text;
+    cursor: pointer;
+
+    &:hover { background: rgba(139, 47, 245, 0.15); }
+
+    strong { font-size: 0.85rem; }
+    span { font-size: 0.72rem; color: $muted; }
+  }
+}
+
+.dl-admin__2fa-banner {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 158, 11, 0.6);
+  background: rgba(245, 158, 11, 0.1);
+  color: #f5b041;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  a { color: #f5d08a; text-decoration: underline; }
+}

@@ -81,6 +81,9 @@ const venueSchema = new mongoose.Schema(
     isPublished: { type: Boolean, default: true },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, // pro contrôlant la fiche
+    // Co-gestionnaires invités par le propriétaire (DEC-083, §7) : comptes pro
+    // supplémentaires habilités à modifier la fiche (5 max).
+    managers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
     // Provenance (IDEA-027) : import de source ouverte autorisée (attribution
     // obligatoire — ODbL pour OpenStreetMap) ou proposition communautaire.
     source: { type: String, enum: ["manual", "osm", "community"], default: "manual" },

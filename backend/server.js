@@ -45,17 +45,59 @@ import sceneRoutes from "./routes/sceneRoutes.js";
 import radioRoutes from "./routes/radioRoutes.js";
 import resourceRoutes from "./routes/resourceRoutes.js";
 import promoRoutes from "./routes/promoRoutes.js";
+import sponsorRoutes from "./routes/sponsorRoutes.js";
+import equipmentRoutes from "./routes/equipmentRoutes.js";
 import embedRoutes from "./routes/embedRoutes.js";
 import { startStemService } from "./services/stemService.js";
 import { startLifecycleScheduler } from "./services/lifecycleService.js";
 import { scheduleLinkCheck } from "./services/linkCheckService.js";
 import { schedulePromoSweep } from "./services/promoReminderService.js";
+import { scheduleBackups } from "./services/backupService.js";
 
 const PORT = process.env.PORT || 5000;
+
+// ===== Démarrage fail-fast (audit 2026-12-30, faille #11) =====
+// Un NODE_ENV mal orthographié ou un secret manquant en production ouvrait
+// silencieusement des brèches (stack traces exposées, cookie sans Secure,
+// CAPTCHA en mode « toujours valide »). On refuse de démarrer plutôt.
+const REQUIRED_IN_PROD = ["JWT_SECRET", "MONGO_URI", "TURNSTILE_SECRET_KEY", "MOBUPAY_WEBHOOK_SECRET"];
+if (process.env.NODE_ENV === "production") {
+  const missing = REQUIRED_IN_PROD.filter((key) => !process.env[key]);
+  if (missing.length) {
+    console.error(`[FATAL] Variables d'environnement manquantes en production : ${missing.join(", ")}`);
+    process.exit(1);
+  }
+} else {
+  REQUIRED_IN_PROD.filter((key) => !process.env[key]).forEach((key) =>
+    console.warn(`[dev] ⚠ ${key} non défini — comportement dégradé possible.`)
+  );
+}
 
 connectDB();
 
 const app = express();
+
+// Derrière un reverse proxy (nginx, Cloudflare…), req.ip doit être l'IP du
+// CLIENT, pas celle du proxy — sinon les rate limiters partagent un seul
+// compteur pour tout le monde (audit, faille #9).
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+
+// ===== En-têtes de sécurité maison (audit, faille #7) — zéro dépendance.
+// frame-ancestors reste ouvert sur /embed (widgets intégrables, IDEA-035).
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-DNS-Prefetch-Control", "off");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)");
+  if (!req.path.startsWith("/embed")) {
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  }
+  if (process.env.NODE_ENV === "production") {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+  next();
+});
 
 // Compression — sauf pour les flux SSE (IDEA-021), que le tampon casserait.
 app.use(
@@ -114,6 +156,8 @@ app.use("/api/scene", sceneRoutes);
 app.use("/api/radio", radioRoutes);
 app.use("/api/resources", resourceRoutes);
 app.use("/api/promo", promoRoutes);
+app.use("/api/sponsor", sponsorRoutes);
+app.use("/api/equipment", equipmentRoutes);
 // Widgets embarquables (IDEA-035) — pages HTML autonomes, intégrables en iframe.
 app.use("/embed", embedRoutes);
 
@@ -187,7 +231,19 @@ if (process.env.NODE_ENV === "production") {
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+// ===== Robustesse process (audit 2026-12-30, §4.4) =====
+// Les échecs silencieux disparaissaient ; un crash laissait des requêtes en
+// l'air. On journalise les rejets non gérés, et SIGTERM/SIGINT ferment le
+// serveur proprement (requêtes en cours terminées, puis sortie).
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
+process.on("uncaughtException", (error) => {
+  console.error("[uncaughtException]", error);
+  process.exit(1); // état inconnu : mieux vaut redémarrer que continuer corrompu
+});
+
+const server = app.listen(PORT, () => {
   console.log(`🚀 DeckLab server is running on http://localhost:${PORT}`);
   // Rappels et expirations d'abonnements (DEC-028).
   startSubscriptionScheduler();
@@ -197,4 +253,14 @@ app.listen(PORT, () => {
   startLifecycleScheduler();
   scheduleLinkCheck(); // Ressources : vérification hebdomadaire des liens (DEC-078)
   schedulePromoSweep(); // Promo Studio : relances dues + rappels de relevé (DEC-081)
+  scheduleBackups(); // Sauvegarde quotidienne si BACKUP_ENABLED=true (DEC-083)
 });
+
+// Arrêt propre : les requêtes en cours se terminent, puis on sort.
+const shutdown = (signal) => {
+  console.log(`[${signal}] arrêt du serveur DeckLab…`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10000).unref(); // garde-fou 10 s
+};
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

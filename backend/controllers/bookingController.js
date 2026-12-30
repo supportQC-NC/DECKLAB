@@ -48,13 +48,43 @@ const getGigs = asyncHandler(async (req, res) => {
     .limit(PAGE_SIZE);
 
   // Compteur public « soirées sauvées » (IDEA-032) : candidatures ACCEPTÉES
-  // sur des offres SOS — données réelles uniquement.
-  const sosGigIds = await Gig.find({ isSos: true }).distinct("_id");
-  const sosSaved = sosGigIds.length
-    ? await Application.countDocuments({ gig: { $in: sosGigIds }, status: "accepted" })
-    : 0;
+  // sur des offres SOS — données réelles uniquement. Mis en CACHE 5 min
+  // (audit §3.1) : ce scan tournait à CHAQUE affichage de la liste publique.
+  const { cached } = await import("../utils/ttlCache.js");
+  const sosSaved = await cached("gigs:sosSaved", 5 * 60 * 1000, async () => {
+    const sosGigIds = await Gig.find({ isSos: true }).distinct("_id");
+    return sosGigIds.length
+      ? await Application.countDocuments({ gig: { $in: sosGigIds }, status: "accepted" })
+      : 0;
+  });
 
-  res.json({ gigs, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total, sosSaved });
+  // Offres promues (§8, DEC-084) : badge « Sponsorisé » explicite — aucune
+  // influence sur quoi que ce soit d'autre que le placement.
+  let sponsoredGigIds = new Set();
+  if (gigs.length) {
+    const { default: SponsoredCampaign } = await import("../models/SponsoredCampaignModel.js");
+    const activeCampaigns = await SponsoredCampaign.find({
+      gig: { $in: gigs.map((g) => g._id) },
+      placement: "gig",
+      status: "active",
+      endAt: { $gt: new Date() },
+    })
+      .select("gig")
+      .lean();
+    sponsoredGigIds = new Set(activeCampaigns.map((c) => String(c.gig)));
+    if (activeCampaigns.length) {
+      SponsoredCampaign.updateMany(
+        { _id: { $in: activeCampaigns.map((c) => c._id) } },
+        { $inc: { "stats.impressions": 1 } }
+      ).catch(() => {});
+    }
+  }
+  const withFlags = gigs.map((gig) => ({
+    ...gig.toObject(),
+    sponsored: sponsoredGigIds.has(String(gig._id)) || undefined,
+  }));
+
+  res.json({ gigs: withFlags, page, pages: Math.ceil(total / PAGE_SIZE) || 1, total, sosSaved });
 });
 
 // @desc    Détail d'une offre
@@ -217,7 +247,6 @@ const createGig = asyncHandler(async (req, res) => {
 const alertSosDjs = async (gig, venue) => {
   if (!venue.city) return;
   const { default: User } = await import("../models/UserModel.js");
-  const { notify } = await import("../services/notificationService.js");
   const cityRx = new RegExp(
     `^${String(venue.city).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
     "i"
@@ -228,29 +257,32 @@ const alertSosDjs = async (gig, venue) => {
     "profile.city": cityRx,
   })
     .select("_id")
-    .limit(500);
-  for (const dj of djs) {
-    await notify(dj._id, {
-      type: "gig",
-      title: `🆘 SOS remplacement ${venue.city} : ${gig.title} — ${new Date(gig.date).toLocaleDateString("fr-FR")}${gig.budget ? ` · ${gig.budget} €` : ""}. Premier arrivé, premier servi !`,
-      link: `/booking/${gig._id}`,
-    });
-  }
+    .limit(500)
+    .lean();
+  // Audit §3.2 : une seule écriture en masse au lieu de 500 créations série.
+  const { notifyBulk } = await import("../services/notificationService.js");
+  await notifyBulk(djs.map((dj) => dj._id), {
+    type: "gig",
+    title: `🆘 SOS remplacement ${venue.city} : ${gig.title} — ${new Date(gig.date).toLocaleDateString("fr-FR")}${gig.budget ? ` · ${gig.budget} €` : ""}. Premier arrivé, premier servi !`,
+    link: `/booking/${gig._id}`,
+  });
 };
 
 // Alerte les utilisateurs dont une recherche sauvegardée correspond à la
 // nouvelle offre (texte dans le titre, style, niveau) — IDEA-046.
 const alertSavedSearches = async (gig, venue) => {
   const { default: User } = await import("../models/UserModel.js");
-  const { notify } = await import("../services/notificationService.js");
   const users = await User.find({
     "savedGigSearches.0": { $exists: true },
     isActive: { $ne: false },
   })
     .select("savedGigSearches")
-    .limit(2000);
+    .limit(2000)
+    .lean();
   const title = gig.title.toLowerCase();
   const styles = (gig.musicStyles || []).map((s) => s.toLowerCase());
+  // Audit §3.2 : on collecte les correspondances puis UNE écriture en masse.
+  const matchedIds = [];
   for (const user of users) {
     const matches = user.savedGigSearches.some((saved) => {
       const searchOk = !saved.search || title.includes(saved.search.toLowerCase());
@@ -260,13 +292,15 @@ const alertSavedSearches = async (gig, venue) => {
       return searchOk && styleOk && levelOk;
     });
     if (matches) {
-      await notify(user._id, {
-        type: "gig",
-        title: `🔔 Nouvelle offre correspondant à votre recherche : ${gig.title} (${venue.city})`,
-        link: `/booking/${gig._id}`,
-      });
+      matchedIds.push(user._id);
     }
   }
+  const { notifyBulk } = await import("../services/notificationService.js");
+  await notifyBulk(matchedIds, {
+    type: "gig",
+    title: `🔔 Nouvelle offre correspondant à votre recherche : ${gig.title} (${venue.city})`,
+    link: `/booking/${gig._id}`,
+  });
 };
 
 // @desc    Mes recherches sauvegardées / en sauvegarder une / en retirer une
@@ -428,6 +462,29 @@ const getAdminGigs = asyncHandler(async (req, res) => {
     .sort({ createdAt: -1 })
     .limit(200);
   res.json(gigs);
+});
+
+// @desc    Fermer une offre (modération — DEC-085)
+// @route   PUT /api/admin/gigs/:id/close
+// @access  Admin
+const closeGig = asyncHandler(async (req, res) => {
+  const gig = await Gig.findById(req.params.id);
+  if (!gig) {
+    res.status(404);
+    throw new Error("Offre introuvable");
+  }
+  if (gig.status === "closed") {
+    res.status(400);
+    throw new Error("Offre déjà fermée");
+  }
+  gig.status = "closed";
+  await gig.save();
+  await logAdminAction(req.user, "gig.close", {
+    targetType: "Gig",
+    targetId: gig._id,
+    details: { title: gig.title },
+  });
+  res.json({ message: "Offre fermée", gig });
 });
 
 // @desc    Supprimer une offre (et ses candidatures)
@@ -670,6 +727,7 @@ export {
   getGigApplications,
   handleApplication,
   getAdminGigs,
+  closeGig,
   deleteGig,
   getSavedSearches,
   saveSearch,

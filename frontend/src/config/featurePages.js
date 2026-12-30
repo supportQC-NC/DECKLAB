@@ -10,6 +10,7 @@ import {
   RiSparkling2Line,
   RiMapPin2Line,
   RiCalendarEventLine,
+  RiSoundModuleLine,
 } from "react-icons/ri";
 
 const FEATURE_PAGES = {
@@ -20,6 +21,7 @@ const FEATURE_PAGES = {
   setbuilder: { Icon: RiSparkling2Line, accent: "magenta", link: "/set-builder" },
   map: { Icon: RiMapPin2Line, accent: "cyan", link: "/map" },
   booking: { Icon: RiCalendarEventLine, accent: "violet", link: "/booking" },
+  equipment: { Icon: RiSoundModuleLine, accent: "cyan", link: "/equipment" }, // §4.7 (DEC-085)
 };
 
 export const FEATURE_KEYS = Object.keys(FEATURE_PAGES);

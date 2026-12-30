@@ -48,6 +48,8 @@ const GlobalSearch = () => {
   const [debounced, setDebounced] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
+  const triggerRef = useRef(null);
+  const panelRef = useRef(null);
 
   // Ctrl+K / Cmd+K ouvre, Échap ferme.
   useEffect(() => {
@@ -68,8 +70,27 @@ const GlobalSearch = () => {
       setQuery("");
       setDebounced("");
       setActive(0);
+      // A11y : le focus revient au bouton déclencheur à la fermeture.
+      triggerRef.current?.focus();
     }
   }, [open]);
+
+  // Piège à focus (a11y) : Tab/Shift+Tab cyclent à l'intérieur de la palette,
+  // le reste de la page est inaccessible au clavier tant qu'elle est ouverte.
+  const trapFocus = (e) => {
+    if (e.key !== "Tab" || !panelRef.current) return;
+    const focusables = panelRef.current.querySelectorAll("input, button");
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   // Saisie débouncée (250 ms) avant l'appel serveur.
   useEffect(() => {
@@ -148,6 +169,7 @@ const GlobalSearch = () => {
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         className="dl-bell"
         aria-label={t("search.open")}
@@ -158,8 +180,15 @@ const GlobalSearch = () => {
       </button>
 
       {open && (
-        <div className="dl-gsearch" role="dialog" aria-modal="true" onClick={() => setOpen(false)}>
-          <div className="dl-gsearch__panel" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="dl-gsearch"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("search.placeholder")}
+          onClick={() => setOpen(false)}
+          onKeyDown={trapFocus}
+        >
+          <div ref={panelRef} className="dl-gsearch__panel" onClick={(e) => e.stopPropagation()}>
             <div className="dl-gsearch__bar">
               <RiSearchLine aria-hidden="true" />
               <input
@@ -173,7 +202,7 @@ const GlobalSearch = () => {
                 }}
                 onKeyDown={onInputKey}
               />
-              <button type="button" aria-label={t("party.host.banCancel")} onClick={() => setOpen(false)}>
+              <button type="button" aria-label={t("search.close")} onClick={() => setOpen(false)}>
                 <RiCloseLine />
               </button>
             </div>

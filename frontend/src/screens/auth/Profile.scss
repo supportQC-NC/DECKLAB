@@ -151,3 +151,54 @@
     }
   }
 }
+
+// ===== Photos de presse EPK (DEC-081) =====
+.dl-profile__press {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dl-profile__press-item {
+  position: relative;
+
+  img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid $line;
+  }
+
+  button {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.7rem;
+    cursor: pointer;
+  }
+}
+
+.dl-profile__press-add {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px dashed $line;
+  border-radius: 10px;
+  color: $muted;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $violet;
+    color: $text;
+  }
+}

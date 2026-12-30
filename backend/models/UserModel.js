@@ -82,6 +82,16 @@ const userSchema = new mongoose.Schema(
     emailPrefs: {
       lifecycle: { type: Boolean, default: true },
       gigAlerts: { type: Boolean, default: true }, // alertes d'offres (DEC-046)
+      promoWeekly: { type: Boolean, default: true }, // rapport hebdo Promo Studio (DEC-081)
+    },
+    // Préférences push web par catégorie (DEC-083) : tout activé par défaut,
+    // l'in-app n'est jamais filtré (seul le push natif l'est).
+    pushPrefs: {
+      booking: { type: Boolean, default: true }, // offres, candidatures, SOS
+      messages: { type: Boolean, default: true },
+      community: { type: Boolean, default: true }, // amis, fil, gamification
+      promo: { type: Boolean, default: true }, // relances et rappels Promo Studio
+      system: { type: Boolean, default: true }, // abonnement, modération, ressources
     },
     // Abonnement courant (MobuPay — DEC-027)
     subscription: {
@@ -162,6 +172,9 @@ const userSchema = new mongoose.Schema(
       },
       demoMixes: [{ type: String, trim: true }], // liens
       videos: [{ type: String, trim: true }],
+      // Photos de presse HD (DEC-081, itération 6) : affichées sur l'EPK —
+      // 2 maximum, uploadées via /api/users/profile/press-photos.
+      pressPhotos: [{ type: String, trim: true }],
       references: { type: String, trim: true, maxlength: 1000 },
       willTravel: { type: Boolean, default: false }, // mobilité internationale
       // Personnalisation de la page DJ (IDEA-029) — réservée aux abonnements
@@ -210,6 +223,12 @@ userSchema.methods.getResetPasswordToken = function () {
   this.resetPasswordExpire = Date.now() + 60 * 60 * 1000; // 1 h
   return rawToken;
 };
+
+// Index chauds (audit 2026-12-30) : balayages d'abonnements (toutes les 6 h),
+// matching DJ, annuaire public, répartition par rôle.
+userSchema.index({ "subscription.status": 1, "subscription.until": 1 });
+userSchema.index({ role: 1, isActive: 1, isEmailVerified: 1 });
+userSchema.index({ isProfilePublic: 1, "profile.city": 1 });
 
 const User = mongoose.model("User", userSchema);
 export default User;

@@ -13,6 +13,7 @@ import {
   useGetBlogArchivesQuery,
 } from "../../slices/blogApiSlice";
 import { useSubscribeNewsletterMutation } from "../../slices/newsletterApiSlice";
+import { useGetNewsSponsorsQuery } from "../../slices/sponsorApiSlice";
 import "./Blog.scss";
 
 const BlogScreen = () => {
@@ -88,6 +89,8 @@ const BlogScreen = () => {
   const articles = data?.articles || [];
   const une = isFrontPage ? articles[0] : null;
   const briefs = isFrontPage ? articles.slice(1, 3) : [];
+  // Encarts sponsorisés (§8, DEC-084) : en une seulement, toujours badgés.
+  const { data: sponsors } = useGetNewsSponsorsQuery(undefined, { skip: !isFrontPage });
   const rest = isFrontPage ? articles.slice(3) : articles;
 
   const kicker = (article) =>
@@ -255,6 +258,26 @@ const BlogScreen = () => {
               </div>
             )}
           </aside>
+        </section>
+      )}
+
+      {/* ===== Encarts sponsorisés (§8, DEC-084) — TOUJOURS badgés ===== */}
+      {isFrontPage && sponsors?.length > 0 && (
+        <section className="dl-blog__sponsors">
+          {sponsors.map((item) => (
+            <Link
+              key={item.id}
+              to={`/map?venue=${item.venue._id}`}
+              className="dl-blog__sponsor-card"
+            >
+              <em className="dl-pill dl-pill--sponsored">{t("map.sponsored")}</em>
+              {item.venue.coverPhoto && <img src={item.venue.coverPhoto} alt="" loading="lazy" />}
+              <strong>{item.venue.name}</strong>
+              <span>
+                {t(`venues.types.${item.venue.type}`)} · {item.venue.city}, {item.venue.country}
+              </span>
+            </Link>
+          ))}
         </section>
       )}
 

@@ -57,6 +57,14 @@ const STATIC_META = {
     title: "Offres et tarifs | DeckLab",
     desc: "Offres DJ et établissements : commencez gratuitement, débloquez tout avec DJ Plus ou DJ Pro — jusqu'à 2 mois offerts en payant à l'année.",
   },
+  "/equipment": {
+    title: "DJ Equipment — base de données du matériel DJ | DeckLab",
+    desc: "Contrôleurs, platines, tables de mixage, enceintes et logiciels DJ : specs vérifiées, documentation officielle, prix indicatifs et conseils par niveau.",
+  },
+  "/resources": {
+    title: "Ressources DJ — la bibliothèque de liens triés | DeckLab",
+    desc: "Acapellas, samples, record pools, outils de production : les meilleures ressources du web pour DJs, vérifiées et classées par thèmes.",
+  },
 };
 
 // Pages détaillées des modules (DEC-075) — « En savoir plus » de l'accueil.
@@ -68,6 +76,7 @@ const FEATURE_META = {
   setbuilder: ["AI Set Builder — des sets construits par l'IA", "Décrivez votre soirée : tracklist cohérente, compatibilité harmonique, progression d'énergie et transitions suggérées."],
   map: ["DJ Map — la carte 3D des lieux qui engagent des DJs", "Clubs, bars, rooftops, festivals en 3D immersive : matériel en cabine, recrutements actifs et avis de DJs."],
   booking: ["DJ Booking — de vraies offres, vos candidatures, votre agenda", "Résidences, soirées, SOS de dernière minute, open decks : candidatez avec votre profil pro, seul ou en crew."],
+  equipment: ["DJ Equipment — le matériel DJ décrypté", "Contrôleurs, platines, mixers, logiciels : specs vérifiées, documentation officielle et conseils par niveau pour bien s'équiper."],
 };
 
 // Métadonnées pour une route publique donnée (null = défaut).
@@ -102,6 +111,22 @@ export const metaForPath = async (path) => {
       };
     }
   }
+  // Fiches matériel (§4.7, DEC-085) — pages SEO du module DJ Equipment.
+  match = clean.match(/^\/equipment\/([a-z0-9-]+)$/);
+  if (match) {
+    const { default: Equipment } = await import("../models/EquipmentModel.js");
+    const item = await Equipment.findOne({ slug: match[1], published: true })
+      .select("name brand description photo")
+      .lean();
+    if (item) {
+      return {
+        title: `${item.brand} ${item.name} — specs, docs et avis DJ | ${SITE_NAME}`,
+        desc: (item.description || "").replace(/[*_#]/g, "").slice(0, 200) || DEFAULT_DESC,
+        image: item.photo,
+      };
+    }
+  }
+
   // Pages modules « En savoir plus » (DEC-075).
   match = clean.match(/^\/features\/([a-z]+)$/);
   if (match && FEATURE_META[match[1]]) {
@@ -174,7 +199,8 @@ export const injectMeta = (html, meta, requestUrl) => {
 
 // sitemap.xml généré depuis la base (pages publiques réelles).
 export const buildSitemap = async (origin) => {
-  const [articles, courses, djs, venues] = await Promise.all([
+  const { default: Equipment } = await import("../models/EquipmentModel.js");
+  const [articles, courses, djs, venues, equipment] = await Promise.all([
     Article.find({ status: "published" }).select("slug updatedAt").lean(),
     Course.find({ status: "published" }).select("slug updatedAt").lean(),
     User.find({ isProfilePublic: true, isActive: { $ne: false } })
@@ -182,6 +208,7 @@ export const buildSitemap = async (origin) => {
       .limit(2000)
       .lean(),
     Venue.find({ isPublished: true }).select("_id updatedAt").limit(5000).lean(),
+    Equipment.find({ published: true }).select("slug updatedAt").limit(1000).lean(),
   ]);
 
   // Pages villes (IDEA-053) : une URL par ville couverte.
@@ -196,6 +223,7 @@ export const buildSitemap = async (origin) => {
     ...Object.keys(FEATURE_META).map((key) => ({ loc: `/features/${key}` })),
     ...articles.map((a) => ({ loc: `/blog/${a.slug}`, lastmod: a.updatedAt })),
     ...courses.map((c) => ({ loc: `/academy/${c.slug}`, lastmod: c.updatedAt })),
+    ...equipment.map((e) => ({ loc: `/equipment/${e.slug}`, lastmod: e.updatedAt })),
     ...djs.map((d) => ({ loc: `/dj/${d._id}`, lastmod: d.updatedAt })),
     ...venues.map((v) => ({ loc: `/map?venue=${v._id}`, lastmod: v.updatedAt })),
     ...cities.map((c) => ({

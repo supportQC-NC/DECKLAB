@@ -29,6 +29,10 @@ const gigSchema = new mongoose.Schema(
 );
 
 gigSchema.index({ status: 1, date: 1 });
+// Index chauds (audit 2026-12-30) : avis par lieu, agenda pro, compteur SOS.
+gigSchema.index({ venue: 1, status: 1 });
+gigSchema.index({ createdBy: 1, date: -1 });
+gigSchema.index({ isSos: 1, status: 1 });
 
 const Gig = mongoose.model("Gig", gigSchema);
 export default Gig;

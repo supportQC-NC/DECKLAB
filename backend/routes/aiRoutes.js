@@ -1,8 +1,25 @@
 import express from "express";
-import { setBuilder, mixReport, coach, improveBio } from "../controllers/aiController.js";
+import {
+  setBuilder,
+  mixReport,
+  coach,
+  improveBio,
+  mashupFinder,
+} from "../controllers/aiController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
+
+// Gate DJ Pro (même logique que Promo Studio, message dédié) — DEC-084.
+const requireDjPro = (req, res, next) => {
+  const user = req.user;
+  const ok =
+    ["admin", "superadmin"].includes(user.role) ||
+    (user.subscription?.status === "active" && user.subscription?.plan === "dj_pro");
+  if (ok) return next();
+  res.status(403);
+  throw new Error("Le Mashup Finder est réservé à l'offre DJ Pro.");
+};
 
 router.use(protect);
 
@@ -12,5 +29,7 @@ router.post("/set-builder", setBuilder);
 router.post("/mix-report", mixReport);
 router.post("/coach", coach);
 router.post("/bio", improveBio);
+// Mashup Finder (§4.5, DEC-084) : réservé DJ Pro/admin (même gate que Promo).
+router.post("/mashup", requireDjPro, mashupFinder);
 
 export default router;

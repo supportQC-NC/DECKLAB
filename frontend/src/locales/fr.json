@@ -15,7 +15,71 @@
     "pricing": "Offres",
     "blog": "Blog",
     "resources": "Ressources",
+    "equipment": "Matériel",
     "promo": "Promo Studio"
+  },
+  "equipment": {
+    "title": "DJ Equipment",
+    "subtitle": "La base de données du matériel DJ : contrôleurs, platines, tables de mixage, logiciels — specs, documentation officielle et conseils par niveau.",
+    "searchPh": "Rechercher (nom, marque)…",
+    "category": "Catégorie",
+    "allCategories": "Toutes les catégories",
+    "brand": "Marque",
+    "allBrands": "Toutes les marques",
+    "empty": "Aucun matériel ne correspond à ces filtres.",
+    "disclaimer": "Prix indicatifs constatés, non contractuels. Les liens pointent vers les pages et documentations officielles des constructeurs.",
+    "back": "Retour au catalogue",
+    "specs": "Caractéristiques",
+    "official": "Page officielle",
+    "docs": "Documentation",
+    "related": "Dans la même catégorie",
+    "priceAbout": "≈ {{price}} € constaté",
+    "categories": {
+      "controller": "Contrôleur DJ",
+      "turntable": "Platine",
+      "mixer": "Table de mixage",
+      "speakers": "Enceintes",
+      "software": "Logiciel DJ",
+      "computer": "Ordinateur",
+      "accessory": "Accessoire"
+    },
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Confirmé",
+      "pro": "Professionnel"
+    },
+    "reviews": {
+      "title": "Avis de la communauté",
+      "count": "{{count}} avis",
+      "write": "✍️ Donner mon avis",
+      "editMine": "✏️ Modifier mon avis",
+      "rating": "Note",
+      "owned": "Je possède cette machine",
+      "owner": "Propriétaire",
+      "commentPh": "Votre expérience réelle avec ce matériel (20 caractères minimum)…",
+      "publish": "Publier",
+      "remove": "Retirer",
+      "removePrompt": "Raison du retrait (journaux admin) :",
+      "loginFirst": "Connectez-vous pour donner votre avis.",
+      "empty": "Aucun avis pour le moment — soyez le premier."
+    }
+  },
+  "mashup": {
+    "title": "Mashup Finder",
+    "teaser": "L'IA repère les paires acapella × instrumental compatibles dans VOTRE bibliothèque (harmonie Camelot + BPM) et vous donne le plan de construction. Réservé à l'offre DJ Pro.",
+    "teaser1": "Compatibilité harmonique et rythmique calculée paire par paire, avec score",
+    "teaser2": "Transposition et alignement de tempo chiffrés (pitch, time-stretch)",
+    "teaser3": "Plan de construction : où poser la voix, montée vocale, drop",
+    "hint": "Collez vos morceaux (un par ligne) — l'IA ne propose QUE des paires issues de votre liste, elle n'invente aucun titre.",
+    "format": "Format : titre ; BPM ; clé Camelot ; type (acapella / instrumental / full — optionnel). L'analyseur de bibliothèque peut pré-remplir cette liste.",
+    "goal": "Objectif (optionnel)",
+    "goalPh": "ex. une montée vocale house pour mon set de clôture",
+    "search": "Trouver les mashups",
+    "searching": "Analyse des compatibilités…",
+    "none": "Aucune paire réellement compatible dans cette liste — ajoutez des acapellas ou élargissez les clés.",
+    "keyWork": "Harmonie :",
+    "bpmWork": "Tempo :",
+    "structure": "Construction :"
   },
   "hero": {
     "eyebrow": "Plateforme internationale pour DJs",
@@ -66,7 +130,8 @@
         "discovery": "Packs, acapellas et téléchargements officiels, réunis au même endroit.",
         "setbuilder": "L'IA qui construit des sets qui montent, morceau après morceau.",
         "map": "La carte mondiale des clubs et des lieux qui engagent des DJs.",
-        "booking": "Les offres des établissements, tes candidatures, ton agenda."
+        "booking": "Les offres des établissements, tes candidatures, ton agenda.",
+        "equipment": "Le matériel DJ décrypté : specs, docs officielles, conseils par niveau."
       }
     },
     "trial": {
@@ -158,6 +223,17 @@
         "Candidatures et messagerie professionnelle",
         "Calendrier des prestations",
         "Historique des collaborations"
+      ]
+    },
+    "equipment": {
+      "title": "DJ Equipment",
+      "desc": "La base de données du matériel DJ : contrôleurs, platines, tables de mixage, enceintes et logiciels — specs vérifiées, documentation officielle et conseils par niveau pour s'équiper sans se tromper.",
+      "features": [
+        "7 catégories : contrôleurs, platines, mixers, enceintes, logiciels, ordinateurs, accessoires",
+        "Specs vérifiées sur les pages constructeurs",
+        "Liens vers la documentation officielle",
+        "Prix indicatifs constatés",
+        "Niveau conseillé : débutant, confirmé, pro"
       ]
     }
   },
@@ -446,6 +522,40 @@
       "buttonLabelPrompt": "Texte du bouton :"
     }
   },
+  "dash": {
+    "title": "Mon espace",
+    "headerLink": "Mon espace",
+    "hello": "Salut {{name}} 👋",
+    "subtitle": "Votre tableau de bord personnel : dates, candidatures, crédits et progression.",
+    "upcoming": "Prochaines dates",
+    "noUpcoming": "Aucune date confirmée à venir.",
+    "calendar": "Voir mon calendrier",
+    "booking": "Candidatures",
+    "pendingApps": "candidature(s) en attente de réponse",
+    "findGigs": "Trouver des dates",
+    "credits": "Crédits IA",
+    "creditsReset": "Prochain rechargement le {{date}}",
+    "useAi": "Utiliser l'IA",
+    "academy": "Academy",
+    "certified": "Formation certifiée !",
+    "lessonsDone": "{{done}} / {{total}} leçons terminées",
+    "resume": "Reprendre la formation",
+    "noCourse": "Aucune formation commencée pour le moment.",
+    "browseCourses": "Découvrir les formations",
+    "followUpsDue": "{{count}} relance(s) à envoyer",
+    "promoOk": "Tout est à jour · {{count}} réseau(x) suivi(s)",
+    "openPromo": "Ouvrir Promo Studio",
+    "promoTeaser": "Démarchez labels et médias avec l'IA — réservé à l'offre DJ Pro.",
+    "proGigs": "Mes offres pro ({{count}} ouverte(s))",
+    "push": {
+      "title": "Notifications push",
+      "desc": "Recevez les réponses à vos candidatures, messages et rappels directement sur cet appareil.",
+      "enable": "Activer les notifications",
+      "notConfigured": "Les notifications push ne sont pas encore configurées sur ce serveur.",
+      "unsupported": "Ce navigateur ne prend pas en charge les notifications push.",
+      "denied": "Permission refusée par le navigateur."
+    }
+  },
   "admin": {
     "title": "Administration",
     "loading": "Chargement…",
@@ -466,7 +576,11 @@
       "newsletter": "Newsletter",
       "contests": "Concours",
       "resources": "Ressources",
-      "promo": "Promo Studio"
+      "promo": "Promo Studio",
+      "sponsor": "Campagnes",
+      "equipment": "Matériel DJ",
+      "gigs": "Offres",
+      "health": "Santé système"
     },
     "navGroups": {
       "pilot": "Pilotage",
@@ -474,6 +588,84 @@
       "community": "Communauté",
       "business": "Business",
       "system": "Système"
+    },
+    "search": {
+      "placeholder": "Recherche admin…"
+    },
+    "gigs": {
+      "title": "Offres de prestations",
+      "hint": "Toutes les offres publiées par les établissements (PHASE 3). Fermer retire l'offre des résultats ; supprimer efface aussi ses candidatures.",
+      "all": "Tous les statuts",
+      "open": "Ouverte",
+      "closed": "Fermée",
+      "gig": "Offre",
+      "by": "Publiée par",
+      "date": "Date",
+      "close": "Fermer",
+      "empty": "Aucune offre.",
+      "confirmDelete": "Supprimer l'offre « {{title}} » et toutes ses candidatures ? Action irréversible."
+    },
+    "equipment": {
+      "title": "Matériel DJ",
+      "hint": "Base de données publique du matériel (§4.7) : chaque fiche est une page SEO. Ne publiez que des specs vérifiées sur les pages constructeurs.",
+      "create": "Nouvelle fiche",
+      "name": "Nom du produit",
+      "brand": "Marque",
+      "price": "Prix indicatif (€)",
+      "description": "Description (markdown autorisé)",
+      "specsPh": "Caractéristiques — une par ligne, format « Libellé : valeur » (ex. Voies : 4)",
+      "photo": "Photo (/uploads/… ou URL presse officielle)",
+      "officialUrl": "Page produit officielle (https://…)",
+      "docUrl": "Documentation / manuel officiel (https://…)",
+      "published": "Publiée (visible dans le catalogue)",
+      "online": "En ligne",
+      "draft": "Brouillon",
+      "empty": "Aucune fiche — créez-en une ou lancez npm run equipment:seed.",
+      "confirmDelete": "Supprimer la fiche « {{name}} » ?",
+      "seedHint": "Catalogue de départ : npm run equipment:seed (14 références réelles, relançable)."
+    },
+    "sponsor": {
+      "title": "Campagnes sponsorisées",
+      "hint": "Mises en avant payantes des établissements (§8). Le paiement n'influence jamais les avis, la note ou la vérification d'une fiche.",
+      "active": "Actives",
+      "total": "Total campagnes",
+      "revenue": "Revenus encaissés",
+      "empty": "Aucune campagne pour le moment.",
+      "cancel": "Annuler",
+      "cancelPrompt": "Raison de l'annulation (visible dans les journaux admin) :",
+      "priceHint": "Tarif configurable dans Paramètres : clé sponsor.pricePerDayEur (défaut 2 €/jour)."
+    },
+    "twoFaBanner": "La double authentification (2FA) n'est pas activée sur ce compte administrateur. Elle est fortement recommandée.",
+    "twoFaLink": "Activer dans mon profil →",
+    "health": {
+      "hint": "État de la base, des secrets d'environnement et des balayages planifiés. Actualisé toutes les 30 secondes.",
+      "uptime": "Uptime serveur",
+      "memory": "Mémoire",
+      "secrets": "Secrets & services",
+      "sweeps": "Balayages planifiés",
+      "linkCheck": "Vérification des liens (Ressources)",
+      "promoSweep": "Balayage Promo (relances, rappels, rapports)",
+      "notYet": "Pas encore exécuté depuis le démarrage.",
+      "refresh": "Actualiser",
+      "audioTools": "Chaîne audio locale (stems, conversions)",
+      "audioMissingPython": "venv absent — voir backend/python (Demucs indisponible)",
+      "audioMissingFfmpeg": "FFmpeg introuvable dans le PATH",
+      "backup": "Sauvegarde MongoDB quotidienne",
+      "backupOff": "Désactivée — mettez BACKUP_ENABLED=true dans le .env.",
+      "backupHint": "Sauvegarde MongoDB : npm run db:backup (dossier backups/).",
+      "keys": {
+        "JWT_SECRET": "Sessions et jetons d'authentification",
+        "CLAUDE_KEY": "Modules IA (Set Builder, Coach, Promo)",
+        "SMTP_HOST": "Envoi d'e-mails (vérification, newsletter)",
+        "TURNSTILE_SECRET_KEY": "Anti-bot Cloudflare (inscription)",
+        "MOBUPAY_WEBHOOK_SECRET": "Signature des webhooks de paiement",
+        "MAPBOX_TOKEN": "Cartographie DJ Map",
+        "YOUTUBE_API_KEY": "Suivi des chaînes YouTube (Promo)",
+        "PROMO_SMTP_KEY": "Chiffrement des SMTP personnels (Promo)",
+        "DNS_SERVERS": "Résolveurs DNS forcés (SRV Atlas)",
+        "VAPID_PUBLIC_KEY": "Notifications push web (clé publique)",
+        "VAPID_PRIVATE_KEY": "Notifications push web (clé privée)"
+      }
     },
     "dash": {
       "signupsTrend": "Inscriptions (8 sem.)",
@@ -640,6 +832,42 @@
       "approved": "Approuvée",
       "rejected": "Rejetée"
     },
+    "sponsor": {
+      "button": "Sponsoriser",
+      "title": "Sponsoriser « {{name}} »",
+      "hint": "Votre fiche apparaît en tête des résultats de la carte avec un badge « Sponsorisé », pendant la durée choisie. Paiement sécurisé MobuPay.",
+      "option": "{{days}} jours — {{price}} €",
+      "rules": "La mise en avant est toujours clairement identifiée. Elle n'influence jamais les avis, la note ou le statut de vérification de la fiche.",
+      "myCampaigns": "Mes campagnes sponsorisées",
+      "placement": "Emplacement",
+      "placements": {
+        "map": "Carte & résultats",
+        "news": "Encart actualités (blog)",
+        "gig": "Promotion d'une offre"
+      },
+      "pickGig": "Choisir l'offre à promouvoir…",
+      "noOpenGigs": "Aucune offre ouverte sur cette fiche — publiez-en une d'abord.",
+      "period": "Période",
+      "status": "Statut",
+      "stats": "Performance",
+      "daysLabel": "{{days}} jours",
+      "statLine": "{{impressions}} impressions · {{clicks}} clics",
+      "statuses": {
+        "pending": "Paiement en attente",
+        "active": "Active",
+        "ended": "Terminée",
+        "cancelled": "Annulée"
+      }
+    },
+    "managers": {
+      "button": "Équipe",
+      "title": "Co-gestionnaires de « {{name}} »",
+      "hint": "Invitez d'autres comptes professionnels à gérer cette fiche (5 max). Seul le propriétaire peut inviter ou retirer.",
+      "added": "Co-gestionnaire ajouté.",
+      "remove": "Retirer",
+      "emailPh": "E-mail du compte pro à inviter",
+      "invite": "Inviter"
+    },
     "form": {
       "name": "Nom de l'établissement",
       "description": "Description",
@@ -791,6 +1019,7 @@
     "results": "{{count}} établissement(s) dans la zone",
     "empty": "Aucun établissement dans cette zone — déplacez la carte ou élargissez les filtres.",
     "hiring": "Recrute",
+    "sponsored": "Sponsorisé",
     "styles": "Styles recherchés",
     "venueNotFound": "Fiche introuvable ou dépubliée.",
     "noToken": "Carte indisponible : token Mapbox manquant côté serveur.",
@@ -1048,6 +1277,17 @@
       "gearFlat": "Forfait matériel",
       "nightPct": "Majoration nuit (%)",
       "holidayPct": "Majoration férié (%)",
+      "taxPct": "Taxe TVA/TGC (%)",
+      "tax": "Taxe ({{pct}} %)",
+      "totalHt": "Total HT",
+      "totalTtc": "Total TTC",
+      "recommended": "💡 Cachet conseillé",
+      "recommendedTtc": "💡 Cachet conseillé (TTC, taxe incluse)",
+      "floor": "Plancher",
+      "floorHint": "Ne descendez pas en dessous (−10 %) — vous travailleriez à perte.",
+      "ceiling": "Haut de fourchette",
+      "ceilingHint": "Si forte demande : date courue, courte échéance, exclusivité (+15 %).",
+      "detailTitle": "Détail du calcul",
       "base": "Base (set + préparation)",
       "surcharge": "Majorations",
       "travel": "Déplacement",
@@ -1371,6 +1611,33 @@
       "s3t": "Joue, co-signe, recommence",
       "s3": "Date acceptée → agenda + iCal ; soirée jouée → fiche co-signée sur ton profil.",
       "ctaTitle": "Ta prochaine date est peut-être déjà publiée."
+    },
+    "equipment": {
+      "tagline": "Le matériel DJ décrypté, sans baratin commercial.",
+      "intro": "Contrôleurs, platines, tables de mixage, enceintes, logiciels : des fiches claires avec les specs vérifiées sur les pages constructeurs, les liens vers la documentation officielle et le niveau auquel chaque machine s'adresse.",
+      "chips": [
+        "7 catégories",
+        "Specs vérifiées",
+        "Docs officielles",
+        "Prix indicatifs",
+        "Conseils par niveau"
+      ],
+      "b1e": "🎛",
+      "b1t": "Comparer sans onglets ouverts partout",
+      "b1": "Les caractéristiques qui comptent pour un DJ — voies, jogs, compatibilités logicielles, connectique — présentées pareil sur chaque fiche.",
+      "b2e": "📖",
+      "b2t": "La doc officielle à un clic",
+      "b2": "Chaque fiche pointe vers la page produit et le manuel du constructeur : la source, pas une copie approximative.",
+      "b3e": "🎯",
+      "b3t": "Acheter au bon niveau",
+      "b3": "Débutant, confirmé ou pro : chaque machine est positionnée honnêtement — inutile de payer un OPUS-QUAD pour apprendre les enchaînements.",
+      "s1t": "Filtre par catégorie ou marque",
+      "s1": "Contrôleurs, platines, mixers, logiciels… ou directement la marque que tu vises.",
+      "s2t": "Compare les specs",
+      "s2": "Les caractéristiques clés, le prix constaté et le niveau conseillé, fiche par fiche.",
+      "s3t": "Vérifie à la source",
+      "s3": "Page produit et documentation officielles liées sur chaque fiche avant d'acheter.",
+      "ctaTitle": "Ta prochaine machine est peut-être déjà dans la base."
     }
   },
   "report": {
@@ -1772,7 +2039,8 @@
     "djs": "DJs",
     "venues": "Établissements",
     "gigs": "Offres",
-    "articles": "Blog"
+    "articles": "Blog",
+    "close": "Fermer la recherche"
   },
   "djprofile": {
     "about": "À propos",
@@ -1904,7 +2172,8 @@
     "demos": "Mixes de démonstration",
     "references": "Références",
     "contact": "Contact & booking via",
-    "generated": "Press kit généré par DeckLab — decklab"
+    "generated": "Press kit généré par DeckLab — decklab",
+    "pressPhotos": "Photos de presse"
   },
   "contest": {
     "eyebrow": "Communauté",
@@ -1947,7 +2216,14 @@
   },
   "mixanalyzer": {
     "title": "Mix Analyzer",
-    "hint": "Déposez un mix enregistré (30 minutes à 2 heures) : l'analyse est 100 % locale — BPM par segment, courbe d'énergie, loudness estimé, écrêtage. Seul le rapport IA utilise le serveur (et vos crédits).",
+    "hint": "Déposez un mix enregistré (30 minutes à 2 heures) : l'analyse est 100 % locale — BPM par segment, courbe d'énergie, balance fréquentielle, loudness estimé, écrêtage. Seul le rapport IA utilise le serveur (et vos crédits).",
+    "spectral": "Balance fréquentielle",
+    "bandLow": "Basses (<150 Hz)",
+    "bandMid": "Médiums (150 Hz – 2 kHz)",
+    "bandHigh": "Aigus (>2 kHz)",
+    "bassHeavy": "Basses très dominantes — surveillez l'EQ grave pendant les transitions (deux kicks superposés).",
+    "harsh": "Beaucoup d'énergie dans les aigus — attention à la fatigue d'écoute (hi-hats, sifflantes).",
+    "balanced": "Répartition spectrale cohérente pour un mix club.",
     "analyzing": "Analyse du mix en cours — quelques dizaines de secondes pour un mix d'une heure…",
     "failed": "Impossible d'analyser ce fichier (format non décodable ou mémoire insuffisante du navigateur).",
     "tooShort": "Ce fichier est trop court pour être un mix (2 minutes minimum).",
@@ -2312,7 +2588,8 @@
     "publicNotFound": "Profil introuvable ou privé.",
     "publicExperience": "{{count}} ans d'expérience",
     "travels": "Mobilité internationale",
-    "socials": "Réseaux"
+    "socials": "Réseaux",
+    "pressAdd": "Photo de presse"
   },
   "payment": {
     "title": "Paiement",
@@ -2364,7 +2641,16 @@
   "notifications": {
     "title": "Notifications",
     "markAll": "Tout marquer lu",
-    "empty": "Aucune notification pour le moment."
+    "empty": "Aucune notification pour le moment.",
+    "prefs": {
+      "button": "Préférences push",
+      "hint": "Choisissez ce qui vous est envoyé en notification push sur vos appareils. Tout reste visible ici quoi qu'il arrive.",
+      "booking": "Booking — offres, candidatures, alertes SOS",
+      "messages": "Messages privés",
+      "community": "Communauté — amis, fil, badges",
+      "promo": "Promo Studio — relances et rappels",
+      "system": "Compte & système — abonnement, modération, ressources"
+    }
   },
   "messages": {
     "title": "Messagerie",
@@ -2488,7 +2774,8 @@
       "outreach": "Outreach",
       "plan": "Plan de com",
       "social": "Followers",
-      "settings": "Réglages"
+      "settings": "Réglages",
+      "directory": "Annuaire"
     },
     "targetTypes": {
       "label": "Label",
@@ -2563,7 +2850,20 @@
         "en": "EN"
       },
       "followUpDue": "Relance conseillée — envoyé il y a plus de 10 jours sans réponse (le message de relance est prêt dans le pitch).",
-      "recentContact": "Déjà contactée le {{date}} — attendez un peu avant de re-solliciter."
+      "recentContact": "Déjà contactée le {{date}} — attendez un peu avant de re-solliciter.",
+      "allStatuses": "Toutes",
+      "exportCsv": "Export CSV",
+      "duplicate": "Dupliquer",
+      "confirmDuplicate": "Dupliquer « {{name}} » avec les mêmes cibles (statuts remis à zéro) ?",
+      "duplicated": "Campagne dupliquée — prête pour votre prochaine sortie.",
+      "sendFollowUp": "Envoyer la relance",
+      "followUpSent": "Relance envoyée depuis votre boîte ✓",
+      "followUpSentAt": "Relance envoyée le {{date}}",
+      "kanban": "Vue kanban",
+      "history": "Historique ({{count}})",
+      "addNote": "Ajouter une note (appel, retour, détail du contact…)",
+      "addNoteBtn": "Noter",
+      "subjectAlts": "Autres objets proposés"
     },
     "plan": {
       "networks": "Réseaux",
@@ -2625,7 +2925,8 @@
       "empty": "Aucune cible — lancez npm run promo:seed ou créez-en.",
       "confirmDelete": "Supprimer « {{name}} » ?",
       "scope": "Portée",
-      "global": "Globale"
+      "global": "Globale",
+      "runSweep": "Lancer le balayage (relances, rappels, rapports)"
     },
     "goals": {
       "release": "🎵 Promouvoir un son",
@@ -2643,13 +2944,15 @@
       "add": "Ma cible privée",
       "hint": "🔒 Cette cible n'est visible que par vous (et l'administration) — jamais par les autres DJs. Idéal pour vos contacts personnels : le club de votre ville, un booker rencontré en soirée…",
       "created": "Cible privée ajoutée à votre annuaire.",
-      "confirmDelete": "Supprimer votre cible « {{name}} » ?"
+      "confirmDelete": "Supprimer votre cible « {{name}} » ?",
+      "updated": "Cible mise à jour."
     },
     "stats": {
       "sent": "pitchs envoyés",
       "replies": "réponses reçues",
       "rate": "taux de réponse",
-      "signed": "signés"
+      "signed": "signés",
+      "byTypeTitle": "Taux de réponse par type de cible"
     },
     "onesheet": "Ma plaquette PDF",
     "import": {
@@ -2675,6 +2978,37 @@
       "offTrack": "il manque ≈ {{gap}} au rythme actuel",
       "saved": "Objectif enregistré.",
       "cleared": "Objectif retiré."
+    },
+    "directory": {
+      "allTypes": "Tous les types",
+      "mine": "Mes cibles privées ({{count}})",
+      "mineEmpty": "Aucune cible personnelle — créez-en une ou importez votre fichier de contacts.",
+      "global": "Annuaire DeckLab ({{count}})",
+      "globalNote": "L'annuaire global est entretenu par l'équipe DeckLab (contacts professionnels publics, droit de retrait). Pour ajouter une cible qui n'y figure pas, créez-la en privé 🔒 — elle n'est visible que par vous."
+    },
+    "report": {
+      "toggle": "Recevoir mon rapport hebdo par e-mail",
+      "hint": "Chaque semaine d'activité : envois, relances, état du pipeline et progression des followers — rien n'est envoyé les semaines sans activité.",
+      "saved": "Préférence enregistrée."
+    },
+    "release": {
+      "create": "Créer le smartlink",
+      "copy": "Copier le smartlink ({{clicks}} visites)",
+      "created": "Smartlink copié dans le presse-papiers : {{url}} — {{clicks}} visite(s) à ce jour.",
+      "notFound": "Cette sortie n'existe pas (ou plus).",
+      "noLinks": "Les liens d'écoute arrivent bientôt.",
+      "epk": "Press kit de {{name}}",
+      "powered": "Propulsé par"
+    },
+    "bridge": {
+      "button": "Ajouter à mes cibles Promo",
+      "added": "Ajouté à vos cibles privées 🔒 — retrouvez-le dans Promo Studio → Annuaire."
     }
+  },
+  "routeError": {
+    "title": "Oups — la platine a sauté 💿",
+    "desc": "Une erreur inattendue s'est produite. Rechargez la page — si le problème persiste, revenez à l'accueil.",
+    "reload": "Recharger",
+    "home": "Accueil"
   }
 }

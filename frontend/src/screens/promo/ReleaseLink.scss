@@ -1,0 +1,111 @@
+// ReleaseLink.scss — smartlink public /r/:slug (DEC-081). Charte Néon Club.
+@use "../../styles/variables" as *;
+@use "../../styles/mixins" as *;
+
+.dl-release {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding-top: 90px;
+  padding-bottom: 60px;
+
+  &__card {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    text-align: center;
+    width: min(460px, 92vw);
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: 20px;
+    border: 1px solid $line;
+    background: linear-gradient(160deg, rgba(139, 47, 245, 0.14), rgba(13, 9, 23, 0.9));
+    box-shadow: $glow-violet-soft;
+
+    h1 {
+      @include display(clamp(1.5rem, 5vw, 2.1rem));
+      line-height: 1.2;
+    }
+  }
+
+  &__avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid $violet-electric;
+  }
+
+  &__kicker {
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $magenta;
+  }
+
+  &__artist {
+    font-weight: 700;
+    color: $violet-electric;
+  }
+
+  &__desc {
+    color: $muted;
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  &__links {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  &__link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: 1px solid $line;
+    background: $surface;
+    color: $text;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: capitalize;
+    transition: border-color $transition, transform $transition;
+
+    &:hover {
+      border-color: $magenta;
+      transform: translateY(-2px);
+    }
+  }
+
+  &__epk {
+    margin-top: 10px;
+    color: $muted;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    &:hover { color: $magenta; }
+  }
+
+  &__powered a {
+    color: $muted;
+    font-size: 0.85rem;
+    text-decoration: none;
+
+    strong {
+      font-family: $font-display;
+      color: $text;
+
+      span { color: $violet-electric; }
+    }
+  }
+}

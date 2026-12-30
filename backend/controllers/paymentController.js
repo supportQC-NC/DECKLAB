@@ -191,6 +191,12 @@ const activateSubscription = async (payment) => {
     const { default: PromoCode } = await import("../models/PromoCodeModel.js");
     await PromoCode.updateOne({ code: payment.promoCode }, { $inc: { uses: 1 } });
   }
+  // Campagne sponsorisée (DEC-083) : l'encaissement active la mise en avant.
+  if (payment.type === "sponsor") {
+    const { activateSponsorCampaign } = await import("./sponsorController.js");
+    await activateSponsorCampaign(payment);
+    return;
+  }
   if (payment.type === "credits") {
     await addPurchasedCredits(payment.user, payment.credits, payment.reference);
     await notify(payment.user, {
@@ -268,6 +274,8 @@ const invoicePdfFor = async (payment, user, lang) => {
   const line =
     payment.type === "credits"
       ? `Pack de ${payment.credits} crédits IA DeckLab`
+      : payment.type === "sponsor"
+      ? `Campagne sponsorisée DeckLab — ${payment.plan.replace(/\D/g, "")} jours de mise en avant`
       : `Abonnement DeckLab « ${payment.plan} » — ${payment.billing === "yearly" ? "12 mois" : "30 jours"}`;
   return buildInvoicePdf({
     invoiceNumber: payment.invoiceNumber,
@@ -383,15 +391,34 @@ const webhook = asyncHandler(async (req, res) => {
     "payment.refunded": "refunded",
   };
   const status = STATUS_BY_EVENT[event.type];
-  if (status) {
-    payment.status = status;
-    payment.mobupayPaymentId = data.paymentId || payment.mobupayPaymentId;
-    payment.lastEvent = event;
-    await payment.save();
-
-    if (status === "captured") {
-      await activateSubscription(payment);
-    }
+  if (status === "captured") {
+    // IDEMPOTENCE (audit 2026-12-30, finding #1) : la capture est RÉCLAMÉE
+    // atomiquement — un retry MobuPay ou une course avec getStatus ne peut
+    // plus activer deux fois (crédits doublés, abonnement rallongé…).
+    const claimed = await Payment.findOneAndUpdate(
+      { _id: payment._id, status: { $nin: ["captured", "refunded"] } },
+      {
+        $set: {
+          status: "captured",
+          mobupayPaymentId: data.paymentId || payment.mobupayPaymentId,
+          lastEvent: event,
+        },
+      },
+      { new: true }
+    );
+    if (claimed) await activateSubscription(claimed);
+  } else if (status) {
+    // Jamais de régression depuis "captured"/"refunded" (replay d'événement).
+    await Payment.updateOne(
+      { _id: payment._id, status: { $nin: ["captured", "refunded"] } },
+      {
+        $set: {
+          status,
+          mobupayPaymentId: data.paymentId || payment.mobupayPaymentId,
+          lastEvent: event,
+        },
+      }
+    );
   }
 
   res.json({ received: true });
@@ -416,9 +443,15 @@ const getStatus = asyncHandler(async (req, res) => {
     const MAP = { captured: "captured", failed: "failed", expired: "expired", cancelled: "cancelled", refunded: "refunded" };
     const mapped = remote && MAP[remote.status];
     if (mapped && mapped !== payment.status) {
-      payment.status = mapped;
-      await payment.save();
-      if (mapped === "captured") await activateSubscription(payment);
+      // Même réclamation atomique que le webhook : si le webhook est passé
+      // entre-temps, cette branche ne ré-active PAS l'abonnement.
+      const claimed = await Payment.findOneAndUpdate(
+        { _id: payment._id, status: "pending" },
+        { $set: { status: mapped } },
+        { new: true }
+      );
+      if (claimed && mapped === "captured") await activateSubscription(claimed);
+      payment.status = mapped; // pour la réponse ci-dessous
     }
   }
 
@@ -449,11 +482,21 @@ const getMyPayments = asyncHandler(async (req, res) => {
 // @route   GET /api/admin/payments
 // @access  Admin
 const getAdminPayments = asyncHandler(async (req, res) => {
-  const payments = await Payment.find()
-    .populate("user", "name email")
-    .sort({ createdAt: -1 })
-    .limit(200);
-  res.json(payments);
+  // Pagination réelle (audit §3.5) — le plafond fixe de 200 masquait
+  // l'historique. Rétro-compatible : sans ?page, même forme qu'avant.
+  const PAGE = 50;
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const [payments, total] = await Promise.all([
+    Payment.find()
+      .populate("user", "name email")
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * PAGE)
+      .limit(PAGE)
+      .lean(),
+    Payment.countDocuments(),
+  ]);
+  if (!req.query.page) return res.json(payments); // ancien contrat conservé
+  res.json({ payments, page, pages: Math.ceil(total / PAGE) || 1, total });
 });
 
 // @desc    Facture d'un paiement encaissé (propriétaire ou admin)

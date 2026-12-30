@@ -2,6 +2,8 @@ import express from "express";
 import {
   getDashboardStats,
   getPendingCounts,
+  getSystemHealth,
+  globalAdminSearch,
   getUsers,
   updateUserRole,
   toggleUserActive,
@@ -48,7 +50,7 @@ import {
   exportSubscribers,
   exportPayments,
 } from "../controllers/exportController.js";
-import { getAdminGigs, deleteGig } from "../controllers/bookingController.js";
+import { getAdminGigs, closeGig, deleteGig } from "../controllers/bookingController.js";
 import {
   getAdminPayments,
   getPromos,
@@ -90,6 +92,8 @@ router.use(protect, authorize("admin", "superadmin"));
 
 router.get("/stats", getDashboardStats);
 router.get("/pending", getPendingCounts);
+router.get("/health", getSystemHealth);
+router.get("/search", globalAdminSearch);
 router.get("/users", getUsers);
 router.put("/users/:id/role", updateUserRole);
 router.put("/users/:id/active", toggleUserActive);
@@ -137,6 +141,7 @@ router.delete("/academy/:id", deleteCourse);
 
 // ========== Offres de prestations (module 5 — DEC-026) ==========
 router.get("/gigs", getAdminGigs);
+router.put("/gigs/:id/close", closeGig); // modération (DEC-085)
 router.delete("/gigs/:id", deleteGig);
 
 // ========== Paiements (DEC-027) ==========

@@ -10,6 +10,7 @@ import {
   useCreatePromoTargetMutation,
   useUpdatePromoTargetMutation,
   useDeletePromoTargetMutation,
+  useTriggerPromoSweepMutation,
 } from "../../slices/promoApiSlice";
 
 const TYPES = ["label", "media", "radio", "blog", "curator", "platform"];
@@ -21,8 +22,10 @@ const AdminPromoTargetsScreen = () => {
   const [createTarget, { isLoading: creating }] = useCreatePromoTargetMutation();
   const [updateTarget, { isLoading: updating }] = useUpdatePromoTargetMutation();
   const [deleteTarget] = useDeletePromoTargetMutation();
+  const [triggerSweep, { isLoading: sweeping }] = useTriggerPromoSweepMutation();
   const [form, setForm] = useState(null);
   const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   const set = (field) => (e) =>
     setForm({ ...form, [field]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
@@ -84,7 +87,23 @@ const AdminPromoTargetsScreen = () => {
       <p className="dl-tool__hint">{t("promo.admin.hint")}</p>
       <div className="dl-admin-page__toolbar">
         <Button variant="primary" onClick={() => setForm({ ...EMPTY })}>{t("promo.admin.create")}</Button>
+        <Button
+          variant="ghost"
+          disabled={sweeping}
+          onClick={async () => {
+            setNotice(null);
+            try {
+              const res = await triggerSweep().unwrap();
+              setNotice(res.message);
+            } catch (err) {
+              setError(err?.data?.message || t("auth.errors.generic"));
+            }
+          }}
+        >
+          ⚡ {t("promo.admin.runSweep")}
+        </Button>
       </div>
+      {notice && <p className="dl-auth__success">{notice}</p>}
       {error && <p className="dl-admin-page__error">{error}</p>}
       {isLoading && <WaveLoader />}
       {targets && (

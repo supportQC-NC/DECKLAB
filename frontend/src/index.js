@@ -92,7 +92,10 @@ const router = createBrowserRouter(
         <Route path="tools/fee" element={L(() => import("./screens/tools/FeeTool"))} />
         <Route path="tools/library" element={L(() => import("./screens/tools/LibraryTool"))} />
         <Route path="resources" element={L(() => import("./screens/resources/ResourcesScreen"))} />
+        <Route path="equipment" element={L(() => import("./screens/equipment/EquipmentScreen"))} />
+        <Route path="equipment/:slug" element={L(() => import("./screens/equipment/EquipmentDetailScreen"))} />
         <Route path="promo" element={L(() => import("./screens/promo/PromoStudioScreen"))} />
+        <Route path="r/:slug" element={L(() => import("./screens/promo/ReleaseLinkScreen"))} />
         <Route path="market" element={L(() => import("./screens/market/MarketScreen"))} />
         <Route
           path="market/:id"
@@ -113,8 +116,10 @@ const router = createBrowserRouter(
         <Route path="reset-password/:token" element={L(() => import("./screens/auth/ResetPasswordScreen"))} />
 
         <Route element={<PrivateRoute />}>
+          <Route path="dashboard" element={L(() => import("./screens/dashboard/DashboardScreen"))} />
           <Route path="profile" element={L(() => import("./screens/auth/ProfileScreen"))} />
           <Route path="set-builder" element={L(() => import("./screens/ai/SetBuilderScreen"))} />
+          <Route path="mashup" element={L(() => import("./screens/ai/MashupScreen"))} />
           <Route path="mix-analyzer" element={L(() => import("./screens/ai/MixAnalyzerScreen"))} />
           <Route path="coach" element={L(() => import("./screens/ai/CoachScreen"))} />
           <Route path="community" element={L(() => import("./screens/community/CommunityScreen"))} />
@@ -152,7 +157,11 @@ const router = createBrowserRouter(
             <Route path="discovery" element={L(() => import("./screens/admin/AdminDiscoveryScreen"))} />
             <Route path="resources" element={L(() => import("./screens/admin/AdminResourcesScreen"))} />
             <Route path="promo" element={L(() => import("./screens/admin/AdminPromoTargetsScreen"))} />
+            <Route path="sponsor" element={L(() => import("./screens/admin/AdminSponsorScreen"))} />
+            <Route path="equipment" element={L(() => import("./screens/admin/AdminEquipmentScreen"))} />
+            <Route path="gigs" element={L(() => import("./screens/admin/AdminGigsScreen"))} />
             <Route path="settings" element={L(() => import("./screens/admin/AdminSettingsScreen"))} />
+            <Route path="health" element={L(() => import("./screens/admin/AdminHealthScreen"))} />
             <Route path="logs" element={L(() => import("./screens/admin/AdminLogsScreen"))} />
           </Route>
         </Route>

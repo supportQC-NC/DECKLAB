@@ -400,11 +400,15 @@ const MapScreen = () => {
           {venues && venues.length === 0 && (
             <p className="dl-map__empty">{t("map.empty")}</p>
           )}
-          {(venues || []).map((venue) => (
+          {/* Fiches sponsorisées en tête, TOUJOURS badgées (§8 — aucune
+              influence sur avis/note/vérification, uniquement le placement). */}
+          {[...(venues || [])]
+            .sort((a, b) => (b.sponsored ? 1 : 0) - (a.sponsored ? 1 : 0))
+            .map((venue) => (
             <button
               key={venue._id}
               type="button"
-              className={`dl-map__item${selectedVenueId === venue._id ? " is-active" : ""}`}
+              className={`dl-map__item${selectedVenueId === venue._id ? " is-active" : ""}${venue.sponsored ? " is-sponsored" : ""}`}
               onClick={() => openVenue(venue)}
             >
               <strong>{venue.name}</strong>
@@ -412,6 +416,9 @@ const MapScreen = () => {
                 {t(`venues.types.${venue.type}`)} · {venue.city}, {venue.country}
               </span>
               <span className="dl-map__badges">
+                {venue.sponsored && (
+                  <em className="dl-pill dl-pill--sponsored">{t("map.sponsored")}</em>
+                )}
                 {venue.verificationStatus === "verified" && (
                   <em className="dl-pill dl-pill--ok">{t("venues.verification.verified")}</em>
                 )}

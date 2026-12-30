@@ -7,6 +7,8 @@ import {
   publicGeocode,
   geocode,
   getMyVenues,
+  addVenueManager,
+  removeVenueManager,
   createVenue,
   updateVenue,
   searchVenues,
@@ -49,6 +51,8 @@ router.post("/", createVenue);
 router.get("/:id/stats", getVenueStats);
 router.put("/:id", updateVenue);
 router.post("/:id/claim", claimVenue);
+router.post("/:id/managers", addVenueManager); // co-gestion (DEC-083)
+router.delete("/:id/managers/:userId", removeVenueManager);
 router.post("/upload", uploadVenueImage.single("image"), uploadVenuePhoto);
 
 export default router;

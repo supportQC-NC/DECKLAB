@@ -55,6 +55,22 @@ export const venuesApiSlice = apiSlice.injectEndpoints({
     searchVenues: builder.query({
       query: (q) => ({ url: `${VENUES_URL}/search`, params: { q } }),
     }),
+    // Co-gestion d'une fiche (DEC-083, §7).
+    addVenueManager: builder.mutation({
+      query: ({ id, email }) => ({
+        url: `${VENUES_URL}/${id}/managers`,
+        method: "POST",
+        body: { email },
+      }),
+      invalidatesTags: ["MyVenues"],
+    }),
+    removeVenueManager: builder.mutation({
+      query: ({ id, userId }) => ({
+        url: `${VENUES_URL}/${id}/managers/${userId}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["MyVenues"],
+    }),
     claimVenue: builder.mutation({
       query: ({ id, message }) => ({
         url: `${VENUES_URL}/${id}/claim`,
@@ -132,6 +148,8 @@ export const {
   usePublicGeocodeMutation,
   useGeocodeAddressMutation,
   useGetMyVenuesQuery,
+  useAddVenueManagerMutation,
+  useRemoveVenueManagerMutation,
   useCreateVenueMutation,
   useUpdateVenueMutation,
   useLazySearchVenuesQuery,

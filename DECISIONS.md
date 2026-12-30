@@ -911,6 +911,66 @@ Les décisions DEC-001 à DEC-010 sont issues du cadrage initial CLAUDE.md (vali
 - **Alternatives envisagées** : envoi par DeckLab (rejeté — spam/RGPD/délivrabilité) ; attendre les APIs Meta/TikTok avant de livrer (rejeté — des mois de validation pour rien en phase 1) ; ouverture aux établissements Premium (rejetée — dilution de l'exclusivité DJ Pro).
 - **Statut** : Validée (cadrage). Le développement de la phase A démarrera sur ordre explicite du propriétaire.
 
+### DEC-082 — « Mon espace », Santé système, recherche admin, push web et lot qualité
+
+- **Date** : 2026-12-30
+- **Contexte** : Six propositions d'amélioration présentées au propriétaire et toutes validées (« fait tout ça et je lance en parallèle le install web push ! ») ; le propriétaire installe lui-même la dépendance `web-push` (CLAUDE.md §3).
+- **Décision retenue** :
+  1. **« Mon espace » (/dashboard)** : tableau de bord personnel de l'utilisateur connecté — prochaines dates confirmées, candidatures en attente, crédits IA, reprise de formation Academy, état Promo Studio (relances dues) et activation des notifications push. Un seul endpoint agrégé `GET /api/users/me/overview`. La connexion redirige désormais vers /dashboard (au lieu de /profile) et le burger affiche « Mon espace » pour les connectés.
+  2. **Santé système (/admin/health)** : ping MongoDB, uptime/mémoire/Node, présence (booléens, jamais les valeurs) des secrets d'environnement, horodatage des balayages planifiés (liens, Promo). Poll 30 s. + script `npm run db:backup` (dump JSON par collection dans backups/, gitignoré).
+  3. **Recherche globale admin** : champ en tête de sidebar (≥ 2 caractères) → `GET /api/admin/search` (users, articles, fiches, ressources — 5 par type, regex échappée), résultats groupés cliquables. Masquée aux modérateurs.
+  4. **Bannière 2FA admin** : bandeau d'avertissement dans tout le back-office tant que le compte admin n'a pas activé la double authentification, avec lien vers le profil.
+  5. **Lot qualité (reliquat d'audit)** : pagination réelle de la liste admin des paiements (50/page, contrat ancien conservé sans `?page`), piège à focus + restitution du focus de la palette de recherche (a11y), exports CSV **streamés** par curseur Mongoose (mémoire plate sur gros volumes).
+  6. **Infrastructure push web** : import dynamique défensif de `web-push` (no-op tant que la dépendance ou les clés VAPID manquent), modèle PushSubscription, abonnements via /api/notifications/push/*, envoi branché dans notify()/notifyBulk(), gestionnaires push dans le service worker, `npm run push:keys` pour générer les clés VAPID.
+- **Alternatives envisagées** : widget de monitoring tiers (rejeté — un écran maison suffit et n'expose rien à l'extérieur) ; recherche admin full-text Mongo (reporté — regex sur 4 collections suffit au volume actuel) ; 2FA obligatoire pour les admins (reporté — bannière incitative d'abord, obligation à étudier avant l'ouverture publique).
+- **Statut** : Validée
+
+### DEC-083 — Campagnes sponsorisées, co-gestion des fiches, préférences push, sauvegarde automatique et checklist de production
+
+- **Date** : 2026-12-30
+- **Contexte** : Quatre axes proposés après la livraison de DEC-082, tous validés (« oui fait tout ca ») : monétisation des établissements (§8, la plus grosse brique du cahier des charges restante), préparation à la mise en ligne, préférences de notifications maintenant que le push fonctionne, et multi-établissements (§7).
+- **Décision retenue** :
+  1. **Campagnes sponsorisées (§8)** : un pro achète la mise en avant de SA fiche pour 7/14/30 jours via MobuPay (nouveau type de paiement "sponsor", activation idempotente à l'encaissement comme les abonnements, facture PDF). La fiche apparaît en tête des résultats de la carte avec un badge « Sponsorisé » explicite et un liseré doré. Stats impressions (apparitions dans les résultats) et clics (ouvertures de fiche). Tarif configurable : Setting `sponsor.pricePerDayEur` (défaut 2 €/jour). Une seule campagne en cours par fiche. Admin : écran /admin/sponsor (vue d'ensemble, revenus, annulation motivée et journalisée). RÈGLES ABSOLUES (§8) : toute mise en avant est badgée, et le paiement n'influence JAMAIS avis, note ou vérification.
+  2. **Co-gestion des fiches (§7)** : `venue.managers[]` (5 max) — le propriétaire (créateur/revendicateur) invite d'autres comptes pro par e-mail ; un co-gestionnaire modifie la fiche et la sponsorise mais n'invite pas à son tour ; il peut se retirer lui-même. UI « 🤝 Équipe » dans l'espace pro.
+  3. **Préférences push par catégorie** : `user.pushPrefs` {booking, messages, community, promo, system} — seul le push natif est filtré, l'in-app reste intégral. Réglages dans le centre de notifications (« ⚙ Préférences push »).
+  4. **Sauvegarde automatique** : backupService partagé avec le script manuel — balayage quotidien si `BACKUP_ENABLED=true` (rotation `BACKUP_KEEP`, défaut 7), état visible sur /admin/health.
+  5. **Checklist de production** : docs/PRODUCTION.md — env, HTTPS/proxy, SPF/DKIM/DMARC, sauvegardes hors machine + test de restauration, comptes démo, 2FA admins, vendeur légal, monitoring, parcours de paiement réel.
+- **Alternatives envisagées** : placement sponsorisé dans les actualités et promotion d'offres (§8 — reporté, la carte/recherche d'abord) ; rôles granulaire par co-gestionnaire (reporté — binaire suffit à ce stade) ; préférences par canal e-mail unifiées (reporté — emailPrefs existant conservé tel quel).
+- **Statut** : Validée
+
+### DEC-084 — DJ Equipment, Mashup Finder et placements sponsorisés actualités/offres
+
+- **Date** : 2026-12-30
+- **Contexte** : Inventaire contre le cahier des charges après DEC-083 : deux modules entiers jamais construits (§4.7 DJ Equipment, §4.5 Mashup Finder — pourtant promis dans l'offre DJ Pro) et les placements sponsorisés restants (§8). Le droit de réponse des établissements (§5.7), également proposé, s'est avéré DÉJÀ implémenté de bout en bout (venueReply + formulaire) — aucun code nécessaire. Validation propriétaire : « fait tout ca ! ».
+- **Décision retenue** :
+  1. **DJ Equipment (§4.7)** : base publique du matériel (7 catégories du cadrage), fiches avec specs « libellé : valeur », description markdown, prix indicatif NON contractuel, niveau conseillé, liens UNIQUEMENT officiels (page produit, documentation constructeur) ; catalogue /equipment avec filtres (catégorie, marque, recherche) ; fiches /equipment/:slug avec suggestions même catégorie ; CRUD admin complet (/admin/equipment) ; seed de 14 références réelles aux specs publiques vérifiables (`npm run equipment:seed`, upsert par slug). Chaque fiche est une page SEO ; fondation de l'affiliation matériel (§9, ultérieure).
+  2. **Mashup Finder (§4.5)** : réservé DJ Pro/admin (gate dédié, teaser verrouillé 🔒 pour les autres plans — cohérence avec la promesse commerciale de /pricing) ; l'IA évalue les paires acapella×instrumental PARMI les morceaux fournis (liste fermée, garde-fou anti-invention comme le Set Builder) : score /10, transposition chiffrée, alignement BPM, plan de construction (montée vocale, drop) ; coût 2 crédits (clé `mashup`), remboursés en cas d'échec technique ; écran /mashup pré-remplissable par l'analyseur de bibliothèque (location.state).
+  3. **Placements sponsorisés suite (§8)** : `campaign.placement` ∈ {map, news, gig} — « news » : jusqu'à 3 encarts badgés « Sponsorisé » en une du blog (liseré doré, lien vers la fiche sur la carte, endpoint public dédié) ; « gig » : une offre OUVERTE de la fiche promue en tête de la liste booking avec badge ; une campagne en cours par fiche ET par emplacement ; impressions/clics comptés par emplacement ; choix de l'emplacement (et de l'offre) au checkout pro ; colonne Emplacement côté pro et admin. Règles §8 inchangées : badge systématique, zéro influence sur avis/note/vérification.
+- **Alternatives envisagées** : avis communautaires sur le matériel (reporté — modération à cadrer) ; prix dynamiques par marchand/affiliation (reporté — §9 ultérieur) ; analyse audio réelle des acapellas pour le Mashup Finder (reporté — nécessite la chaîne Python/FFmpeg §2) ; tarif distinct par emplacement sponsorisé (reporté — clé unique sponsor.pricePerDayEur en v1).
+- **Statut** : Validée
+
+### DEC-085 — Visibilité du module Equipment (SEO serveur + vitrine homepage) et modération admin des offres
+
+- **Date** : 2026-12-30
+- **Contexte** : Suite directe de DEC-084 (« passe a la suite ») : le module DJ Equipment venait d'être construit mais restait invisible (ni SEO serveur, ni vitrine homepage — alors que l'argument du module est précisément le trafic SEO), et l'audit PHASE 3 a révélé que la modération des offres de prestations existait côté backend SANS AUCUNE interface admin.
+- **Décision retenue** :
+  1. **SEO serveur** : meta statiques /equipment et /resources, meta dynamiques par fiche /equipment/:slug (og:image = photo de la fiche), sitemap enrichi des fiches publiées, FEATURE_META equipment.
+  2. **Vitrine** : 8e carte module sur la homepage + page /features/equipment complète (bénéfices, étapes, checklist) — l'ordre §11 des 7 premières cartes est inchangé, Equipment s'ajoute en 8e.
+  3. **Admin Offres** : écran /admin/gigs (filtres par statut, fermeture via nouveau PUT /api/admin/gigs/:id/close journalisé, suppression avec candidatures) + entrée sidebar — comble l'item « Offres de prestations » de la PHASE 3.
+- **Alternatives envisagées** : prerendering complet type SSR (rejeté — l'injection de meta dans index.html suffit aux robots, pas de Next.js sans autorisation §2) ; pagination de l'écran admin offres (reporté — limite 200 + filtre couvrent le volume actuel).
+- **Statut** : Validée
+
+### DEC-086 — Mix Analyzer fréquentiel, avis communautaires matériel, sonde de la chaîne audio
+
+- **Date** : 2026-12-30
+- **Contexte** : Trois axes validés (« ok fait tout ca ! »). L'inventaire a montré que le Mix Analyzer couvrait déjà BPM/énergie/écrêtage/LUFS (§4.8) SAUF l'analyse fréquentielle, et que la chaîne Python existait déjà (Demucs via venv pour les stems) — la sonde de santé remplace donc un chantier d'infrastructure devenu inutile.
+- **Décision retenue** :
+  1. **Analyse fréquentielle (§4.8)** : 3 bandes calculées localement par filtres un pôle sur le rendu mono (basses <150 Hz, médiums 150–2 kHz, aigus >2 kHz), pourcentage d'énergie par segment + balance globale ; affichage en barres dans le Mix Analyzer avec verdict (basses envahissantes >65 %, aigus agressifs >40 %, équilibré) ; les mesures alimentent le prompt du rapport IA (qui doit maintenant analyser la balance).
+  2. **Avis communautaires matériel** : EquipmentReview (note 1-5, commentaire ≥20 caractères, badge « Propriétaire » déclaratif, un avis par utilisateur et par machine, mise à jour = republication), agrégats ratingStats sur la fiche, note moyenne en étoiles sur la page ; l'auteur supprime le sien, l'admin retire avec motif journalisé ; anti-abus 10 avis/24 h. Les retraits admin NE suppriment PAS (statut removed, traçable).
+  3. **Sonde chaîne audio** : audioToolsService (spawn défensif, cache 10 min) vérifie le venv Python/Demucs et FFmpeg → section « Chaîne audio locale » sur /admin/health.
+- **Alternatives envisagées** : FFT complète par segment (rejeté — 3 filtres un pôle suffisent pour un verdict de balance et restent instantanés sur 2 h de mix) ; analyse serveur FFmpeg ebur128 (reporté — l'estimation locale LUFS suffit, zéro upload) ; avis matériel réservés aux abonnés (rejeté — l'avis communautaire nourrit le SEO des fiches, gate = connexion simple).
+- **Statut** : Validée
+
 ## Points explicitement NON décidés à ce jour
 
 Pour mémoire, afin de ne pas présenter des propositions comme des décisions :

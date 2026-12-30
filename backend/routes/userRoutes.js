@@ -2,6 +2,9 @@ import express from "express";
 import {
   getMyReferral,
   updateAvatar,
+  getMyOverview,
+  addPressPhoto,
+  removePressPhoto,
   updateCover,
   getDjDirectory,
   getPublicDjProfile,
@@ -27,7 +30,7 @@ import {
 } from "../controllers/accountSecurityController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { loginLimiter, emailLimiter } from "../middleware/rateLimiters.js";
-import { uploadAvatar, uploadCover } from "../middleware/uploadMiddleware.js";
+import { uploadAvatar, uploadCover, uploadPressPhoto } from "../middleware/uploadMiddleware.js";
 import verifyCaptcha from "../middleware/captchaMiddleware.js";
 
 const router = express.Router();
@@ -37,7 +40,10 @@ router.post("/login", loginLimiter, loginUser);
 router.post("/logout", logoutUser);
 router.get("/djs", getDjDirectory); // annuaire public (IDEA-029)
 router.get("/dj/:id", getPublicDjProfile); // profil public (opt-in)
+router.get("/me/overview", protect, getMyOverview); // Mon espace (DEC-082)
 router.post("/profile/avatar", protect, uploadAvatar.single("image"), updateAvatar);
+router.post("/profile/press-photos", protect, uploadPressPhoto.single("image"), addPressPhoto);
+router.delete("/profile/press-photos", protect, removePressPhoto);
 router.post("/profile/cover", protect, uploadCover.single("image"), updateCover);
 // ===== RGPD & sécurité (IDEA-028) =====
 router.get("/profile/sessions", protect, getSessions);

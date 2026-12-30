@@ -30,6 +30,7 @@ const NAV_LINKS = [
   { to: "/academy", key: "nav.academy" },
   { to: "/tools", key: "nav.tools" },
   { to: "/resources", key: "nav.resources" },
+  { to: "/equipment", key: "nav.equipment" },
   { to: "/promo", key: "nav.promo" },
   { to: "/map", key: "nav.map" },
   { to: "/booking", key: "nav.booking" },
@@ -139,6 +140,9 @@ const Header = () => {
           <div className="dl-header__panel-actions">
             {userInfo ? (
               <>
+                <Button variant="ghost" to="/dashboard" onClick={close}>
+                  {t("dash.headerLink")}
+                </Button>
                 {isAdmin && (
                   <Button variant="ghost" to="/admin" onClick={close}>
                     {t("admin.title")}

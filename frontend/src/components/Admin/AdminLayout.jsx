@@ -5,10 +5,11 @@
 // rôle au niveau des ROUTES — un modérateur est redirigé hors des écrans
 // qui ne sont pas les siens (faille relevée à l'audit : l'URL directe
 // affichait tout le back-office).
-import { NavLink, Outlet, Navigate, useLocation } from "react-router-dom";
+import { useState } from "react";
+import { NavLink, Outlet, Navigate, useLocation, Link, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
-import { useGetAdminPendingQuery } from "../../slices/adminApiSlice";
+import { useGetAdminPendingQuery, useAdminGlobalSearchQuery } from "../../slices/adminApiSlice";
 import {
   RiDashboardLine,
   RiGroupLine,
@@ -27,6 +28,11 @@ import {
   RiTrophyLine,
   RiBookmark3Line,
   RiRocket2Line,
+  RiPulseLine,
+  RiSearchLine,
+  RiAdvertisementLine,
+  RiSoundModuleLine,
+  RiCalendarEventLine,
 } from "react-icons/ri";
 import "./AdminLayout.scss";
 
@@ -45,6 +51,7 @@ const GROUPS = [
       { to: "/admin/courses", key: "admin.nav.courses", Icon: RiGraduationCapLine },
       { to: "/admin/discovery", key: "admin.nav.discovery", Icon: RiCompassDiscoverLine },
       { to: "/admin/resources", key: "admin.nav.resources", Icon: RiBookmark3Line },
+      { to: "/admin/equipment", key: "admin.nav.equipment", Icon: RiSoundModuleLine },
       { to: "/admin/contests", key: "admin.nav.contests", Icon: RiTrophyLine },
     ],
   },
@@ -61,6 +68,8 @@ const GROUPS = [
     key: "admin.navGroups.business",
     links: [
       { to: "/admin/venues", key: "admin.nav.venues", Icon: RiBuilding2Line },
+      { to: "/admin/gigs", key: "admin.nav.gigs", Icon: RiCalendarEventLine },
+      { to: "/admin/sponsor", key: "admin.nav.sponsor", Icon: RiAdvertisementLine },
       { to: "/admin/promo", key: "admin.nav.promo", Icon: RiRocket2Line },
       { to: "/admin/claims", key: "admin.nav.claims", Icon: RiShieldCheckLine, mod: true },
       { to: "/admin/plans", key: "admin.nav.plans", Icon: RiVipCrown2Line },
@@ -70,6 +79,7 @@ const GROUPS = [
     key: "admin.navGroups.system",
     links: [
       { to: "/admin/settings", key: "admin.nav.settings", Icon: RiSettings4Line },
+      { to: "/admin/health", key: "admin.nav.health", Icon: RiPulseLine },
       { to: "/admin/logs", key: "admin.nav.logs", Icon: RiFileList3Line },
     ],
   },
@@ -86,14 +96,29 @@ const BADGE_BY_ROUTE = {
 const AdminLayout = () => {
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const { userInfo } = useSelector((state) => state.auth);
   const isModeratorOnly = userInfo?.role === "moderateur";
+  const [searchQ, setSearchQ] = useState("");
 
   // Badges temps réel (poll 60 s) — endpoint admin : sauté pour un modérateur.
   const { data: pending } = useGetAdminPendingQuery(undefined, {
     skip: isModeratorOnly,
     pollingInterval: 60000,
   });
+
+  // Recherche globale admin (DEC-082) : sauter sur un user/article/fiche.
+  const { data: found } = useAdminGlobalSearchQuery(searchQ, {
+    skip: isModeratorOnly || searchQ.trim().length < 2,
+  });
+  const searchRows = searchQ.trim().length >= 2 && found
+    ? [
+        ...(found.users || []).map((u) => ({ key: `u${u._id}`, label: u.name, sub: u.email, to: "/admin/users" })),
+        ...(found.articles || []).map((a) => ({ key: `a${a._id}`, label: a.title, sub: t("admin.nav.articles"), to: "/admin/articles" })),
+        ...(found.venues || []).map((v) => ({ key: `v${v._id}`, label: v.name, sub: v.city || t("admin.nav.venues"), to: "/admin/venues" })),
+        ...(found.resources || []).map((r) => ({ key: `r${r._id}`, label: r.title, sub: t("admin.nav.resources"), to: "/admin/resources" })),
+      ].slice(0, 10)
+    : [];
 
   const groups = GROUPS.map((group) => ({
     ...group,
@@ -115,6 +140,38 @@ const AdminLayout = () => {
     <div className="dl-admin">
       <aside className="dl-admin__sidebar">
         <span className="dl-admin__label">{t("admin.title")}</span>
+
+        {/* 🔎 Recherche globale admin (DEC-082) */}
+        {!isModeratorOnly && (
+          <div className="dl-admin__search">
+            <RiSearchLine aria-hidden="true" />
+            <input
+              type="search"
+              placeholder={t("admin.search.placeholder")}
+              value={searchQ}
+              onChange={(e) => setSearchQ(e.target.value)}
+              aria-label={t("admin.search.placeholder")}
+            />
+            {searchRows.length > 0 && (
+              <div className="dl-admin__search-results">
+                {searchRows.map((row) => (
+                  <button
+                    key={row.key}
+                    type="button"
+                    onClick={() => {
+                      setSearchQ("");
+                      navigate(row.to);
+                    }}
+                  >
+                    <strong>{row.label}</strong>
+                    <span>{row.sub}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
         <nav className="dl-admin__nav" aria-label={t("admin.title")}>
           {groups.map((group) => (
             <div key={group.key} className="dl-admin__group">
@@ -141,6 +198,13 @@ const AdminLayout = () => {
         </nav>
       </aside>
       <div className="dl-admin__content">
+        {/* 🔐 2FA fortement recommandée pour les comptes d'administration */}
+        {!isModeratorOnly && userInfo && !userInfo.twoFactorEnabled && (
+          <div className="dl-admin__2fa-banner">
+            🔐 {t("admin.twoFaBanner")}{" "}
+            <Link to="/profile">{t("admin.twoFaLink")}</Link>
+          </div>
+        )}
         <Outlet />
       </div>
     </div>

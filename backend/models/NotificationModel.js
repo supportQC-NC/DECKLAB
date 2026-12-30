@@ -13,6 +13,10 @@ const notificationSchema = new mongoose.Schema(
 );
 
 notificationSchema.index({ user: 1, read: 1, createdAt: -1 });
+// TTL (audit 2026-12-30) : les notifications s'effacent après 90 jours —
+// les alertes SOS écrivent jusqu'à 500 documents par offre, sans ménage
+// la collection grossissait à vie.
+notificationSchema.index({ createdAt: 1 }, { expireAfterSeconds: 90 * 24 * 60 * 60 });
 
 const Notification = mongoose.model("Notification", notificationSchema);
 export default Notification;

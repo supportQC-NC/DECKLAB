@@ -165,4 +165,55 @@ const improveBio = asyncHandler(async (req, res) => {
   }
 });
 
-export { setBuilder, mixReport, coach, improveBio };
+// @desc    Mashup Finder : paires compatibles + plans de construction (§4.5)
+// @route   POST /api/ai/mashup
+// @access  DJ Pro / Admin (gate dans la route) + crédits IA — DEC-084
+const mashupFinder = asyncHandler(async (req, res) => {
+  const { tracks, goal } = req.body;
+  if (!Array.isArray(tracks) || tracks.length < 2) {
+    res.status(400);
+    throw new Error("Fournissez au moins 2 morceaux");
+  }
+  if (tracks.length > MAX_TRACKS) {
+    res.status(400);
+    throw new Error(`Maximum ${MAX_TRACKS} morceaux`);
+  }
+  const KINDS = ["acapella", "instrumental", "full"];
+  const cleaned = tracks.map((t, i) => {
+    const title = String(t.title || "").trim().slice(0, 120);
+    const bpm = Number(t.bpm);
+    const key = String(t.key || "").trim().toUpperCase();
+    if (!title || !bpm || bpm < 40 || bpm > 250 || !KEY_RX.test(key)) {
+      res.status(400);
+      throw new Error(`Morceau ${i + 1} invalide (titre, BPM 40-250, clé Camelot requise)`);
+    }
+    return {
+      title,
+      bpm,
+      key,
+      kind: KINDS.includes(t.kind) ? t.kind : undefined,
+    };
+  });
+
+  const { cost } = await spendCredits(req.user._id, "mashup");
+  try {
+    const { default: findMashups } = await import("../services/mashupService.js");
+    const result = await findMashups(cleaned, {
+      goal: String(goal || "").slice(0, 300),
+      language: req.user.preferences?.language || "fr",
+    });
+    await addXp(req.user._id, 5);
+    res.json(result);
+  } catch (error) {
+    await refundCredits(req.user._id, "mashup", cost);
+    console.error(`[ai] Mashup finder: ${error.message}`);
+    res.status(error.statusCode || 502);
+    throw new Error(
+      error.statusCode
+        ? error.message
+        : "Le service IA est momentanément indisponible. Réessayez."
+    );
+  }
+});
+
+export { setBuilder, mixReport, coach, improveBio, mashupFinder };

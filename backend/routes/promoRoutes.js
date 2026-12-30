@@ -11,6 +11,11 @@ import {
   deleteMyTarget,
   importMyTargets,
   getCampaigns,
+  duplicateCampaign,
+  exportCampaignCsv,
+  createSmartlink,
+  getPublicRelease,
+  sendItemFollowUp,
   getPromoStats,
   downloadOneSheet,
   getTemplates,
@@ -31,10 +36,12 @@ import {
   deleteSocialAccount,
   addSnapshots,
   refreshYoutube,
+  setReportPref,
   getSmtpSettings,
   saveSmtpSettings,
   testSmtpSettings,
   deleteSmtpSettings,
+  triggerPromoSweep,
   getAdminTargets,
   createTarget,
   updateTarget,
@@ -42,6 +49,9 @@ import {
 } from "../controllers/promoController.js";
 
 const router = express.Router();
+
+// ===== PUBLIC (avant protect) : smartlink d'une sortie, /r/<slug> côté front.
+router.get("/public/release/:slug", getPublicRelease);
 
 router.use(protect, requirePromo);
 
@@ -61,8 +71,12 @@ router.route("/campaigns").get(getCampaigns).post(createCampaign);
 router.put("/campaigns/:id", updateCampaign);
 router.post("/campaigns/:id/items", addCampaignItems);
 router.put("/campaigns/:id/items/:itemId", updateCampaignItem);
+router.post("/campaigns/:id/duplicate", duplicateCampaign);
+router.post("/campaigns/:id/smartlink", createSmartlink);
+router.get("/campaigns/:id/export.csv", exportCampaignCsv);
 router.post("/campaigns/:id/items/:itemId/generate", generateItemPitch);
 router.post("/campaigns/:id/items/:itemId/send", sendItemPitch);
+router.post("/campaigns/:id/items/:itemId/send-followup", sendItemFollowUp);
 
 // ===== Plans de communication =====
 router.get("/plans", getPlans);
@@ -84,9 +98,11 @@ router
   .put(saveSmtpSettings)
   .delete(deleteSmtpSettings);
 router.post("/smtp/test", testSmtpSettings);
+router.put("/report-pref", setReportPref);
 
 // ===== Admin — annuaire =====
 router.use("/admin", authorize("admin", "superadmin"));
+router.post("/admin/run-sweep", triggerPromoSweep);
 router.route("/admin/targets").get(getAdminTargets).post(createTarget);
 router.route("/admin/targets/:id").put(updateTarget).delete(deleteTarget);
 

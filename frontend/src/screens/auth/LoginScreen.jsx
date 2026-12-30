@@ -41,7 +41,7 @@ const LoginScreen = () => {
       }
       dispatch(setCredentials(user));
       toast(`Bon retour, ${user.profile?.artistName || user.name} !`);
-      navigate("/profile");
+      navigate("/dashboard");
     } catch (err) {
       if (err?.data?.code === "EMAIL_NOT_VERIFIED") {
         setNotVerified(true);

@@ -207,6 +207,11 @@
       border-color: $violet-electric;
       box-shadow: $glow-violet-soft;
     }
+
+    // Mise en avant payante (DEC-083) : liseré doré discret + badge explicite.
+    &.is-sponsored {
+      border-left: 3px solid rgba(255, 190, 80, 0.7);
+    }
   }
 
   &__badges {

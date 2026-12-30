@@ -23,7 +23,11 @@
     "promo:seed": "node backend/scripts/seedPromoTargets.js",
     "blog:seed": "node backend/scripts/seedArticles.js",
     "demo:seed": "node backend/scripts/seedDemo.js",
-    "demo:destroy": "node backend/scripts/seedDemo.js -d"
+    "demo:destroy": "node backend/scripts/seedDemo.js -d",
+    "test": "node --test backend/tests/",
+    "db:backup": "node backend/scripts/backupMongo.js",
+    "push:keys": "node backend/scripts/generateVapidKeys.js",
+    "equipment:seed": "node backend/scripts/seedEquipment.js"
   },
   "license": "UNLICENSED",
   "private": true,
@@ -39,7 +43,8 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^8.21.0",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.10"
+    "nodemailer": "^10.6.10",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

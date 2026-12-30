@@ -19,4 +19,23 @@
     color: $muted;
     font-size: 0.95rem;
   }
+
+  // Co-gestionnaires d'une fiche (DEC-083)
+  &__managers {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    margin: 10px 0;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid $line;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+  }
 }

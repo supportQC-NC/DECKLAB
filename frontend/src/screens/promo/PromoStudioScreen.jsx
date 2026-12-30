@@ -17,6 +17,7 @@ import {
   RiVipCrownLine,
   RiDeleteBinLine,
   RiRefreshLine,
+  RiContactsBook2Line,
 } from "react-icons/ri";
 import Button from "../../components/common/Button/Button";
 import WaveLoader from "../../components/common/WaveLoader/WaveLoader";
@@ -25,6 +26,10 @@ import { CreditsBar } from "../../components/credits/CreditsPanel";
 import usePageTitle from "../../hooks/usePageTitle";
 import {
   useGetPromoTargetsQuery,
+  useUpdateMyPromoTargetMutation,
+  useSendPromoFollowUpMutation,
+  useDuplicatePromoCampaignMutation,
+  useCreatePromoSmartlinkMutation,
   useGetPromoStatsQuery,
   useGetPromoTemplatesQuery,
   useCreatePromoTemplateMutation,
@@ -48,6 +53,7 @@ import {
   useAddPromoSnapshotsMutation,
   useRefreshPromoYoutubeMutation,
   useGetPromoSmtpQuery,
+  useSetPromoReportPrefMutation,
   useSavePromoSmtpMutation,
   useTestPromoSmtpMutation,
   useDeletePromoSmtpMutation,
@@ -56,6 +62,7 @@ import "./PromoStudio.scss";
 
 const TABS = [
   { key: "outreach", Icon: RiMailSendLine },
+  { key: "directory", Icon: RiContactsBook2Line },
   { key: "plan", Icon: RiCalendarTodoLine },
   { key: "social", Icon: RiLineChartLine },
   { key: "settings", Icon: RiSettings4Line },
@@ -146,7 +153,8 @@ const PromoStudioScreen = () => {
         <p className={feedback.ok ? "dl-auth__success" : "dl-admin-page__error"}>{feedback.text}</p>
       )}
 
-      {tab === "outreach" && <OutreachTab t={t} lang={lang} runMutation={runMutation} />}
+      {tab === "outreach" && <OutreachTab t={t} lang={lang} runMutation={runMutation} say={say} />}
+      {tab === "directory" && <DirectoryTab t={t} runMutation={runMutation} />}
       {tab === "plan" && <PlanTab t={t} lang={lang} runMutation={runMutation} />}
       {tab === "social" && <SocialTab t={t} runMutation={runMutation} />}
       {tab === "settings" && <SettingsTab t={t} runMutation={runMutation} />}
@@ -157,7 +165,7 @@ const PromoStudioScreen = () => {
 // ============================ OUTREACH ============================
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const OutreachTab = ({ t, lang, runMutation }) => {
+const OutreachTab = ({ t, lang, runMutation, say }) => {
   const { data: campaignData, isLoading } = useGetPromoCampaignsQuery();
   const campaigns = campaignData?.campaigns;
   const lastContact = campaignData?.lastContactByTarget || {};
@@ -193,6 +201,12 @@ const OutreachTab = ({ t, lang, runMutation }) => {
   const [updateItem] = useUpdatePromoCampaignItemMutation();
   const [generatePitch, { isLoading: generating }] = useGeneratePromoPitchMutation();
   const [sendPitch, { isLoading: sending }] = useSendPromoPitchMutation();
+  const [sendFollowUp, { isLoading: sendingFollowUp }] = useSendPromoFollowUpMutation();
+  const [duplicateCampaign] = useDuplicatePromoCampaignMutation();
+  const [createSmartlink, { isLoading: linking }] = useCreatePromoSmartlinkMutation();
+  const [statusFilter, setStatusFilter] = useState("");
+  const [viewMode, setViewMode] = useState("list"); // list | kanban
+  const [logDraft, setLogDraft] = useState({}); // itemId -> texte de note
 
   const campaign = useMemo(
     () => (campaigns || []).find((c) => c._id === activeId) || (campaigns || [])[0] || null,
@@ -250,6 +264,22 @@ const OutreachTab = ({ t, lang, runMutation }) => {
             <span className="dl-stat__label">{t("promo.stats.signed")}</span>
           </div>
         </div>
+      )}
+
+      {/* Où ça répond le mieux : taux par type de cible */}
+      {stats && Object.keys(stats.byType || {}).length > 1 && (
+        <details>
+          <summary className="dl-tool__hint">📊 {t("promo.stats.byTypeTitle")}</summary>
+          <div className="dl-tool__row" style={{ marginTop: 8 }}>
+            {Object.entries(stats.byType)
+              .sort((a, b) => (b[1].rate || 0) - (a[1].rate || 0))
+              .map(([type, bucket]) => (
+                <span key={type} className="dl-pill">
+                  {t(`promo.targetTypes.${type}`)} : {bucket.rate !== null ? `${bucket.rate}%` : "—"} ({bucket.replies}/{bucket.sent})
+                </span>
+              ))}
+          </div>
+        </details>
       )}
 
       {/* ===== Plaquette PDF + langue des pitchs ===== */}
@@ -493,8 +523,88 @@ const OutreachTab = ({ t, lang, runMutation }) => {
             {t("promo.outreach.pipeline", { count: campaign.items.length })}{" "}
             <span className="dl-pill dl-pill--violet">{t(`promo.goals.${campaign.goal || "release"}`)}</span>
           </h2>
+
+          {/* Filtres par statut + actions de campagne */}
+          <div className="dl-tool__row">
+            <button type="button" className={`dl-pill${statusFilter === "" ? " dl-pill--ok" : ""}`} onClick={() => setStatusFilter("")}>
+              {t("promo.outreach.allStatuses")} ({campaign.items.length})
+            </button>
+            {STATUSES.map((status) => {
+              const count = campaign.items.filter((item) => item.status === status).length;
+              return count > 0 ? (
+                <button key={status} type="button" className={`dl-pill${statusFilter === status ? " dl-pill--ok" : ""}`} onClick={() => setStatusFilter(statusFilter === status ? "" : status)}>
+                  {t(`promo.statuses.${status}`)} ({count})
+                </button>
+              ) : null;
+            })}
+            <span className="dl-resources__spacer" style={{ flexGrow: 1 }} />
+            <button type="button" className={`dl-pill${viewMode === "kanban" ? " dl-pill--ok" : ""}`} onClick={() => setViewMode(viewMode === "kanban" ? "list" : "kanban")}>
+              ▦ {t("promo.outreach.kanban")}
+            </button>
+            <button
+              type="button"
+              className="dl-pill dl-pill--violet"
+              disabled={linking}
+              onClick={async () => {
+                const res = await runMutation(createSmartlink(campaign._id));
+                if (res?.url) {
+                  copy(res.url);
+                  say(true, t("promo.release.created", { url: res.url, clicks: res.clicks }));
+                }
+              }}
+            >
+              🔗 {campaign.smartlink?.slug ? t("promo.release.copy", { clicks: campaign.smartlink.clicks || 0 }) : t("promo.release.create")}
+            </button>
+            <a className="dl-pill" href={`/api/promo/campaigns/${campaign._id}/export.csv`}>
+              ⬇ {t("promo.outreach.exportCsv")}
+            </a>
+            <button
+              type="button"
+              className="dl-pill"
+              onClick={() => {
+                if (window.confirm(t("promo.outreach.confirmDuplicate", { name: campaign.name }))) {
+                  runMutation(duplicateCampaign(campaign._id), t("promo.outreach.duplicated"));
+                }
+              }}
+            >
+              ⧉ {t("promo.outreach.duplicate")}
+            </button>
+          </div>
+
+          {/* ===== Vue KANBAN : le pipeline en colonnes ===== */}
+          {viewMode === "kanban" && (
+            <div className="dl-promo__kanban">
+              {STATUSES.map((status) => {
+                const column = campaign.items.filter((item) => item.status === status);
+                return (
+                  <div key={status} className={`dl-promo__kanban-col is-${status}`}>
+                    <h3>{t(`promo.statuses.${status}`)} <em>{column.length}</em></h3>
+                    {column.map((item) => (
+                      <div key={item._id} className="dl-promo__kanban-card">
+                        <strong>{item.target?.name || "—"}</strong>
+                        <span>
+                          {item.target ? t(`promo.targetTypes.${item.target.type}`) : ""}
+                          {item.pitch?.body ? " · ✉" : ""}
+                          {item.sentAt ? ` · ${new Date(item.sentAt).toLocaleDateString()}` : ""}
+                        </span>
+                        <select
+                          value={item.status}
+                          aria-label={t("promo.outreach.status")}
+                          onChange={(e) => runMutation(updateItem({ id: campaign._id, itemId: item._id, status: e.target.value }))}
+                        >
+                          {STATUSES.map((s) => (<option key={s} value={s}>{t(`promo.statuses.${s}`)}</option>))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {viewMode === "list" && (
           <div className="dl-promo__items">
-            {campaign.items.map((item) => (
+            {campaign.items.filter((item) => !statusFilter || item.status === statusFilter).map((item) => (
               <div key={item._id} className="dl-promo__item">
                 <div className="dl-promo__item-head">
                   <div>
@@ -513,8 +623,25 @@ const OutreachTab = ({ t, lang, runMutation }) => {
                   </select>
                 </div>
                 {/* ⏰ Relance due : envoyé il y a 10+ jours, toujours sans réponse */}
-                {item.status === "sent" && item.sentAt && Date.now() - new Date(item.sentAt).getTime() > 10 * DAY_MS && (
-                  <p className="dl-promo__due">⏰ {t("promo.outreach.followUpDue")}</p>
+                {item.status === "sent" && item.sentAt && !item.followUpSentAt &&
+                  Date.now() - new Date(item.sentAt).getTime() > 10 * DAY_MS && (
+                    <div className="dl-tool__row">
+                      <p className="dl-promo__due">⏰ {t("promo.outreach.followUpDue")}</p>
+                      {item.pitch?.followUp && item.target?.contactEmail && (
+                        <Button
+                          variant="secondary"
+                          disabled={sendingFollowUp}
+                          onClick={() => runMutation(sendFollowUp({ id: campaign._id, itemId: item._id }), t("promo.outreach.followUpSent"))}
+                        >
+                          <RiMailSendLine aria-hidden="true" /> {t("promo.outreach.sendFollowUp")}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                {item.followUpSentAt && (
+                  <p className="dl-tool__hint">
+                    ↪ {t("promo.outreach.followUpSentAt", { date: new Date(item.followUpSentAt).toLocaleDateString() })}
+                  </p>
                 )}
                 {item.status === "todo" && recentlyContacted(item.target?._id) && (
                   <p className="dl-promo__warn">
@@ -606,6 +733,23 @@ const OutreachTab = ({ t, lang, runMutation }) => {
                       />
                       <button type="button" className="dl-pill" onClick={() => copy(pitchDraft.subject)}><RiFileCopyLine aria-hidden="true" /></button>
                     </div>
+                    {/* A/B : variantes d'objet proposées par l'IA — un clic remplace. */}
+                    {item.pitch.subjectAlts?.length > 0 && (
+                      <div className="dl-tool__row">
+                        <span className="dl-tool__hint">{t("promo.outreach.subjectAlts")} :</span>
+                        {item.pitch.subjectAlts.map((alt, index) => (
+                          <button
+                            key={index}
+                            type="button"
+                            className="dl-pill"
+                            title={alt}
+                            onClick={() => setPitchDraft({ ...pitchDraft, subject: alt })}
+                          >
+                            {String.fromCharCode(66 + index)} · {alt.slice(0, 48)}{alt.length > 48 ? "…" : ""}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <textarea
                       rows={10}
                       value={pitchDraft.body}
@@ -655,12 +799,234 @@ const OutreachTab = ({ t, lang, runMutation }) => {
                     </details>
                   </div>
                 )}
+
+                {/* 🗒 Historique horodaté de la relation (notes + événements) */}
+                <details className="dl-promo__log">
+                  <summary className="dl-tool__hint">
+                    🗒 {t("promo.outreach.history", { count: (item.log || []).length })}
+                  </summary>
+                  <ul>
+                    {[...(item.log || [])].reverse().map((entry, index) => (
+                      <li key={index}>
+                        <time>{new Date(entry.at).toLocaleDateString()} {new Date(entry.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+                        <span>{entry.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="dl-tool__row">
+                    <input
+                      type="text"
+                      placeholder={t("promo.outreach.addNote")}
+                      value={logDraft[item._id] ?? ""}
+                      maxLength={300}
+                      onChange={(e) => setLogDraft({ ...logDraft, [item._id]: e.target.value })}
+                    />
+                    <Button
+                      variant="secondary"
+                      disabled={!(logDraft[item._id] || "").trim()}
+                      onClick={async () => {
+                        const res = await runMutation(
+                          updateItem({ id: campaign._id, itemId: item._id, addLog: logDraft[item._id] })
+                        );
+                        if (res) setLogDraft({ ...logDraft, [item._id]: "" });
+                      }}
+                    >
+                      + {t("promo.outreach.addNoteBtn")}
+                    </Button>
+                  </div>
+                </details>
               </div>
             ))}
           </div>
+          )}
           <p className="dl-tool__hint">{t("promo.outreach.sendNote")}</p>
         </>
       )}
+    </div>
+  );
+};
+
+// ============================ MON ANNUAIRE ============================
+// Gestion complète des cibles : les MIENNES (🔒 CRUD complet, import CSV)
+// et l'annuaire global DeckLab (lecture).
+const EMPTY_MY_TARGET = { name: "", type: "venue", contactEmail: "", website: "", country: "", styles: "", notes: "" };
+
+const DirectoryTab = ({ t, runMutation }) => {
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const { data: targets, isLoading } = useGetPromoTargetsQuery({ q: search, type: typeFilter });
+  const [createMyTarget, { isLoading: creating }] = useCreateMyPromoTargetMutation();
+  const [updateMyTarget, { isLoading: updating }] = useUpdateMyPromoTargetMutation();
+  const [deleteMyTarget] = useDeleteMyPromoTargetMutation();
+  const [importTargets, { isLoading: importing }] = useImportMyPromoTargetsMutation();
+  const [form, setForm] = useState(null); // null | {…} | {id, …}
+  const [showImport, setShowImport] = useState(false);
+  const [importText, setImportText] = useState("");
+
+  const mine = (targets || []).filter((target) => target.isMine);
+  const global = (targets || []).filter((target) => !target.isMine);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const res = form.id
+      ? await runMutation(updateMyTarget(form), t("promo.myTargets.updated"))
+      : await runMutation(createMyTarget(form), t("promo.myTargets.created"));
+    if (res) setForm(null);
+  };
+
+  const submitImport = async (e) => {
+    e.preventDefault();
+    const rows = importText
+      .split("\n")
+      .map((line) => line.split(";").map((cell) => cell.trim()))
+      .filter((cells) => cells[0])
+      .map(([name, type, contactEmail, website, country, notes]) => ({
+        name,
+        type: TARGET_TYPES.includes((type || "").toLowerCase()) ? type.toLowerCase() : "venue",
+        contactEmail: contactEmail || "",
+        website: website || "",
+        country: country || "",
+        notes: notes || "",
+      }));
+    const res = await runMutation(importTargets(rows));
+    if (res) { setImportText(""); setShowImport(false); }
+  };
+
+  if (isLoading) return <WaveLoader />;
+
+  return (
+    <div className="dl-promo__panel">
+      {/* ===== Filtres ===== */}
+      <div className="dl-tool__row">
+        <input
+          type="search"
+          placeholder={t("promo.outreach.searchTargets")}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          style={{ maxWidth: 300 }}
+        />
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} aria-label="Type">
+          <option value="">{t("promo.directory.allTypes")}</option>
+          {TARGET_TYPES.map((type) => (
+            <option key={type} value={type}>{t(`promo.targetTypes.${type}`)}</option>
+          ))}
+        </select>
+        <Button variant="primary" onClick={() => { setForm({ ...EMPTY_MY_TARGET }); setShowImport(false); }}>
+          🔒 + {t("promo.myTargets.add")}
+        </Button>
+        <Button variant="ghost" onClick={() => { setShowImport(!showImport); setForm(null); }}>
+          📥 {t("promo.import.button")}
+        </Button>
+      </div>
+
+      {/* ===== Formulaire créer/modifier MA cible ===== */}
+      {form && (
+        <form className="dl-admin-form" onSubmit={submit}>
+          <p className="dl-tool__hint">{t("promo.myTargets.hint")}</p>
+          <div className="dl-admin-form__row">
+            <input type="text" placeholder={t("promo.admin.name")} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required maxLength={120} style={{ flexGrow: 2 }} />
+            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+              {TARGET_TYPES.map((type) => (<option key={type} value={type}>{t(`promo.targetTypes.${type}`)}</option>))}
+            </select>
+            <input type="text" placeholder={t("promo.admin.country")} value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} maxLength={60} />
+          </div>
+          <div className="dl-admin-form__row">
+            <input type="email" placeholder={t("promo.admin.contactEmail")} value={form.contactEmail} onChange={(e) => setForm({ ...form, contactEmail: e.target.value })} />
+            <input type="url" placeholder={t("promo.admin.website")} value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+          </div>
+          <input type="text" placeholder={t("promo.admin.styles")} value={form.styles} onChange={(e) => setForm({ ...form, styles: e.target.value })} />
+          <input type="text" placeholder={t("promo.admin.notes")} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} maxLength={500} />
+          <div className="dl-admin-form__row">
+            <Button variant="primary" type="submit" disabled={creating || updating}>{t("admin.articles.save")}</Button>
+            <Button variant="ghost" onClick={() => setForm(null)}>{t("admin.articles.cancel")}</Button>
+          </div>
+        </form>
+      )}
+
+      {/* ===== Import CSV ===== */}
+      {showImport && (
+        <form className="dl-admin-form" onSubmit={submitImport}>
+          <p className="dl-tool__hint">{t("promo.import.hint")}</p>
+          <textarea rows={6} placeholder={"Le Oasis Club;venue;contact@oasis.nc;https://oasis.nc;Nouvelle-Calédonie;Résident recherché"} value={importText} onChange={(e) => setImportText(e.target.value)} required />
+          <div className="dl-admin-form__row">
+            <Button variant="primary" type="submit" disabled={importing}>{t("promo.import.run")}</Button>
+            <Button variant="ghost" onClick={() => setShowImport(false)}>{t("admin.articles.cancel")}</Button>
+          </div>
+        </form>
+      )}
+
+      {/* ===== MES cibles (privées) ===== */}
+      <h2 className="dl-promo__subtitle">🔒 {t("promo.directory.mine", { count: mine.length })}</h2>
+      {mine.length === 0 && <p className="dl-tool__hint">{t("promo.directory.mineEmpty")}</p>}
+      {mine.length > 0 && (
+        <div className="dl-admin-page__table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t("promo.admin.name")}</th>
+                <th>Type</th>
+                <th>Contact</th>
+                <th>{t("promo.admin.country")}</th>
+                <th>{t("admin.users.actions")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {mine.map((target) => (
+                <tr key={target._id}>
+                  <td>
+                    {target.website ? (
+                      <a href={target.website} target="_blank" rel="noreferrer noopener">{target.name}</a>
+                    ) : target.name}
+                  </td>
+                  <td>{t(`promo.targetTypes.${target.type}`)}</td>
+                  <td>{target.contactEmail || (target.submitUrl ? "↗" : "—")}</td>
+                  <td>{target.country || "—"}</td>
+                  <td>
+                    <button type="button" className="dl-pill" onClick={() => { setShowImport(false); setForm({
+                      id: target._id,
+                      name: target.name,
+                      type: target.type,
+                      contactEmail: target.contactEmail || "",
+                      website: target.website || "",
+                      country: target.country || "",
+                      styles: (target.styles || []).join(", "),
+                      notes: target.notes || "",
+                    }); }}>
+                      {t("admin.articles.edit")}
+                    </button>{" "}
+                    <button type="button" className="dl-pill dl-pill--off" onClick={() => {
+                      if (window.confirm(t("promo.myTargets.confirmDelete", { name: target.name }))) {
+                        runMutation(deleteMyTarget(target._id));
+                      }
+                    }}>
+                      {t("admin.users.delete")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* ===== Annuaire global DeckLab (lecture) ===== */}
+      <h2 className="dl-promo__subtitle">{t("promo.directory.global", { count: global.length })}</h2>
+      <div className="dl-promo__targets">
+        {global.map((target) => (
+          <div key={target._id} className="dl-promo__target" style={{ cursor: "default" }}>
+            <strong>{target.name}</strong>
+            <span>{t(`promo.targetTypes.${target.type}`)}{target.country ? ` · ${target.country}` : ""}</span>
+            {target.styles?.length > 0 && <span>{target.styles.slice(0, 3).join(", ")}</span>}
+            {target.notes && <span className="dl-tool__hint">{target.notes}</span>}
+            {(target.website || target.submitUrl) && (
+              <a href={target.submitUrl || target.website} target="_blank" rel="noreferrer noopener" className="dl-pill" onClick={(e) => e.stopPropagation()}>
+                ↗ {target.submitUrl ? t("promo.outreach.submitPage") : t("promo.admin.website")}
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="dl-tool__hint">{t("promo.directory.globalNote")}</p>
     </div>
   );
 };
@@ -913,10 +1279,12 @@ const SocialTab = ({ t, runMutation }) => {
 
 // ============================ RÉGLAGES SMTP ============================
 const SettingsTab = ({ t, runMutation }) => {
-  const { data: smtp, isLoading } = useGetPromoSmtpQuery();
+  const { data: settings, isLoading } = useGetPromoSmtpQuery();
+  const smtp = settings?.smtp;
   const [saveSmtp, { isLoading: saving }] = useSavePromoSmtpMutation();
   const [testSmtp, { isLoading: testing }] = useTestPromoSmtpMutation();
   const [deleteSmtp] = useDeletePromoSmtpMutation();
+  const [setReportPref] = useSetPromoReportPrefMutation();
   const [form, setForm] = useState(null);
 
   if (isLoading) return <WaveLoader />;
@@ -934,6 +1302,18 @@ const SettingsTab = ({ t, runMutation }) => {
 
   return (
     <div className="dl-promo__panel">
+      {/* 📬 Rapport hebdomadaire par e-mail */}
+      <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+        <input
+          type="checkbox"
+          checked={settings?.weeklyReport !== false}
+          onChange={(e) => runMutation(setReportPref(e.target.checked), t("promo.report.saved"))}
+          style={{ width: "auto" }}
+        />
+        <span>📬 {t("promo.report.toggle")}</span>
+      </label>
+      <p className="dl-tool__hint">{t("promo.report.hint")}</p>
+
       <p className="dl-tool__hint">{t("promo.smtp.intro")}</p>
       {smtp?.verifiedAt && (
         <p className="dl-auth__success">✓ {t("promo.smtp.verified", { date: new Date(smtp.verifiedAt).toLocaleString() })}</p>

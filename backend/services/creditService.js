@@ -2,6 +2,7 @@ import User from "../models/UserModel.js";
 import Plan from "../models/PlanModel.js";
 import Setting from "../models/SettingModel.js";
 import CreditTransaction from "../models/CreditTransactionModel.js";
+import { cached, cacheDel } from "../utils/ttlCache.js";
 
 // Crédits IA (DEC-037) — règles financières non négociables :
 // - débit AVANT le traitement, remboursement si échec technique ;
@@ -17,6 +18,7 @@ const DEFAULT_COSTS = {
   bio: 1,
   promo_pitch: 2, // Promo Studio : pitch personnalisé par cible (DEC-081)
   promo_plan: 3, // Promo Studio : plan de com multi-réseaux (DEC-081)
+  mashup: 2, // Mashup Finder : paires compatibles + plans de construction (DEC-084)
 };
 
 // Packs de recharge (configurables via Paramètres admin `credits.packs`).
@@ -31,7 +33,8 @@ const DEFAULT_PACKS = [
 const DEFAULT_MONTHLY = { free: 10, academy: 20, dj_plus: 60, dj_pro: 200 };
 
 const readSetting = async (key, fallback) => {
-  const setting = await Setting.findOne({ key });
+  // Cache 60 s (audit §7.1) — invalidé par l'admin via cacheDel("setting:").
+  const setting = await cached(`setting:${key}`, 60000, () => Setting.findOne({ key }).lean());
   if (!setting) return fallback;
   let value = setting.value;
   if (typeof value === "string") {
@@ -64,7 +67,7 @@ export const monthlyQuotaFor = async (user) => {
     user.subscription?.status === "active" && user.subscription?.plan
       ? user.subscription.plan
       : "free";
-  const plan = await Plan.findOne({ key: planKey });
+  const plan = await cached(`plan:${planKey}`, 60000, () => Plan.findOne({ key: planKey }).lean());
   const fromPlan = Number(plan?.quotas?.monthlyCredits);
   if (Number.isFinite(fromPlan) && fromPlan >= 0) return fromPlan;
   return DEFAULT_MONTHLY[planKey] ?? DEFAULT_MONTHLY.free;

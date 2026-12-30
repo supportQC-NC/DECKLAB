@@ -138,6 +138,35 @@ const MixAnalyzerScreen = () => {
               </tbody>
             </table>
 
+            {/* ===== Balance spectrale (§4.8, DEC-086) ===== */}
+            {metrics.bands && (
+              <>
+                <h2 className="dl-mixa__subtitle">{t("mixanalyzer.spectral")}</h2>
+                <div className="dl-mixa__bands" role="img" aria-label={t("mixanalyzer.spectral")}>
+                  {[
+                    { key: "lowPct", label: t("mixanalyzer.bandLow"), cls: "is-low" },
+                    { key: "midPct", label: t("mixanalyzer.bandMid"), cls: "is-mid" },
+                    { key: "highPct", label: t("mixanalyzer.bandHigh"), cls: "is-high" },
+                  ].map(({ key, label, cls }) => (
+                    <div key={key} className="dl-mixa__band">
+                      <span>{label}</span>
+                      <div className="dl-mixa__band-track">
+                        <i className={cls} style={{ width: `${metrics.bands[key]}%` }} />
+                      </div>
+                      <strong>{metrics.bands[key]} %</strong>
+                    </div>
+                  ))}
+                </div>
+                <p className="dl-tool__hint">
+                  {metrics.bands.lowPct > 65
+                    ? `⚠ ${t("mixanalyzer.bassHeavy")}`
+                    : metrics.bands.highPct > 40
+                    ? `⚠ ${t("mixanalyzer.harsh")}`
+                    : t("mixanalyzer.balanced")}
+                </p>
+              </>
+            )}
+
             {/* ===== Courbe d'énergie ===== */}
             <h2 className="dl-mixa__subtitle">{t("mixanalyzer.energyCurve")}</h2>
             <div className="dl-mixa__curve" role="img" aria-label={t("mixanalyzer.energyCurve")}>

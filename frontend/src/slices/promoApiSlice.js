@@ -95,6 +95,25 @@ export const promoApiSlice = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["PromoCampaigns"],
     }),
+    sendPromoFollowUp: builder.mutation({
+      query: ({ id, itemId }) => ({
+        url: `${URL}/campaigns/${id}/items/${itemId}/send-followup`,
+        method: "POST",
+      }),
+      invalidatesTags: ["PromoCampaigns"],
+    }),
+    createPromoSmartlink: builder.mutation({
+      query: (id) => ({ url: `${URL}/campaigns/${id}/smartlink`, method: "POST" }),
+      invalidatesTags: ["PromoCampaigns"],
+    }),
+    // Public — page /r/:slug (aucune session requise).
+    getPublicRelease: builder.query({
+      query: (slug) => ({ url: `${URL}/public/release/${slug}` }),
+    }),
+    duplicatePromoCampaign: builder.mutation({
+      query: (id) => ({ url: `${URL}/campaigns/${id}/duplicate`, method: "POST" }),
+      invalidatesTags: ["PromoCampaigns"],
+    }),
     getPromoPlans: builder.query({
       query: () => ({ url: `${URL}/plans` }),
       providesTags: ["PromoPlans"],
@@ -127,6 +146,10 @@ export const promoApiSlice = apiSlice.injectEndpoints({
       query: () => ({ url: `${URL}/social/refresh-youtube`, method: "POST" }),
       invalidatesTags: ["PromoSocial"],
     }),
+    setPromoReportPref: builder.mutation({
+      query: (enabled) => ({ url: `${URL}/report-pref`, method: "PUT", body: { enabled } }),
+      invalidatesTags: ["PromoSmtp"],
+    }),
     getPromoSmtp: builder.query({
       query: () => ({ url: `${URL}/smtp` }),
       providesTags: ["PromoSmtp"],
@@ -144,6 +167,10 @@ export const promoApiSlice = apiSlice.injectEndpoints({
       invalidatesTags: ["PromoSmtp"],
     }),
     // ===== Admin — annuaire =====
+    triggerPromoSweep: builder.mutation({
+      query: () => ({ url: `${URL}/admin/run-sweep`, method: "POST" }),
+      invalidatesTags: ["AdminLogs"],
+    }),
     getAdminPromoTargets: builder.query({
       query: () => ({ url: `${URL}/admin/targets` }),
       providesTags: ["PromoTargets"],
@@ -181,6 +208,10 @@ export const {
   useUpdatePromoCampaignItemMutation,
   useGeneratePromoPitchMutation,
   useSendPromoPitchMutation,
+  useSendPromoFollowUpMutation,
+  useDuplicatePromoCampaignMutation,
+  useCreatePromoSmartlinkMutation,
+  useGetPublicReleaseQuery,
   useGetPromoPlansQuery,
   useGeneratePromoPlanMutation,
   useDeletePromoPlanMutation,
@@ -189,10 +220,12 @@ export const {
   useDeletePromoSocialAccountMutation,
   useAddPromoSnapshotsMutation,
   useRefreshPromoYoutubeMutation,
+  useSetPromoReportPrefMutation,
   useGetPromoSmtpQuery,
   useSavePromoSmtpMutation,
   useTestPromoSmtpMutation,
   useDeletePromoSmtpMutation,
+  useTriggerPromoSweepMutation,
   useGetAdminPromoTargetsQuery,
   useCreatePromoTargetMutation,
   useUpdatePromoTargetMutation,

@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import {
   useUpdateProfileMutation,
   useUploadAvatarMutation,
+  useUploadPressPhotoMutation,
+  useDeletePressPhotoMutation,
   useUploadCoverMutation,
 } from "../../slices/usersApiSlice";
 import {
@@ -36,6 +38,8 @@ const ProfileScreen = () => {
   const [updateProfile, { isLoading }] = useUpdateProfileMutation();
   const [improveBio, { isLoading: improvingBio }] = useImproveBioMutation();
   const [uploadAvatar, { isLoading: uploading }] = useUploadAvatarMutation();
+  const [uploadPressPhoto, { isLoading: uploadingPress }] = useUploadPressPhotoMutation();
+  const [deletePressPhoto] = useDeletePressPhotoMutation();
   const { data: applications } = useGetMyApplicationsQuery();
   const [withdraw] = useWithdrawApplicationMutation();
   const [signReport] = useSignGigReportMutation();
@@ -150,6 +154,30 @@ const ProfileScreen = () => {
     }
   };
 
+  // Photos de presse EPK (DEC-081) : 2 max, affichées sur le press kit.
+  const onPressPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append("image", file);
+    try {
+      const updated = await uploadPressPhoto(fd).unwrap();
+      dispatch(setCredentials(updated));
+    } catch (err) {
+      setError(err?.data?.message || t("auth.errors.generic"));
+    }
+    e.target.value = "";
+  };
+
+  const onRemovePressPhoto = async (url) => {
+    try {
+      const updated = await deletePressPhoto(url).unwrap();
+      dispatch(setCredentials(updated));
+    } catch (err) {
+      setError(err?.data?.message || t("auth.errors.generic"));
+    }
+  };
+
   const TABS = [
     { key: "account", label: t("profile.tabs.account") },
     { key: "pro", label: t("profile.tabs.pro") },
@@ -180,6 +208,27 @@ const ProfileScreen = () => {
               </>
             )}
           </p>
+          {/* 📸 Photos de presse (EPK + plaquette Promo Studio) */}
+          <div className="dl-profile__press">
+            {(userInfo?.profile?.pressPhotos || []).map((url) => (
+              <span key={url} className="dl-profile__press-item">
+                <img src={url} alt="" />
+                <button
+                  type="button"
+                  aria-label={t("admin.users.delete")}
+                  onClick={() => onRemovePressPhoto(url)}
+                >
+                  ✕
+                </button>
+              </span>
+            ))}
+            {(userInfo?.profile?.pressPhotos || []).length < 2 && (
+              <label className="dl-profile__press-add" title={t("profile.pressAdd")}>
+                <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onPressPhoto} />
+                {uploadingPress ? "…" : `📸 + ${t("profile.pressAdd")}`}
+              </label>
+            )}
+          </div>
         </div>
       </header>
 

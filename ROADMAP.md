@@ -476,7 +476,7 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Contenu bilingue : cours et articles traduisibles, brouillons IA à relire, repli FR (DEC-060, IDEA-026) | À valider |
 | DJ Map v2 : import OpenStreetMap admin (attribution ODbL), propositions communautaires, autour de moi, itinéraire (DEC-061, IDEA-027) | À valider |
 | SEO : métadonnées dynamiques serveur (prod), sitemap.xml, robots.txt, titres d'onglet (DEC-062, IDEA-024) | À valider |
-| Temps réel SSE : Live Requests et notifications instantanées, polling en secours (DEC-063, IDEA-021) — push Web reporté (dépendance web-push à valider) | À valider |
+| Temps réel SSE : Live Requests et notifications instantanées, polling en secours (DEC-063, IDEA-021) — push Web : infrastructure livrée en DEC-082 (dépendance web-push installée par le propriétaire) | À valider |
 
 ### Transverse — Communauté, concours fonctionnel et démo (livrés le 2026-12-23, à valider — DEC-064/065)
 
@@ -535,6 +535,26 @@ production (IDEA-022) est REPORTÉE à sa demande : « on crée d'abord une app 
 | Promo Studio phase A : annuaire cibles admin, pitchs IA, mini-CRM outreach, SMTP personnel chiffré, saisie followers + courbes (IDEA-056, DEC-081 — DJ Pro + admin) | À valider |
 | Promo Studio phase B complète : plan de com IA, prédictions, rappels hebdo, objectifs chiffrés + itération 3 (relances, stats, import CSV, plaquette PDF, langue auto, pont calendrier, anti-doublon, modèles) (IDEA-056, DEC-081) | À valider |
 | Promo Studio phase C : APIs réseaux officielles (YouTube puis Meta/TikTok), envoi assisté (IDEA-056, DEC-081) | Reporté |
+| « Mon espace » /dashboard : hub personnel (dates, candidatures, crédits, Academy, Promo, push) + atterrissage post-connexion (DEC-082) | À valider |
+| Admin Santé système /admin/health (ping Mongo, secrets, balayages) + script de sauvegarde npm run db:backup (DEC-082) | À valider |
+| Recherche globale admin dans la sidebar (users, articles, fiches, ressources) (DEC-082) | À valider |
+| Bannière 2FA pour les comptes d'administration (DEC-082) | À valider |
+| Lot qualité : pagination paiements admin, focus trap palette Ctrl+K, exports CSV streamés (DEC-082) | À valider |
+| Notifications push web : infrastructure complète (VAPID, abonnements, service worker) — active dès installation de web-push + clés (DEC-082) | À valider |
+| Campagnes sponsorisées (§8) : checkout MobuPay 7/14/30 j, badge + tête de liste carte, stats impressions/clics, admin /admin/sponsor, tarif configurable (DEC-083) | À valider |
+| Placements sponsorisés actualités (encarts blog) + promotion d'offres booking (§8, DEC-084) | À valider |
+| DJ Equipment (§4.7) : catalogue /equipment + fiches SEO, CRUD admin, seed 14 références réelles (DEC-084) | À valider |
+| Mashup Finder (§4.5) : paires IA compatibles + plans de construction, DJ Pro, 2 crédits (DEC-084) | À valider |
+| Equipment visible : SEO serveur (meta + sitemap), 8e carte homepage, page /features/equipment (DEC-085) | À valider |
+| Admin Offres de prestations : écran /admin/gigs, fermeture + suppression (PHASE 3, DEC-085) | À valider |
+| Avis communautaires matériel : notes ★, badge propriétaire, modération motivée (DEC-086) | À valider |
+| Affiliation matériel (§9) | Reporté |
+| Mix Analyzer : analyse fréquentielle 3 bandes + verdict de balance (§4.8 complété, DEC-086) | À valider |
+| Sonde chaîne audio (venv Python/Demucs, FFmpeg) sur /admin/health (DEC-086) | À valider |
+| Co-gestion des fiches (§7) : invitations de comptes pro, 5 max, retrait (DEC-083) | À valider |
+| Préférences push par catégorie dans le centre de notifications (DEC-083) | À valider |
+| Sauvegarde MongoDB quotidienne automatique (BACKUP_ENABLED) + statut sur /admin/health (DEC-083) | À valider |
+| Checklist de mise en production docs/PRODUCTION.md (DEC-083) | À valider |
 
 ### Transverse — Internationalisation
 

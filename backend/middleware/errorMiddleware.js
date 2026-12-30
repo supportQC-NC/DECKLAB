@@ -9,7 +9,11 @@ const notFound = (req, res, next) => {
 
 // @desc    Global error handler
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  // Audit 2026-12-30 (§4.2) : un err.statusCode posé par un service
+  // (creditService 402, trialService…) prime sur res.statusCode — les
+  // contrôleurs n'ont plus à re-traduire à la main.
+  let statusCode =
+    err.statusCode || err.status || (res.statusCode === 200 ? 500 : res.statusCode);
   let message = err.message;
 
   // Mongoose ObjectId invalide

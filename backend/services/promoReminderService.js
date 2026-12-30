@@ -3,11 +3,15 @@
 // jours, toujours sans réponse) ; ② rappel hebdomadaire de relevé followers
 // pour les DJs qui suivent des comptes. Notifications in-app, jamais d'envoi
 // d'e-mail automatique aux cibles (DEC-081 : le DJ garde la main).
+import mongoose from "mongoose";
 import PromoCampaign from "../models/PromoCampaignModel.js";
 import SocialAccount from "../models/SocialAccountModel.js";
 import SocialSnapshot from "../models/SocialSnapshotModel.js";
 import Notification from "../models/NotificationModel.js";
+import User from "../models/UserModel.js";
 import { notify } from "./notificationService.js";
+import sendEmail from "../utils/sendEmail.js";
+import { emailShell, emailButton } from "../utils/emailLayout.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -66,12 +70,133 @@ const sweepSnapshotReminders = async () => {
   return reminded;
 };
 
+// ③ Rapport hebdo « votre semaine promo » : envoyé s'il y a eu de l'activité
+// (envois, relances ou relevés) — e-mail (opt-out emailPrefs.promoWeekly)
+// + notification in-app, dédoublonné à 6 jours via les notifications.
+const sweepWeeklyReports = async () => {
+  const WEEK = 7 * DAY;
+  const weekAgo = new Date(Date.now() - WEEK);
+  const userIds = new Set([
+    ...(await PromoCampaign.distinct("user")).map(String),
+    ...(await SocialAccount.distinct("user")).map(String),
+  ]);
+
+  let sent = 0;
+  for (const userId of userIds) {
+    const recentReport = await Notification.exists({
+      user: userId,
+      type: "promo_report",
+      createdAt: { $gte: new Date(Date.now() - 6 * DAY) },
+    });
+    if (recentReport) continue;
+
+    // Activité de la semaine : envois/relances + état du pipeline.
+    const [activity] = await PromoCampaign.aggregate([
+      { $match: { user: new mongoose.Types.ObjectId(userId) } },
+      { $unwind: "$items" },
+      {
+        $group: {
+          _id: null,
+          sends: { $sum: { $cond: [{ $gte: ["$items.sentAt", weekAgo] }, 1, 0] } },
+          followUps: { $sum: { $cond: [{ $gte: ["$items.followUpSentAt", weekAgo] }, 1, 0] } },
+          waiting: { $sum: { $cond: [{ $eq: ["$items.status", "sent"] }, 1, 0] } },
+          replied: { $sum: { $cond: [{ $eq: ["$items.status", "replied"] }, 1, 0] } },
+          signed: { $sum: { $cond: [{ $eq: ["$items.status", "signed"] }, 1, 0] } },
+        },
+      },
+    ]);
+
+    // Progression des followers : dernier relevé vs référence (≥ 7 jours).
+    const accounts = await SocialAccount.find({ user: userId }).lean();
+    const deltas = [];
+    let hadSnapshotThisWeek = false;
+    for (const account of accounts) {
+      const series = await SocialSnapshot.find({ account: account._id })
+        .sort({ at: 1 })
+        .select("at followers")
+        .lean();
+      if (!series.length) continue;
+      const latest = series[series.length - 1];
+      if (new Date(latest.at) >= weekAgo) hadSnapshotThisWeek = true;
+      const reference = [...series].reverse().find((s) => new Date(s.at) <= weekAgo);
+      if (reference && latest.followers !== reference.followers) {
+        const diff = latest.followers - reference.followers;
+        deltas.push(`${account.platform} ${diff > 0 ? "+" : ""}${diff.toLocaleString("fr-FR")}`);
+      }
+    }
+
+    const hasActivity =
+      (activity?.sends || 0) + (activity?.followUps || 0) > 0 || hadSnapshotThisWeek;
+    if (!hasActivity) continue;
+
+    const user = await User.findById(userId).select("name email preferences emailPrefs").lean();
+    if (!user) continue;
+
+    const lang = user.preferences?.language === "en" ? "en" : "fr";
+    const summary =
+      lang === "en"
+        ? `${activity?.sends || 0} pitch(es) sent, ${activity?.followUps || 0} follow-up(s), ${activity?.waiting || 0} awaiting reply, ${activity?.replied || 0} replied, ${activity?.signed || 0} signed${deltas.length ? ` · followers: ${deltas.join(", ")}` : ""}`
+        : `${activity?.sends || 0} pitch(s) envoyés, ${activity?.followUps || 0} relance(s), ${activity?.waiting || 0} en attente de réponse, ${activity?.replied || 0} répondu(s), ${activity?.signed || 0} signé(s)${deltas.length ? ` · followers : ${deltas.join(", ")}` : ""}`;
+
+    await notify(userId, {
+      type: "promo_report",
+      title: `📬 ${lang === "en" ? "Your promo week" : "Votre semaine promo"} : ${summary.slice(0, 150)}`,
+      link: "/promo",
+    });
+
+    if (user.emailPrefs?.promoWeekly !== false) {
+      const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
+      const title = lang === "en" ? "Your promo week on DeckLab" : "Votre semaine promo sur DeckLab";
+      const rows = [
+        [lang === "en" ? "Pitches sent" : "Pitchs envoyés", activity?.sends || 0],
+        [lang === "en" ? "Follow-ups sent" : "Relances envoyées", activity?.followUps || 0],
+        [lang === "en" ? "Awaiting reply" : "En attente de réponse", activity?.waiting || 0],
+        [lang === "en" ? "Replied" : "Répondus", activity?.replied || 0],
+        [lang === "en" ? "Signed" : "Signés 🎉", activity?.signed || 0],
+      ]
+        .map(
+          ([label, value]) =>
+            `<tr><td style="padding:6px 0;color:#555;font-family:Arial,sans-serif;font-size:14px;">${label}</td><td align="right" style="padding:6px 0;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;">${value}</td></tr>`
+        )
+        .join("");
+      const deltasHtml = deltas.length
+        ? `<p style="font-family:Arial,sans-serif;font-size:14px;color:#333;">📈 ${lang === "en" ? "Followers this week" : "Followers cette semaine"} : <strong>${deltas.join(" · ")}</strong></p>`
+        : "";
+      try {
+        await sendEmail({
+          to: user.email,
+          subject: `📬 ${title}`,
+          html: emailShell(
+            `<h2 style="font-family:Arial,sans-serif;color:#111;">${title}</h2>
+             <p style="font-family:Arial,sans-serif;font-size:14px;color:#333;">${lang === "en" ? `Hey ${user.name}, here is your weekly recap:` : `Salut ${user.name}, voici votre récap de la semaine :`}</p>
+             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>
+             ${deltasHtml}
+             ${emailButton(`${clientUrl}/promo`, lang === "en" ? "Open Promo Studio" : "Ouvrir Promo Studio")}`,
+            { lang }
+          ),
+        });
+      } catch (error) {
+        console.error(`[promoSweep] e-mail rapport échoué (${user.email}): ${error.message}`);
+      }
+    }
+    sent += 1;
+  }
+  return sent;
+};
+
+let lastSweep = null; // consommé par la page Santé admin
+export const getPromoSweepStatus = () => lastSweep;
+
 export const runPromoSweep = async () => {
   try {
     const followUps = await sweepFollowUps();
     const reminders = await sweepSnapshotReminders();
-    if (followUps || reminders) {
-      console.log(`[promoSweep] ${followUps} relance(s) signalées, ${reminders} rappel(s) de relevé.`);
+    const reports = await sweepWeeklyReports();
+    lastSweep = { at: new Date(), followUps, reminders, reports };
+    if (followUps || reminders || reports) {
+      console.log(
+        `[promoSweep] ${followUps} relance(s) signalées, ${reminders} rappel(s) de relevé, ${reports} rapport(s) hebdo.`
+      );
     }
   } catch (error) {
     console.error(`[promoSweep] échec: ${error.message}`);

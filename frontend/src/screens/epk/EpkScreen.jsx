@@ -113,6 +113,20 @@ const EpkScreen = () => {
           </div>
         </section>
 
+        {/* 📸 Photos de presse HD (DEC-081) */}
+        {(profile.pressPhotos || []).length > 0 && (
+          <section className="dl-epk__section">
+            <h2>📸 {t("epk.pressPhotos")}</h2>
+            <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+              {profile.pressPhotos.map((url) => (
+                <a key={url} href={url} target="_blank" rel="noreferrer noopener">
+                  <img src={url} alt="" style={{ width: "100%", borderRadius: 10 }} loading="lazy" />
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+
         {(profile.demoMixes || []).length > 0 && (
           <section className="dl-epk__section">
             <h2>

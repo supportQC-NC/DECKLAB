@@ -4,14 +4,24 @@ import Claim from "../models/ClaimModel.js";
 import VenueDailyStat from "../models/VenueDailyStatModel.js";
 import Gig from "../models/GigModel.js";
 import Application from "../models/ApplicationModel.js";
+import SponsoredCampaign from "../models/SponsoredCampaignModel.js";
 import geocodeAddress from "../services/geocodeService.js";
 import logAdminAction from "../services/adminLogService.js";
 
 const PAGE_SIZE = 20;
 const isAdmin = (user) => ["admin", "superadmin"].includes(user.role);
 
-// Un pro contrôle une fiche s'il l'a créée ou si sa revendication a été approuvée.
+// Un pro contrôle une fiche s'il l'a créée, si sa revendication a été
+// approuvée, ou s'il a été invité comme co-gestionnaire (DEC-083, §7).
 const canManageVenue = (user, venue) =>
+  isAdmin(user) ||
+  String(venue.createdBy) === String(user._id) ||
+  (venue.claimedBy && String(venue.claimedBy) === String(user._id)) ||
+  (venue.managers || []).some((m) => String(m._id || m) === String(user._id));
+
+// Le PROPRIÉTAIRE seul (créateur/revendicateur/admin) gère les co-gestionnaires
+// — un invité ne peut pas inviter à son tour.
+const isVenueOwner = (user, venue) =>
   isAdmin(user) ||
   String(venue.createdBy) === String(user._id) ||
   (venue.claimedBy && String(venue.claimedBy) === String(user._id));
@@ -92,9 +102,37 @@ const getPublicMapVenues = asyncHandler(async (req, res) => {
     .select(
       "name type city country location hiringActive verificationStatus coverPhoto musicStyles"
     )
-    .limit(300);
+    .limit(300)
+    .lean();
 
-  res.json(venues);
+  // Mises en avant sponsorisées (DEC-083, §8) : badge « Sponsorisé » explicite
+  // sur les fiches ayant une campagne active — jamais d'effet sur note/avis.
+  let sponsoredSet = new Set();
+  if (venues.length) {
+    const active = await SponsoredCampaign.find({
+      venue: { $in: venues.map((v) => v._id) },
+      placement: "map",
+      status: "active",
+      endAt: { $gt: new Date() },
+    })
+      .select("venue")
+      .lean();
+    sponsoredSet = new Set(active.map((c) => String(c.venue)));
+    if (active.length) {
+      // Impression = apparition dans les résultats (fire-and-forget).
+      SponsoredCampaign.updateMany(
+        { _id: { $in: active.map((c) => c._id) } },
+        { $inc: { "stats.impressions": 1 } }
+      ).catch(() => {});
+    }
+  }
+
+  res.json(
+    venues.map((venue) => ({
+      ...venue,
+      sponsored: sponsoredSet.has(String(venue._id)) || undefined,
+    }))
+  );
 });
 
 // @desc    Fiche publique détaillée
@@ -118,7 +156,20 @@ const getPublicVenue = asyncHandler(async (req, res) => {
     { upsert: true }
   ).catch(() => {});
 
-  res.json(venue);
+  // Campagne sponsorisée active : badge sur la fiche + clic comptabilisé.
+  const campaign = await SponsoredCampaign.findOne({
+    venue: venue._id,
+    status: "active",
+    endAt: { $gt: new Date() },
+  }).select("_id");
+  if (campaign) {
+    SponsoredCampaign.updateOne(
+      { _id: campaign._id },
+      { $inc: { "stats.clicks": 1 } }
+    ).catch(() => {});
+  }
+
+  res.json({ ...venue.toObject(), sponsored: Boolean(campaign) || undefined });
 });
 
 // @desc    Statistiques d'une fiche (30 jours de vues + totaux)
@@ -199,9 +250,80 @@ const geocode = asyncHandler(async (req, res) => {
 // @access  Pro
 const getMyVenues = asyncHandler(async (req, res) => {
   const venues = await Venue.find({
-    $or: [{ createdBy: req.user._id }, { claimedBy: req.user._id }],
-  }).sort({ updatedAt: -1 });
+    $or: [
+      { createdBy: req.user._id },
+      { claimedBy: req.user._id },
+      { managers: req.user._id }, // co-gestion (DEC-083)
+    ],
+  })
+    .populate("managers", "name email")
+    .sort({ updatedAt: -1 });
   res.json(venues);
+});
+
+// @desc    Inviter un co-gestionnaire sur une fiche (compte pro existant)
+// @route   POST /api/venues/:id/managers { email }
+// @access  Pro (propriétaire de la fiche) / Admin — DEC-083 (§7)
+const addVenueManager = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  if (!isVenueOwner(req.user, venue)) {
+    res.status(403);
+    throw new Error("Seul le propriétaire de la fiche peut inviter des co-gestionnaires");
+  }
+  if ((venue.managers || []).length >= 5) {
+    res.status(400);
+    throw new Error("5 co-gestionnaires maximum par fiche");
+  }
+  const { default: User } = await import("../models/UserModel.js");
+  const target = await User.findOne({
+    email: String(req.body.email || "").toLowerCase().trim(),
+    isActive: { $ne: false },
+  }).select("_id name role");
+  if (!target || !["pro", "admin", "superadmin"].includes(target.role)) {
+    res.status(404);
+    throw new Error("Aucun compte professionnel actif avec cet e-mail");
+  }
+  const already =
+    String(target._id) === String(venue.createdBy) ||
+    String(target._id) === String(venue.claimedBy) ||
+    (venue.managers || []).some((m) => String(m) === String(target._id));
+  if (already) {
+    res.status(400);
+    throw new Error("Ce compte gère déjà cette fiche");
+  }
+  venue.managers.push(target._id);
+  await venue.save();
+  const { notify } = await import("../services/notificationService.js");
+  await notify(target._id, {
+    type: "venue",
+    title: `🤝 Vous êtes maintenant co-gestionnaire de « ${venue.name} » (${venue.city})`,
+    link: "/pro/etablissements",
+  });
+  res.status(201).json({ message: "Co-gestionnaire ajouté", manager: { _id: target._id, name: target.name } });
+});
+
+// @desc    Retirer un co-gestionnaire (le propriétaire) ou se retirer soi-même
+// @route   DELETE /api/venues/:id/managers/:userId
+// @access  Pro / Admin — DEC-083
+const removeVenueManager = asyncHandler(async (req, res) => {
+  const venue = await Venue.findById(req.params.id);
+  if (!venue) {
+    res.status(404);
+    throw new Error("Établissement introuvable");
+  }
+  const targetId = String(req.params.userId);
+  const isSelf = targetId === String(req.user._id);
+  if (!isVenueOwner(req.user, venue) && !isSelf) {
+    res.status(403);
+    throw new Error("Seul le propriétaire de la fiche peut retirer un co-gestionnaire");
+  }
+  venue.managers = (venue.managers || []).filter((m) => String(m) !== targetId);
+  await venue.save();
+  res.json({ message: isSelf ? "Vous ne gérez plus cette fiche" : "Co-gestionnaire retiré" });
 });
 
 // @desc    Créer un établissement (pro ou admin)
@@ -598,6 +720,8 @@ export {
   publicGeocode,
   geocode,
   getMyVenues,
+  addVenueManager,
+  removeVenueManager,
   createVenue,
   updateVenue,
   searchVenues,

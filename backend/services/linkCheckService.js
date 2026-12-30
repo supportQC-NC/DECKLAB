@@ -41,6 +41,8 @@ export const checkOneLink = async (url) => {
 };
 
 let running = false;
+let lastRun = null; // { at, checked, dead } — consommé par la page Santé admin
+export const getLinkCheckStatus = () => lastRun;
 
 // Parcourt séquentiellement toutes les ressources publiées.
 export const runLinkCheck = async () => {
@@ -59,6 +61,7 @@ export const runLinkCheck = async () => {
       await wait(DELAY_MS);
     }
     console.log(`[linkCheck] ${links.length} lien(s) vérifiés, ${dead} mort(s) présumé(s).`);
+    lastRun = { at: new Date(), checked: links.length, dead };
     return { checked: links.length, dead };
   } catch (error) {
     console.error(`[linkCheck] échec: ${error.message}`);

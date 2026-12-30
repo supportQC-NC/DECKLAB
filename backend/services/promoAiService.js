@@ -106,10 +106,11 @@ Règles impératives :
 Réponds UNIQUEMENT avec un objet JSON valide, textes rédigés en ${lang} :
 {
   "subject": "objet d'e-mail percutant et spécifique (max 80 caractères)",
+  "subjectAlternatives": ["variante d'objet avec un angle différent", "seconde variante encore différente"],
   "body": "corps de l'e-mail, prêt à envoyer, signé du nom d'artiste",
   "followUp": "message de relance courtois (60-90 mots) à envoyer après 10-14 jours sans réponse"
 }`;
-  return callClaude(prompt, 1500);
+  return callClaude(prompt, 1800);
 };
 
 // ===== Plan de communication réseaux (calendrier éditorial) =====

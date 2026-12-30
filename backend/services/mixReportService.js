@@ -29,9 +29,14 @@ Voici les MESURES OBJECTIVES d'un mix enregistré par un élève (mesurées loca
 - Pic : ${metrics.peakDb} dBFS — Rapport pic/loudness (PLR) : ${metrics.plr ?? "inconnu"} dB
 - Échantillons écrêtés : ${metrics.clipPct} %
 - BPM principal estimé : ${metrics.bpmMain ?? "inconnu"} — Écart-type des BPM par segment : ${metrics.bpmStability ?? "inconnu"}
+- Balance spectrale moyenne (part de l'énergie) : ${
+    metrics.bands
+      ? `basses(<150Hz)=${metrics.bands.lowPct}% médiums(150-2k)=${metrics.bands.midPct}% aigus(>2k)=${metrics.bands.highPct}%`
+      : "non mesurée"
+  }
 - Évolution par segments (énergie RMS en dB et BPM estimé) : ${segments}
 
-Rédige un rapport d'amélioration personnalisé en ${lang}, concret et bienveillant mais franc, STRICTEMENT fondé sur ces mesures (n'invente aucun détail que les mesures ne montrent pas — tu n'as pas entendu le mix). Analyse notamment : la gestion des niveaux (saturation, marge), la courbe d'énergie de la soirée (progression, trous, plateaux monotones), la cohérence des tempos (dérives, sauts), et donne des exercices précis pour progresser.
+Rédige un rapport d'amélioration personnalisé en ${lang}, concret et bienveillant mais franc, STRICTEMENT fondé sur ces mesures (n'invente aucun détail que les mesures ne montrent pas — tu n'as pas entendu le mix). Analyse notamment : la gestion des niveaux (saturation, marge), la balance fréquentielle (basses envahissantes ou aigus agressifs d'après les pourcentages mesurés), la courbe d'énergie de la soirée (progression, trous, plateaux monotones), la cohérence des tempos (dérives, sauts), et donne des exercices précis pour progresser.
 
 Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant/après) :
 {

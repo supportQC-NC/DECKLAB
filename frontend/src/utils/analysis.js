@@ -402,22 +402,53 @@ export const analyzeMix = async (buffer) => {
     low[i] = acc;
   }
 
+  // Passe-bas 2 kHz pour l'analyse fréquentielle 3 bandes (§4.8, DEC-086) :
+  // basses = low (<150 Hz), médiums = lp2k − low, aigus = mono − lp2k.
+  const lp2k = new Float32Array(mono.length);
+  const alpha2k = 1 - Math.exp((-2 * Math.PI * 2000) / lowRate);
+  let acc2k = 0;
+  for (let i = 0; i < mono.length; i++) {
+    acc2k += alpha2k * (mono[i] - acc2k);
+    lp2k[i] = acc2k;
+  }
+
   // --- Segments (60 s, 30 s pour les mixes courts) ---
   const segSeconds = duration < 900 ? 30 : 60;
   const segLen = segSeconds * lowRate;
   const segments = [];
   for (let start = 0; start + segLen <= mono.length; start += segLen) {
     let sum = 0;
-    for (let i = start; i < start + segLen; i++) sum += mono[i] * mono[i];
+    let sumLow = 0;
+    let sumMid = 0;
+    let sumHigh = 0;
+    for (let i = start; i < start + segLen; i++) {
+      sum += mono[i] * mono[i];
+      sumLow += low[i] * low[i];
+      const mid = lp2k[i] - low[i];
+      sumMid += mid * mid;
+      const high = mono[i] - lp2k[i];
+      sumHigh += high * high;
+    }
     const rms = Math.sqrt(sum / segLen);
+    // Répartition spectrale du segment en % de l'énergie totale (3 bandes).
+    const bandTotal = sumLow + sumMid + sumHigh;
+    const pct = (v) => (bandTotal > 0 ? Math.round((v / bandTotal) * 100) : 0);
     const bpmRes = bpmFromData(low.subarray(start, start + segLen), lowRate);
     segments.push({
       start: Math.round(start / lowRate),
       energyDb: rms > 0 ? Math.round(toDb(rms) * 10) / 10 : -90,
       bpm: bpmRes && bpmRes.confidence > 0.15 ? bpmRes.bpm : null,
+      lowPct: pct(sumLow),
+      midPct: pct(sumMid),
+      highPct: pct(sumHigh),
     });
   }
   if (!segments.length) return null;
+
+  // --- Balance spectrale globale (moyenne des segments, §4.8) ---
+  const avgPct = (key) =>
+    Math.round(segments.reduce((s, seg) => s + seg[key], 0) / segments.length);
+  const bands = { lowPct: avgPct("lowPct"), midPct: avgPct("midPct"), highPct: avgPct("highPct") };
 
   // --- BPM principal (médiane) et stabilité (écart-type) ---
   const bpms = segments.map((s) => s.bpm).filter((b) => b !== null);
@@ -472,6 +503,7 @@ export const analyzeMix = async (buffer) => {
     plr: lufs !== null ? Math.round((peakDb - lufs) * 10) / 10 : null,
     bpmMain,
     bpmStability,
+    bands, // balance spectrale globale (§4.8, DEC-086)
     segments,
   };
 };
