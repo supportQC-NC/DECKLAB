@@ -1,0 +1,48 @@
+{
+  "name": "decklab-library-manager",
+  "productName": "DeckLab Library Manager",
+  "version": "0.1.0",
+  "description": "Music Library Manager DeckLab — analyse locale de bibliothèque musicale (CLAUDE.md §4.3, DEC-093)",
+  "author": "DeckLab",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "music-metadata": "^10.5.0"
+  },
+  "build": {
+    "appId": "nc.decklab.librarymanager",
+    "productName": "DeckLab Library Manager",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:" />
+  <title>DeckLab Library Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">DECK<span>LAB</span> <em data-i18n="appName">Library Manager</em></div>
+    <div class="top-actions">
+      <span id="rootLabel" class="root-label" data-i18n="noLibrary">Aucune bibliothèque choisie</span>
+      <button id="pickRoot" class="btn btn-primary" data-i18n="choose">Choisir ma bibliothèque…</button>
+      <button id="langToggle" class="btn btn-ghost">EN</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab is-active" data-tab="library" data-i18n="tabLibrary">Bibliothèque</button>
+    <button class="tab" data-tab="duplicates" data-i18n="tabDuplicates">Doublons</button>
+    <button class="tab" data-tab="suspicious" data-i18n="tabSuspicious">Suspects</button>
+    <button class="tab" data-tab="organize" data-i18n="tabOrganize">Rangement</button>
+    <button class="tab" data-tab="exports" data-i18n="tabExports">Exports</button>
+    <button class="tab" data-tab="watch" data-i18n="tabWatch">Surveillance</button>
+    <button class="tab" data-tab="backup" data-i18n="tabBackup">Sauvegarde</button>
+  </nav>
+
+  <main>
+    <p id="status" class="status"></p>
+
+    <!-- ===== Bibliothèque ===== -->
+    <section id="panel-library" class="panel is-active">
+      <div class="bar">
+        <div class="stats" id="libStats"></div>
+        <div class="row">
+          <button id="analyzeMissing" class="btn btn-secondary" disabled data-i18n="analyze">Analyser BPM / clé manquants</button>
+          <input type="search" id="librarySearch" data-i18n-ph="search" placeholder="Rechercher…" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="libraryTable">
+          <thead>
+            <tr>
+              <th data-i18n="colFile">Fichier</th>
+              <th data-i18n="colArtist">Artiste</th>
+              <th data-i18n="colTitle">Titre</th>
+              <th>BPM</th>
+              <th data-i18n="colKey">Clé</th>
+              <th data-i18n="colDuration">Durée</th>
+              <th data-i18n="colSize">Taille</th>
+            </tr>
+          </thead>
+          <tbody id="libraryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Doublons ===== -->
+    <section id="panel-duplicates" class="panel">
+      <div class="bar">
+        <p class="hint" data-i18n="dupHint">Doublons stricts (contenu identique octet à octet). Rien n'est supprimé automatiquement : ouvrez chaque fichier dans l'explorateur et décidez.</p>
+        <button id="runDuplicates" class="btn btn-primary" disabled data-i18n="dupRun">Chercher les doublons</button>
+      </div>
+      <div id="dupResults" class="cards"></div>
+    </section>
+
+    <!-- ===== Suspects ===== -->
+    <section id="panel-suspicious" class="panel">
+      <div class="bar">
+        <p class="hint" data-i18n="susHint">Fichiers vides, tronqués, à l'entête incohérente ou déguisés. Signalés seulement — rien n'est exécuté ni supprimé.</p>
+        <button id="runSuspicious" class="btn btn-primary" disabled data-i18n="susRun">Analyser les fichiers</button>
+      </div>
+      <div id="susResults" class="cards"></div>
+    </section>
+
+    <!-- ===== Rangement ===== -->
+    <section id="panel-organize" class="panel">
+      <div class="bar">
+        <div class="row">
+          <select id="organizeMode">
+            <option value="artist" data-i18n="orgArtist">Dossiers par artiste</option>
+            <option value="artist-album" data-i18n="orgArtistAlbum">Artiste / Album</option>
+            <option value="key" data-i18n="orgKey">Dossiers par clé Camelot</option>
+            <option value="rename" data-i18n="orgRename">Renommer « Artiste - Titre »</option>
+          </select>
+          <button id="buildPlan" class="btn btn-primary" disabled data-i18n="orgPlan">Préparer le plan</button>
+          <button id="applyPlan" class="btn btn-danger" disabled data-i18n="orgApply">Appliquer</button>
+          <button id="undoPlan" class="btn btn-ghost" disabled data-i18n="orgUndo">Annuler la dernière opération</button>
+        </div>
+        <p class="hint" data-i18n="orgHint">Déplacements et renommages UNIQUEMENT — jamais de suppression. Chaque application est journalisée dans la bibliothèque (.decklab-journal.json) et annulable.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-i18n="orgFrom">Avant</th><th data-i18n="orgTo">Après</th></tr></thead>
+          <tbody id="planBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== Exports ===== -->
+    <section id="panel-exports" class="panel">
+      <p class="hint" data-i18n="expHint">Exports calculés depuis la bibliothèque scannée (tags + analyses incluses).</p>
+      <div class="export-grid">
+        <button class="btn btn-secondary export" data-kind="m3u" disabled>Playlist M3U8</button>
+        <button class="btn btn-secondary export" data-kind="csv" disabled>CSV (tableur)</button>
+        <button class="btn btn-secondary export" data-kind="rekordbox" disabled>Rekordbox XML</button>
+        <button class="btn btn-secondary export" data-kind="serato" disabled>Serato .crate</button>
+      </div>
+      <p class="hint small" data-i18n="seratoHint">Serato : placez le .crate dans _Serato_/Subcrates/ du volume où vit votre musique.</p>
+    </section>
+
+    <!-- ===== Surveillance ===== -->
+    <section id="panel-watch" class="panel">
+      <div class="bar">
+        <div class="row">
+          <button id="pickWatch" class="btn btn-primary" data-i18n="watchPick">Surveiller un dossier…</button>
+          <button id="stopWatch" class="btn btn-ghost" disabled data-i18n="watchStop">Arrêter</button>
+          <span id="watchLabel" class="root-label"></span>
+        </div>
+        <p class="hint" data-i18n="watchHint">Les nouveaux fichiers audio détectés (téléchargements) apparaissent ici — déplacez-les vers la bibliothèque en un clic.</p>
+      </div>
+      <div id="watchResults" class="cards"></div>
+    </section>
+
+    <!-- ===== Sauvegarde ===== -->
+    <section id="panel-backup" class="panel">
+      <div class="bar">
+        <button id="runBackup" class="btn btn-primary" disabled data-i18n="bakRun">Sauvegarder la bibliothèque vers…</button>
+        <p class="hint" data-i18n="bakHint">Copie additive : fichiers copiés vers la destination, jamais rien de supprimé. Les fichiers déjà copiés (même taille) sont ignorés — relancez quand vous voulez.</p>
+      </div>
+      <p id="backupResult" class="status"></p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span data-i18n="footLocal">100 % local — vos fichiers ne quittent jamais cette machine.</span>
+    <span>DeckLab Library Manager · v0.1.0</span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
